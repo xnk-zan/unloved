@@ -6,6 +6,7 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { Item, ItemStatus, ShopSection } from "@/lib/types";
 import BottomSheet from "@/components/bottom-sheet";
+import SwipeRow from "@/components/swipe-row";
 import { useToast } from "@/components/toast";
 import { formatRupiah } from "@/lib/format";
 
@@ -206,8 +207,16 @@ export default function ListingSayaPage() {
 
           <div className="flex flex-col gap-3">
             {items.map((item) => (
-              <div
+              <SwipeRow
                 key={item.id}
+                actions={[
+                  ...(item.status === "tersedia"
+                    ? [{ label: "Terjual", onAction: () => setSellingItem(item) }]
+                    : []),
+                  { label: "Hapus", onAction: () => remove(item.id), tone: "danger" as const },
+                ]}
+              >
+              <div
                 className="flex items-center gap-4 bg-surface border border-border rounded-card p-3"
               >
                 <div className="relative w-16 h-16 rounded-btn overflow-hidden shrink-0 bg-border/20">
@@ -287,6 +296,7 @@ export default function ListingSayaPage() {
                   </button>
                 </div>
               </div>
+              </SwipeRow>
             ))}
           </div>
         </>
