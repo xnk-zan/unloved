@@ -9,6 +9,7 @@ import { jakartaDaysAgo } from "@/lib/shop-hours";
 import VerifiedBadge from "@/components/verified-badge";
 import SignOutButton from "@/components/sign-out-button";
 import ShareButton from "@/components/share-button";
+import ReviewForm from "@/components/review-form";
 import { ACCENT_BG, type Profile } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -38,7 +39,14 @@ export default async function TokoSayaPage() {
 
   if (!user) redirect("/login?next=/profil");
 
-  const [{ data: profile, error }, { data: items }, { data: events }] = await Promise.all([
+  const [
+    { data: profile, error },
+    { data: items },
+    { data: events },
+    { data: mySales },
+    { data: purchases },
+    { data: myReviews },
+  ] = await Promise.all([
     supabase
       .from("profiles")
       .select(
@@ -46,8 +54,14 @@ export default async function TokoSayaPage() {
       )
       .eq("id", user.id)
       .single(),
-    supabase.from("items").select("harga, status").eq("user_id", user.id),
+    supabase.from("items").select("id, harga, status").eq("user_id", user.id),
     supabase.from("shop_events").select("kind, day").eq("profile_id", user.id),
+    supabase.from("sales").select("id, item_id, final_price").eq("seller_id", user.id),
+    supabase
+      .from("sales")
+      .select("id, seller_id, items(nama_barang), profiles!sales_seller_id_fkey(nama, shop_name)")
+      .eq("buyer_id", user.id),
+    supabase.from("reviews").select("sale_id").eq("buyer_id", user.id),
   ]);
 
   if (error || !profile) {
@@ -61,11 +75,29 @@ export default async function TokoSayaPage() {
   }
 
   const me = profile as Me;
-  const rows = (items as { harga: number; status: string }[] | null) ?? [];
+  const rows = (items as { id: string; harga: number; status: string }[] | null) ?? [];
   const sold = rows.filter((i) => i.status === "terjual");
   const live = rows.filter((i) => i.status === "tersedia");
-  const earned = sold.reduce((sum, i) => sum + i.harga, 0);
+
+  // The recorded deal price wins; listings sold before that existed fall back
+  // to the asking price, so the figure stays an estimate only where it must be.
+  const saleRows = (mySales as { item_id: string; final_price: number | null }[] | null) ?? [];
+  const priceByItem = new Map(saleRows.map((s) => [s.item_id, s.final_price]));
+  const estimatedCount = sold.filter((i) => !priceByItem.get(i.id)).length;
+  const earned = sold.reduce((sum, i) => sum + (priceByItem.get(i.id) ?? i.harga), 0);
   const onDisplay = live.reduce((sum, i) => sum + i.harga, 0);
+
+  const reviewedSaleIds = new Set(((myReviews as { sale_id: string }[] | null) ?? []).map((r) => r.sale_id));
+  const pendingReviews = (
+    (purchases as
+      | {
+          id: string;
+          seller_id: string;
+          items: { nama_barang: string } | null;
+          profiles: { nama: string; shop_name: string | null } | null;
+        }[]
+      | null) ?? []
+  ).filter((p) => !reviewedSaleIds.has(p.id));
   const title = me.shop_name?.trim() || me.nama;
   // the project has moved domains once already, so read it rather than hardcode it
   const host = (await headers()).get("host") ?? "unloved.cloud";
@@ -138,14 +170,39 @@ export default async function TokoSayaPage() {
             {formatRupiah(earned)}
           </p>
           <p className="text-text-secondary text-xs mt-2 max-w-prose">
-            Estimasi dari harga pasang {sold.length} barang yang kamu tandai terjual. Nego di
-            WhatsApp tidak tercatat sistem, jadi angka aslinya bisa berbeda.
+            {estimatedCount === 0
+              ? `Dari harga deal yang kamu catat untuk ${sold.length} barang terjual.`
+              : `Dari ${sold.length} barang terjual. ${estimatedCount} di antaranya belum punya catatan harga deal, jadi dipakai harga pasangnya dan angka itu masih perkiraan.`}
           </p>
         </div>
 
         <StatTile label="Nilai barang dipajang" value={formatRupiah(onDisplay)} />
         <StatTile label="Barang aktif" value={String(live.length)} />
       </section>
+
+      {pendingReviews.length > 0 && (
+        <section className="bg-surface border border-border rounded-card p-5 shadow-soft">
+          <h2 className="font-heading text-lg font-semibold text-text-primary">
+            Belum kamu ulas
+          </h2>
+          <p className="text-text-secondary text-sm mt-0.5 mb-4">
+            Penjual menandai kamu sebagai pembelinya. Ceritakan pengalamannya biar mahasiswa lain
+            tahu.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {pendingReviews.map((p) => (
+              <li key={p.id}>
+                <ReviewForm
+                  saleId={p.id}
+                  sellerId={p.seller_id}
+                  itemName={p.items?.nama_barang ?? "Barang"}
+                  shopName={p.profiles?.shop_name?.trim() || p.profiles?.nama || "Penjual"}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="bg-surface border border-border rounded-card p-5 shadow-soft">
         <h2 className="font-heading text-lg font-semibold text-text-primary">Kunjungan Toko</h2>

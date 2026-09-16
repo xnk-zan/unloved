@@ -9,12 +9,14 @@ import ItemCard from "@/components/item-card";
 import VerifiedBadge from "@/components/verified-badge";
 import ShareButton from "@/components/share-button";
 import ShopViewPing from "@/components/shop-view-ping";
+import ShopReviews from "@/components/shop-reviews";
 import {
   accentSurface,
   DEFAULT_SECTION_ORDER,
   PAYMENT_METHODS,
   type Item,
   type Profile,
+  type Review,
   type ShopSection,
 } from "@/lib/types";
 
@@ -92,7 +94,13 @@ export default async function TokoPage({ params }: { params: Params }) {
   if (!shop) notFound();
 
   const supabase = await createClient();
-  const [{ data: items, error }, { count: soldCount }, { data: sectionRows }] = await Promise.all([
+  const [
+    { data: items, error },
+    { count: soldCount },
+    { data: sectionRows },
+    { data: reviewRows },
+    { data: viewer },
+  ] = await Promise.all([
     supabase
       .from("items")
       .select("*, profiles(id, nama, email_verified_at)")
@@ -109,6 +117,12 @@ export default async function TokoPage({ params }: { params: Params }) {
       .select("id, user_id, nama, position")
       .eq("user_id", shop.id)
       .order("position"),
+    supabase
+      .from("reviews")
+      .select("*, profiles!reviews_buyer_id_fkey(nama, shop_name)")
+      .eq("seller_id", shop.id)
+      .order("created_at", { ascending: false }),
+    supabase.auth.getUser(),
   ]);
 
   const title = shopTitle(shop);
@@ -389,6 +403,11 @@ export default async function TokoPage({ params }: { params: Params }) {
             </div>
           );
         })}
+
+      <ShopReviews
+        reviews={(reviewRows as Review[]) ?? []}
+        isOwner={viewer?.user?.id === shop.id}
+      />
 
       {error ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">

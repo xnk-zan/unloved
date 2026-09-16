@@ -19,6 +19,9 @@ export default function ListingSayaPage() {
   const supabase = createClient();
   const [items, setItems] = useState<Item[] | null>(null);
   const [sections, setSections] = useState<ShopSection[]>([]);
+  const [buyers, setBuyers] = useState<{ id: string; nama: string }[]>([]);
+  const [sellingItem, setSellingItem] = useState<Item | null>(null);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -26,7 +29,7 @@ export default function ListingSayaPage() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
-    const [{ data, error }, { data: sectionRows }] = await Promise.all([
+    const [{ data, error }, { data: sectionRows }, { data: buyerRows }] = await Promise.all([
       supabase
         .from("items")
         .select("*")
@@ -37,10 +40,12 @@ export default function ListingSayaPage() {
         .select("id, user_id, nama, position")
         .eq("user_id", user.id)
         .order("position"),
+      supabase.from("profiles").select("id, nama").neq("id", user.id).order("nama"),
     ]);
     if (error) setError(error.message);
     else setItems(data as Item[]);
     setSections((sectionRows as ShopSection[]) ?? []);
+    setBuyers((buyerRows as { id: string; nama: string }[]) ?? []);
   }, [supabase]);
 
   useEffect(() => {
@@ -48,18 +53,52 @@ export default function ListingSayaPage() {
     load();
   }, [load]);
 
-  async function markSold(id: string) {
+  async function confirmSold(item: Item, buyerId: string, finalPrice: string) {
     setError("");
-    setItems((prev) => prev?.map((it) => (it.id === id ? { ...it, status: "terjual" } : it)) ?? null);
-    const { error } = await supabase.from("items").update({ status: "terjual" }).eq("id", id);
-    if (error) {
-      setError(
-        error.code === "42501"
-          ? "Akun kamu sedang dibekukan, jadi listing tidak bisa diubah."
-          : `Gagal menandai terjual: ${error.message}`
-      );
-      load();
+    setSaving(true);
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setSaving(false);
+      setError("Sesi login berakhir, silakan masuk kembali.");
+      return;
     }
+
+    const { error: statusError } = await supabase
+      .from("items")
+      .update({ status: "terjual", featured_rank: null })
+      .eq("id", item.id);
+
+    if (statusError) {
+      setSaving(false);
+      setError(
+        statusError.code === "42501"
+          ? "Akun kamu sedang dibekukan, jadi listing tidak bisa diubah."
+          : `Gagal menandai terjual: ${statusError.message}`
+      );
+      return;
+    }
+
+    const parsed = Number(finalPrice);
+    const { error: saleError } = await supabase.from("sales").insert({
+      item_id: item.id,
+      seller_id: user.id,
+      buyer_id: buyerId || null,
+      final_price: Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null,
+    });
+
+    setSaving(false);
+    setSellingItem(null);
+
+    if (saleError) {
+      // the listing is already sold; only the record behind it failed
+      setError(
+        `Barang ditandai terjual, tapi catatan penjualannya gagal disimpan: ${saleError.message}`
+      );
+    }
+    load();
   }
 
   async function setSection(id: string, sectionId: string | null) {
@@ -117,6 +156,16 @@ export default function ListingSayaPage() {
   return (
     <div className="max-w-4xl mx-auto w-full px-4 md:px-6 lg:px-10 py-8">
       <h1 className="font-heading text-2xl font-semibold mb-2">Listing Saya</h1>
+
+      {sellingItem && (
+        <SoldDialog
+          item={sellingItem}
+          buyers={buyers}
+          saving={saving}
+          onCancel={() => setSellingItem(null)}
+          onConfirm={confirmSold}
+        />
+      )}
 
       {error && <p className="text-warning text-sm mb-4">{error}</p>}
 
@@ -218,7 +267,7 @@ export default function ListingSayaPage() {
                   </Link>
                   {item.status === "tersedia" && (
                     <button
-                      onClick={() => markSold(item.id)}
+                      onClick={() => setSellingItem(item)}
                       className="text-xs font-semibold bg-secondary/60 px-3 py-2 rounded-btn min-h-[44px]"
                     >
                       Tandai Terjual
@@ -236,6 +285,92 @@ export default function ListingSayaPage() {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+function SoldDialog({
+  item,
+  buyers,
+  saving,
+  onCancel,
+  onConfirm,
+}: {
+  item: Item;
+  buyers: { id: string; nama: string }[];
+  saving: boolean;
+  onCancel: () => void;
+  onConfirm: (item: Item, buyerId: string, finalPrice: string) => void;
+}) {
+  const [buyerId, setBuyerId] = useState("");
+  const [price, setPrice] = useState(String(item.harga));
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sold-title"
+    >
+      <div className="bg-surface rounded-card p-6 max-w-sm w-full shadow-soft">
+        <h2 id="sold-title" className="font-heading text-lg mb-1">
+          Tandai terjual
+        </h2>
+        <p className="text-sm text-text-secondary mb-4">{item.nama_barang}</p>
+
+        <label htmlFor="buyer" className="text-sm text-text-secondary block mb-1">
+          Pembeli
+        </label>
+        <select
+          id="buyer"
+          value={buyerId}
+          onChange={(e) => setBuyerId(e.target.value)}
+          className="w-full border border-border rounded-btn px-3 py-2.5 text-sm bg-surface text-text-primary min-h-[44px] mb-1"
+        >
+          <option value="">Tidak dicatat</option>
+          {buyers.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.nama}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-text-secondary mb-4">
+          Kalau kamu pilih pembelinya, dia boleh menulis satu ulasan untuk tokomu.
+        </p>
+
+        <label htmlFor="final-price" className="text-sm text-text-secondary block mb-1">
+          Harga deal sebenarnya
+        </label>
+        <input
+          id="final-price"
+          type="number"
+          min={1}
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          className="w-full border border-border rounded-btn px-3 py-2.5 text-sm bg-surface text-text-primary min-h-[44px] mb-1"
+        />
+        <p className="text-xs text-text-secondary mb-4">
+          Isi harga setelah nego, supaya angka di Toko Saya benar.
+        </p>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 border border-border py-2.5 rounded-btn text-sm min-h-[44px]"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onConfirm(item, buyerId, price)}
+            className="flex-1 bg-primary hover:bg-primary-hover text-on-primary font-semibold py-2.5 rounded-btn text-sm disabled:opacity-60 min-h-[44px]"
+          >
+            {saving ? "Menyimpan..." : "Tandai Terjual"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

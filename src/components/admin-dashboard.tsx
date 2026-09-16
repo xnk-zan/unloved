@@ -189,7 +189,11 @@ export default function AdminDashboard({
           {reports.map((r) => (
             <Row key={r.id}>
               <div className="min-w-0">
-                <p className="font-medium truncate">{r.items?.nama_barang ?? "Barang sudah dihapus"}</p>
+                <p className="font-medium truncate">
+                  {r.review_id
+                    ? "Ulasan dilaporkan"
+                    : (r.items?.nama_barang ?? "Barang sudah dihapus")}
+                </p>
                 <p className="text-sm text-text-secondary">{r.alasan}</p>
                 <p className="text-xs text-text-secondary mt-0.5">{formatTanggal(r.created_at)}</p>
               </div>
@@ -201,9 +205,9 @@ export default function AdminDashboard({
                 >
                   {r.status}
                 </span>
-                {r.items && (
+                {r.items && r.item_id && (
                   <button
-                    onClick={() => setItemStatus(r.item_id, "disembunyikan")}
+                    onClick={() => setItemStatus(r.item_id!, "disembunyikan")}
                     disabled={busyId === r.item_id}
                     className={`${actionButtonClass} border-border text-text-primary hover:bg-border/30`}
                   >

@@ -17,6 +17,27 @@ export const SECTION_LABEL: Record<SectionKey, string> = {
   etalase: "Etalase",
 };
 
+export type Sale = {
+  id: string;
+  item_id: string;
+  seller_id: string;
+  buyer_id: string | null;
+  final_price: number | null;
+  sold_at: string;
+};
+
+export type Review = {
+  id: string;
+  sale_id: string;
+  seller_id: string;
+  buyer_id: string;
+  rating: number;
+  body: string | null;
+  seller_reply: string | null;
+  created_at: string;
+  profiles?: Pick<Profile, "nama" | "shop_name"> | null;
+};
+
 export type ShopSection = {
   id: string;
   user_id: string;
@@ -120,7 +141,8 @@ export type Item = {
 
 export type Report = {
   id: string;
-  item_id: string;
+  item_id: string | null;
+  review_id: string | null;
   reporter_id: string | null;
   alasan: string;
   status: "baru" | "ditinjau" | "selesai";
