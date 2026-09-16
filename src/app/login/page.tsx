@@ -4,6 +4,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { CAMPUS_EMAIL_REGEX } from "@/lib/validation";
+import type { AuthError } from "@supabase/supabase-js";
+
+function friendlyAuthError(error: AuthError): string {
+  const isRateLimited =
+    error.status === 429 ||
+    error.code === "over_email_send_rate_limit" ||
+    error.code === "over_request_rate_limit";
+  if (isRateLimited) {
+    return "Lagi banyak yang coba masuk bareng. Tunggu beberapa menit lalu coba lagi ya.";
+  }
+  if (error.message === "Token has expired or is invalid") {
+    return "Kode salah atau sudah kedaluwarsa";
+  }
+  return error.message;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -24,7 +39,7 @@ export default function LoginPage() {
     setStatus("submitting");
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
     if (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(friendlyAuthError(error));
       setStatus("error");
     } else {
       setStatus("idle");
@@ -41,7 +56,7 @@ export default function LoginPage() {
       type: "email",
     });
     if (error) {
-      setErrorMsg(error.message === "Token has expired or is invalid" ? "Kode salah atau sudah kedaluwarsa" : error.message);
+      setErrorMsg(friendlyAuthError(error));
       setStatus("error");
     } else {
       router.push("/");
