@@ -3,7 +3,13 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-export default function SearchBar() {
+export default function SearchBar({
+  target = "/",
+  autoFocus = false,
+}: {
+  target?: string;
+  autoFocus?: boolean;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") ?? "");
@@ -13,7 +19,7 @@ export default function SearchBar() {
     const params = new URLSearchParams(searchParams.toString());
     if (q.trim()) params.set("q", q.trim());
     else params.delete("q");
-    router.push(`/?${params.toString()}`);
+    router.push(`${target}?${params.toString()}`);
   }
 
   return (
@@ -24,6 +30,7 @@ export default function SearchBar() {
       <input
         id="search"
         type="search"
+        autoFocus={autoFocus}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Cari jaket, buku kuliah, kalkulator..."

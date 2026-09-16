@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import SearchBar from "@/components/search-bar";
 import SignOutButton from "@/components/sign-out-button";
 import ThemeToggle from "@/components/theme-toggle";
+import HeaderShell from "@/components/header-shell";
 
 export default async function Header() {
   const supabase = await createClient();
@@ -11,8 +12,8 @@ export default async function Header() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="glass fixed top-0 left-0 right-0 z-50 border-b border-border/60">
-      <div className="bg-border/20 py-1 text-center border-b border-border/40">
+    <HeaderShell>
+      <div className="hidden sm:block bg-border/20 py-1 text-center border-b border-border/40">
         <p className="text-xs font-medium text-text-secondary">
           Platform kurasi barang preloved &amp; karya mahasiswa Unsoed • Khusus civitas akademika
         </p>
@@ -33,9 +34,10 @@ export default async function Header() {
 
         <div className="flex items-center gap-1 shrink-0">
           <ThemeToggle />
+          {/* The tab bar owns these on mobile; repeating them just crowds the header. */}
           <Link
             href="/jual"
-            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors duration-200"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors duration-200"
           >
             + Jual Barang
           </Link>
@@ -49,7 +51,7 @@ export default async function Header() {
               </Link>
               <Link
                 href="/profil"
-                className="inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors min-h-[44px]"
+                className="hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors min-h-[44px]"
               >
                 Profil
               </Link>
@@ -65,6 +67,6 @@ export default async function Header() {
           )}
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }
