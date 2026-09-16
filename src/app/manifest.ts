@@ -6,6 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "UnLoved",
     description:
       "Katalog barang preloved & karya PMW civitas akademika Unsoed. Deal langsung via WhatsApp.",
+    id: "/",
     start_url: "/",
     scope: "/",
     display: "standalone",

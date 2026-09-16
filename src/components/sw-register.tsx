@@ -11,7 +11,12 @@ export default function ServiceWorkerRegistrar() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     // Registering after load keeps it off the critical path for first paint.
-    const register = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
+    const register = () =>
+      navigator.serviceWorker.register("/sw.js").catch((err) => {
+        // Swallowing this made an install failure impossible to diagnose from
+        // the outside; the app still works, but the reason is now visible.
+        console.warn("[UnLoved] service worker registration failed:", err);
+      });
     if (document.readyState === "complete") register();
     else window.addEventListener("load", register, { once: true });
   }, []);
