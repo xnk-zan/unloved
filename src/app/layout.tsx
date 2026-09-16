@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -24,6 +24,18 @@ export const metadata: Metadata = {
   },
   description:
     "Katalog barang preloved & karya PMW civitas akademika Unsoed. Deal langsung via WhatsApp, tanpa biaya admin.",
+  appleWebApp: { capable: true, title: "UnLoved", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  // cover is what makes env(safe-area-inset-*) resolve to anything but zero;
+  // resizes-content stops the keyboard from shoving fixed bars off-screen.
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFBF8" },
+    { media: "(prefers-color-scheme: dark)", color: "#14120F" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -38,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             user gets a white flash on every navigation. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}`,
+            __html: `try{var d=document.documentElement;var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){d.setAttribute("data-theme",t)}var u=navigator.userAgent;var p=/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"ios":/Android/.test(u)?"android":"other";d.setAttribute("data-platform",p);if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone){d.setAttribute("data-standalone","")}}catch(e){}`,
           }}
         />
       </head>
