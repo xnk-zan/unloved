@@ -2,6 +2,8 @@ export type Kategori = "Fashion" | "Buku" | "Elektronik" | "Karya PMW" | "Lainny
 export type Kondisi = "Baru" | "Seperti Baru" | "Bekas Layak Pakai";
 export type ItemStatus = "tersedia" | "terjual" | "disembunyikan";
 
+import type { OpeningHours } from "@/lib/shop-hours";
+
 export type Accent = "rose" | "sage" | "lavender" | "amber" | "sky" | "clay";
 
 // email is not selectable by anon/authenticated — read it from the auth session instead
@@ -16,6 +18,11 @@ export type Profile = {
   accent: Accent;
   instagram: string | null;
   cod_area: string | null;
+  has_physical_shop: boolean;
+  maps_url: string | null;
+  shop_address: string | null;
+  opening_hours: OpeningHours | null;
+  vacation_until: string | null;
   email_verified_at: string | null;
   is_suspended: boolean;
   is_admin: boolean;

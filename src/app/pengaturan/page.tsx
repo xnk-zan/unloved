@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import SettingsForm from "@/components/settings-form";
 import ShopSettingsForm from "@/components/shop-settings-form";
+import ShopPresenceForm from "@/components/shop-presence-form";
 
 export const metadata: Metadata = {
   title: "Pengaturan",
@@ -21,7 +22,7 @@ export default async function PengaturanPage() {
   const { data: profile, error } = await supabase
     .from("profiles")
     .select(
-      "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area"
+      "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until"
     )
     .eq("id", user.id)
     .single();
@@ -57,6 +58,16 @@ export default async function PengaturanPage() {
               accent: profile.accent,
               instagram: profile.instagram,
               cod_area: profile.cod_area,
+            }}
+          />
+          <ShopPresenceForm
+            userId={user.id}
+            initial={{
+              has_physical_shop: profile.has_physical_shop,
+              maps_url: profile.maps_url,
+              shop_address: profile.shop_address,
+              opening_hours: profile.opening_hours,
+              vacation_until: profile.vacation_until,
             }}
           />
           <SettingsForm

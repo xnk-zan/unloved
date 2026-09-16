@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { formatTanggal } from "@/lib/format";
+import { formatHours, isOnVacation, isOpenNow } from "@/lib/shop-hours";
 import ItemCard from "@/components/item-card";
 import VerifiedBadge from "@/components/verified-badge";
 import ShareButton from "@/components/share-button";
@@ -24,6 +25,11 @@ type Shop = Pick<
   | "accent"
   | "instagram"
   | "cod_area"
+  | "has_physical_shop"
+  | "maps_url"
+  | "shop_address"
+  | "opening_hours"
+  | "vacation_until"
   | "email_verified_at"
   | "created_at"
 >;
@@ -33,7 +39,7 @@ async function getShop(slug: string) {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, email_verified_at, created_at"
+      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -88,7 +94,11 @@ export default async function TokoPage({ params }: { params: Params }) {
   ]);
 
   const title = shopTitle(shop);
-  const activeCount = items?.length ?? 0;
+  const onVacation = isOnVacation(shop.vacation_until);
+  const visibleItems = onVacation ? [] : ((items as Item[]) ?? []);
+  const activeCount = visibleItems.length;
+  const openNow = isOpenNow(shop.opening_hours);
+  const schedule = formatHours(shop.opening_hours);
 
   return (
     <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6">
@@ -135,12 +145,78 @@ export default async function TokoPage({ params }: { params: Params }) {
               {title}
             </h1>
             {shop.email_verified_at && <VerifiedBadge size="md" />}
+            {!onVacation && openNow !== null && (
+              <span
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
+                  openNow ? "bg-success/15 text-success" : "bg-border/50 text-text-secondary"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full ${openNow ? "bg-success" : "bg-text-secondary"}`}
+                />
+                {openNow ? "Buka sekarang" : "Sedang tutup"}
+              </span>
+            )}
           </div>
 
           {shop.shop_name && <p className="text-text-secondary text-sm mt-0.5">oleh {shop.nama}</p>}
 
+          {onVacation && (
+            <p
+              role="status"
+              className="mt-3 bg-warning/10 border border-warning/40 text-warning rounded-btn p-3 text-sm"
+            >
+              Toko ini sedang libur sampai {formatTanggal(shop.vacation_until!)}. Barangnya
+              disembunyikan dulu dan akan muncul lagi setelah penjual kembali.
+            </p>
+          )}
+
           {shop.bio && (
             <p className="text-text-primary mt-3 max-w-prose leading-relaxed">{shop.bio}</p>
+          )}
+
+          {shop.has_physical_shop && (shop.maps_url || shop.shop_address) && (
+            <div className="mt-4 border border-border rounded-btn p-3.5">
+              <p className="text-sm font-medium text-text-primary">Bisa didatangi langsung</p>
+              {shop.shop_address && (
+                <p className="text-sm text-text-secondary mt-0.5">{shop.shop_address}</p>
+              )}
+              {shop.maps_url && (
+                <a
+                  href={shop.maps_url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="mt-3 inline-flex items-center gap-2 px-4 py-2.5 rounded-btn bg-secondary/50 hover:bg-secondary/70 text-text-primary text-sm font-medium transition-colors min-h-[44px]"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    />
+                    <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+                  </svg>
+                  Buka di Google Maps
+                </a>
+              )}
+            </div>
+          )}
+
+          {schedule.length > 0 && (
+            <details className="mt-4 border border-border rounded-btn">
+              <summary className="cursor-pointer text-sm font-medium text-text-primary p-3.5 min-h-[44px] flex items-center">
+                Jam buka
+              </summary>
+              <dl className="px-3.5 pb-3.5 text-sm flex flex-col gap-1">
+                {schedule.map((row) => (
+                  <div key={row.label} className="flex justify-between gap-4">
+                    <dt className="text-text-secondary">{row.label}</dt>
+                    <dd className="text-text-primary font-medium">{row.range}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
           )}
 
           <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -232,14 +308,18 @@ export default async function TokoPage({ params }: { params: Params }) {
               />
             </svg>
           </div>
-          <h3 className="font-heading text-xl">Rak toko masih kosong</h3>
+          <h3 className="font-heading text-xl">
+            {onVacation ? "Toko sedang libur" : "Rak toko masih kosong"}
+          </h3>
           <p className="text-text-secondary max-w-sm mt-1">
-            {title} belum memajang barang, atau semuanya sudah terjual.
+            {onVacation
+              ? `${title} akan kembali berjualan setelah ${formatTanggal(shop.vacation_until!)}.`
+              : `${title} belum memajang barang, atau semuanya sudah terjual.`}
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
-          {(items as Item[]).map((item) => (
+          {visibleItems.map((item) => (
             <ItemCard key={item.id} item={item} />
           ))}
         </div>

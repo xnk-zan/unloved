@@ -3,6 +3,7 @@ import ItemCard from "@/components/item-card";
 import CategoryTabs from "@/components/category-tabs";
 import SortSelect from "@/components/sort-select";
 import { Item, Kategori } from "@/lib/types";
+import { jakartaToday } from "@/lib/shop-hours";
 
 const PAGE_SIZE = 20;
 
@@ -18,10 +19,14 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
   const page = Number(sp.page) > 0 ? Number(sp.page) : 1;
 
   const supabase = await createClient();
+  // !inner so the vacation filter below removes the item, not just the embed
   let query = supabase
     .from("items")
-    .select("*, profiles(id, nama, email_verified_at)", { count: "exact" })
-    .eq("status", "tersedia");
+    .select("*, profiles!inner(id, nama, email_verified_at, vacation_until)", { count: "exact" })
+    .eq("status", "tersedia")
+    .or(`vacation_until.is.null,vacation_until.lt.${jakartaToday()}`, {
+      referencedTable: "profiles",
+    });
 
   if (kategori) query = query.eq("kategori", kategori as Kategori);
   if (q) query = query.ilike("nama_barang", `%${q}%`);
