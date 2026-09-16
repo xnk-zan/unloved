@@ -4,6 +4,11 @@ import { Item } from "@/lib/types";
 import { formatRupiah } from "@/lib/format";
 import VerifiedBadge from "@/components/verified-badge";
 
+// A warm 1px placeholder: photos are remote, so next/image cannot generate one
+// at build time, and an empty box popping into an image is what causes the jolt.
+const BLUR =
+  "data:image/gif;base64,R0lGODlhAQABAPAAAOXe2P///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
+
 export default function ItemCard({ item }: { item: Item }) {
   return (
     <Link
@@ -16,6 +21,8 @@ export default function ItemCard({ item }: { item: Item }) {
           alt={item.nama_barang}
           fill
           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          placeholder="blur"
+          blurDataURL={BLUR}
           className="object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
         />
         <span className="absolute top-2.5 left-2.5 bg-secondary/90 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur-sm">

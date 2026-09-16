@@ -48,8 +48,14 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
   const item = await getItem(id);
   if (!item) notFound();
 
+  const sellerName = item.profiles?.shop_name?.trim() || item.profiles?.nama || "Penjual";
+
   return (
-    <div className="max-w-[1000px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8 grid md:grid-cols-2 gap-8">
+    <div
+      className={`max-w-[1000px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8 grid md:grid-cols-2 gap-8 ${
+        item.status === "tersedia" ? "pb-28 sm:pb-8" : ""
+      }`}
+    >
       <div className="relative">
         <PhotoGallery photos={item.foto_urls} alt={item.nama_barang} />
         {item.status === "terjual" && (
@@ -91,14 +97,18 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
         )}
 
         {item.status === "tersedia" ? (
-          <WhatsAppButton
-            wa={item.wa}
-            sellerName={item.profiles?.shop_name?.trim() || item.profiles?.nama || "Penjual"}
-            itemName={item.nama_barang}
-            price={item.harga}
-            template={item.profiles?.wa_template}
-            sellerId={item.profiles?.id}
-          />
+          /* Inline on desktop; on a phone the same button lives in the bar below
+             so the primary action stays under the thumb while you read. */
+          <div className="hidden sm:block">
+            <WhatsAppButton
+              wa={item.wa}
+              sellerName={sellerName}
+              itemName={item.nama_barang}
+              price={item.harga}
+              template={item.profiles?.wa_template}
+              sellerId={item.profiles?.id}
+            />
+          </div>
         ) : (
           <p className="text-warning font-medium text-sm">Barang ini sudah terjual.</p>
         )}
@@ -107,6 +117,19 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
           <ReportModal itemId={item.id} />
         </div>
       </div>
+
+      {item.status === "tersedia" && (
+        <div className="sm:hidden fixed left-0 right-0 above-tabbar z-40 glass border-t border-border/60 px-4 py-3">
+          <WhatsAppButton
+            wa={item.wa}
+            sellerName={sellerName}
+            itemName={item.nama_barang}
+            price={item.harga}
+            template={item.profiles?.wa_template}
+            sellerId={item.profiles?.id}
+          />
+        </div>
+      )}
     </div>
   );
 }
