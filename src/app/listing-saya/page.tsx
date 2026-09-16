@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
-import { Item, ItemStatus } from "@/lib/types";
+import { Item, ItemStatus, ShopSection } from "@/lib/types";
 import { formatRupiah } from "@/lib/format";
 
 const STATUS_LABEL: Record<ItemStatus, { text: string; tone: string }> = {
@@ -13,9 +13,12 @@ const STATUS_LABEL: Record<ItemStatus, { text: string; tone: string }> = {
   disembunyikan: { text: "Disembunyikan", tone: "bg-warning/20 text-warning" },
 };
 
+const MAX_FEATURED = 3;
+
 export default function ListingSayaPage() {
   const supabase = createClient();
   const [items, setItems] = useState<Item[] | null>(null);
+  const [sections, setSections] = useState<ShopSection[]>([]);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -23,13 +26,21 @@ export default function ListingSayaPage() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
-    const { data, error } = await supabase
-      .from("items")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+    const [{ data, error }, { data: sectionRows }] = await Promise.all([
+      supabase
+        .from("items")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("shop_sections")
+        .select("id, user_id, nama, position")
+        .eq("user_id", user.id)
+        .order("position"),
+    ]);
     if (error) setError(error.message);
     else setItems(data as Item[]);
+    setSections((sectionRows as ShopSection[]) ?? []);
   }, [supabase]);
 
   useEffect(() => {
@@ -47,6 +58,44 @@ export default function ListingSayaPage() {
           ? "Akun kamu sedang dibekukan, jadi listing tidak bisa diubah."
           : `Gagal menandai terjual: ${error.message}`
       );
+      load();
+    }
+  }
+
+  async function setSection(id: string, sectionId: string | null) {
+    setError("");
+    setItems((prev) => prev?.map((it) => (it.id === id ? { ...it, section_id: sectionId } : it)) ?? null);
+    const { error } = await supabase.from("items").update({ section_id: sectionId }).eq("id", id);
+    if (error) {
+      setError(`Gagal mengubah etalase: ${error.message}`);
+      load();
+    }
+  }
+
+  async function toggleFeatured(item: Item) {
+    setError("");
+    const taken = new Set(
+      (items ?? []).filter((i) => i.featured_rank !== null).map((i) => i.featured_rank)
+    );
+
+    let rank: number | null = null;
+    if (item.featured_rank === null) {
+      for (let r = 1; r <= MAX_FEATURED; r++) {
+        if (!taken.has(r)) {
+          rank = r;
+          break;
+        }
+      }
+      if (rank === null) {
+        setError(`Maksimal ${MAX_FEATURED} barang unggulan. Lepas salah satu dulu.`);
+        return;
+      }
+    }
+
+    setItems((prev) => prev?.map((it) => (it.id === item.id ? { ...it, featured_rank: rank } : it)) ?? null);
+    const { error } = await supabase.from("items").update({ featured_rank: rank }).eq("id", item.id);
+    if (error) {
+      setError(`Gagal mengubah barang unggulan: ${error.message}`);
       load();
     }
   }
@@ -119,10 +168,45 @@ export default function ListingSayaPage() {
                   >
                     {STATUS_LABEL[item.status].text}
                   </span>
+                  {item.featured_rank !== null && (
+                    <span className="inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1 bg-primary/40 text-on-primary font-semibold">
+                      Unggulan
+                    </span>
+                  )}
                   {item.status === "disembunyikan" && (
                     <p className="text-xs text-text-secondary mt-1">
                       Disembunyikan admin karena laporan. Hubungi pengelola UnLoved.
                     </p>
+                  )}
+                  {item.status === "tersedia" && (
+                    <div className="flex items-center gap-2 mt-2 flex-wrap">
+                      <label htmlFor={`sec-${item.id}`} className="sr-only">
+                        Etalase untuk {item.nama_barang}
+                      </label>
+                      <select
+                        id={`sec-${item.id}`}
+                        value={item.section_id ?? ""}
+                        onChange={(e) => setSection(item.id, e.target.value || null)}
+                        disabled={sections.length === 0}
+                        className="border border-border rounded-btn px-2 py-1.5 text-xs bg-surface text-text-primary min-h-[44px] max-w-[9rem]"
+                      >
+                        <option value="">
+                          {sections.length === 0 ? "Belum ada etalase" : "Tanpa etalase"}
+                        </option>
+                        {sections.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.nama}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => toggleFeatured(item)}
+                        className="text-xs font-semibold border border-border px-3 py-2 rounded-btn min-h-[44px] hover:bg-border/30 transition-colors"
+                      >
+                        {item.featured_rank !== null ? "Lepas unggulan" : "Jadikan unggulan"}
+                      </button>
+                    </div>
                   )}
                 </div>
                 <div className="flex flex-col gap-2 shrink-0">

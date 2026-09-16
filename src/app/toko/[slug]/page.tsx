@@ -4,10 +4,17 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { formatTanggal } from "@/lib/format";
 import { formatHours, isOnVacation, isOpenNow } from "@/lib/shop-hours";
+import { partitionShopItems } from "@/lib/shop-layout";
 import ItemCard from "@/components/item-card";
 import VerifiedBadge from "@/components/verified-badge";
 import ShareButton from "@/components/share-button";
-import { ACCENT_BG, type Item, type Profile } from "@/lib/types";
+import {
+  ACCENT_BG,
+  DEFAULT_SECTION_ORDER,
+  type Item,
+  type Profile,
+  type ShopSection,
+} from "@/lib/types";
 
 export const revalidate = 60;
 
@@ -25,6 +32,8 @@ type Shop = Pick<
   | "accent"
   | "instagram"
   | "cod_area"
+  | "announcement"
+  | "section_order"
   | "has_physical_shop"
   | "maps_url"
   | "shop_address"
@@ -39,7 +48,7 @@ async function getShop(slug: string) {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
+      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, announcement, section_order, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -79,7 +88,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   if (!shop) notFound();
 
   const supabase = await createClient();
-  const [{ data: items, error }, { count: soldCount }] = await Promise.all([
+  const [{ data: items, error }, { count: soldCount }, { data: sectionRows }] = await Promise.all([
     supabase
       .from("items")
       .select("*, profiles(id, nama, email_verified_at)")
@@ -91,6 +100,11 @@ export default async function TokoPage({ params }: { params: Params }) {
       .select("id", { count: "exact", head: true })
       .eq("user_id", shop.id)
       .eq("status", "terjual"),
+    supabase
+      .from("shop_sections")
+      .select("id, user_id, nama, position")
+      .eq("user_id", shop.id)
+      .order("position"),
   ]);
 
   const title = shopTitle(shop);
@@ -99,6 +113,14 @@ export default async function TokoPage({ params }: { params: Params }) {
   const activeCount = visibleItems.length;
   const openNow = isOpenNow(shop.opening_hours);
   const schedule = formatHours(shop.opening_hours);
+
+  const sections = (sectionRows as ShopSection[]) ?? [];
+  const blockOrder =
+    shop.section_order?.length === DEFAULT_SECTION_ORDER.length
+      ? shop.section_order
+      : DEFAULT_SECTION_ORDER;
+
+  const { featured, grouped, ungrouped } = partitionShopItems(visibleItems, sections);
 
   return (
     <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6">
@@ -285,9 +307,54 @@ export default async function TokoPage({ params }: { params: Params }) {
         </div>
       </header>
 
-      <h2 className="font-heading text-xl font-semibold text-text-primary mb-4">
-        Barang yang dijual
-      </h2>
+      {!error &&
+        activeCount > 0 &&
+        blockOrder.map((key) => {
+          if (key === "pengumuman") {
+            if (!shop.announcement) return null;
+            return (
+              <p
+                key={key}
+                className="mb-6 bg-secondary/40 border border-border rounded-card p-4 text-text-primary"
+              >
+                {shop.announcement}
+              </p>
+            );
+          }
+
+          if (key === "unggulan") {
+            if (featured.length === 0) return null;
+            return (
+              <section key={key} className="mb-8">
+                <h2 className="font-heading text-xl font-semibold text-text-primary mb-4">
+                  Barang Unggulan
+                </h2>
+                <ItemGrid items={featured} />
+              </section>
+            );
+          }
+
+          return (
+            <div key={key}>
+              {grouped.map((group) => (
+                <section key={group.section.id} className="mb-8">
+                  <h2 className="font-heading text-xl font-semibold text-text-primary mb-4">
+                    {group.section.nama}
+                  </h2>
+                  <ItemGrid items={group.items} />
+                </section>
+              ))}
+              {ungrouped.length > 0 && (
+                <section className="mb-8">
+                  <h2 className="font-heading text-xl font-semibold text-text-primary mb-4">
+                    {grouped.length > 0 || featured.length > 0 ? "Lainnya" : "Barang yang dijual"}
+                  </h2>
+                  <ItemGrid items={ungrouped} />
+                </section>
+              )}
+            </div>
+          );
+        })}
 
       {error ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -317,13 +384,17 @@ export default async function TokoPage({ params }: { params: Params }) {
               : `${title} belum memajang barang, atau semuanya sudah terjual.`}
           </p>
         </div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
-          {visibleItems.map((item) => (
-            <ItemCard key={item.id} item={item} />
-          ))}
-        </div>
-      )}
+      ) : null}
+    </div>
+  );
+}
+
+function ItemGrid({ items }: { items: Item[] }) {
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+      {items.map((item) => (
+        <ItemCard key={item.id} item={item} />
+      ))}
     </div>
   );
 }

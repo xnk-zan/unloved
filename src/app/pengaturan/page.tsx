@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import SettingsForm from "@/components/settings-form";
 import ShopSettingsForm from "@/components/shop-settings-form";
 import ShopPresenceForm from "@/components/shop-presence-form";
+import ShopLayoutForm from "@/components/shop-layout-form";
 
 export const metadata: Metadata = {
   title: "Pengaturan",
@@ -19,13 +20,20 @@ export default async function PengaturanPage() {
 
   if (!user) redirect("/login?next=/pengaturan");
 
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select(
-      "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until"
-    )
-    .eq("id", user.id)
-    .single();
+  const [{ data: profile, error }, { data: sections }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select(
+        "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, announcement, section_order"
+      )
+      .eq("id", user.id)
+      .single(),
+    supabase
+      .from("shop_sections")
+      .select("id, nama, position")
+      .eq("user_id", user.id)
+      .order("position"),
+  ]);
 
   return (
     <div className="max-w-[720px] mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-6">
@@ -59,6 +67,12 @@ export default async function PengaturanPage() {
               instagram: profile.instagram,
               cod_area: profile.cod_area,
             }}
+          />
+          <ShopLayoutForm
+            userId={user.id}
+            initialAnnouncement={profile.announcement}
+            initialOrder={profile.section_order}
+            initialSections={sections ?? []}
           />
           <ShopPresenceForm
             userId={user.id}

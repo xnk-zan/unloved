@@ -6,6 +6,23 @@ import type { OpeningHours } from "@/lib/shop-hours";
 
 export type Accent = "rose" | "sage" | "lavender" | "amber" | "sky" | "clay";
 
+export type SectionKey = "pengumuman" | "unggulan" | "etalase";
+
+export const DEFAULT_SECTION_ORDER: SectionKey[] = ["pengumuman", "unggulan", "etalase"];
+
+export const SECTION_LABEL: Record<SectionKey, string> = {
+  pengumuman: "Pengumuman",
+  unggulan: "Barang Unggulan",
+  etalase: "Etalase",
+};
+
+export type ShopSection = {
+  id: string;
+  user_id: string;
+  nama: string;
+  position: number;
+};
+
 // email is not selectable by anon/authenticated — read it from the auth session instead
 export type Profile = {
   id: string;
@@ -18,6 +35,8 @@ export type Profile = {
   accent: Accent;
   instagram: string | null;
   cod_area: string | null;
+  announcement: string | null;
+  section_order: SectionKey[] | null;
   has_physical_shop: boolean;
   maps_url: string | null;
   shop_address: string | null;
@@ -58,6 +77,8 @@ export type Item = {
   foto_urls: string[];
   wa: string;
   status: ItemStatus;
+  section_id: string | null;
+  featured_rank: number | null;
   created_at: string;
   profiles?: Pick<Profile, "id" | "nama" | "email_verified_at"> &
     Partial<Pick<Profile, "slug" | "shop_name">> | null;
