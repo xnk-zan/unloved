@@ -9,6 +9,13 @@ import { ACCENT_BG, ACCENT_LIST, type Accent, type Profile } from "@/lib/types";
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 const IG_REGEX = /^[A-Za-z0-9._]{1,30}$/;
+const BUCKET = "item-photos";
+
+function storagePath(publicUrl: string | null) {
+  if (!publicUrl) return null;
+  const [, path] = publicUrl.split(`/${BUCKET}/`);
+  return path || null;
+}
 
 export type ShopSettings = Pick<
   Profile,
@@ -91,6 +98,18 @@ export default function ShopSettingsForm({
     if (error) {
       setFeedback({ tone: "error", message: `Gagal menyimpan: ${error.message}` });
       return;
+    }
+
+    // Only once the row is saved, so abandoning the form never deletes an image
+    // the profile still points at. A failed cleanup leaves an orphan file, which
+    // is not worth interrupting the user over.
+    const stale = [
+      avatarUrl !== initial.avatar_url ? storagePath(initial.avatar_url) : null,
+      bannerUrl !== initial.banner_url ? storagePath(initial.banner_url) : null,
+    ].filter((p): p is string => p !== null);
+
+    if (stale.length > 0) {
+      await supabase.storage.from(BUCKET).remove(stale);
     }
 
     setFeedback({ tone: "ok", message: "Tampilan toko tersimpan." });

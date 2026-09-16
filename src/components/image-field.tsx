@@ -40,10 +40,14 @@ export default function ImageField({
       return;
     }
 
-    const path = `profil/${userId}/${id}-${Date.now()}`;
+    const ext = compressed.type === "image/png" ? "png" : compressed.type === "image/jpeg" ? "jpg" : "webp";
+    const path = `profil/${userId}/${id}-${Date.now()}.${ext}`;
+
+    // No upsert: the bucket only grants INSERT and DELETE, so an upsert would
+    // ask for UPDATE and be refused. The timestamped path is already unique.
     const { error: uploadError } = await supabase.storage
       .from("item-photos")
-      .upload(path, compressed, { upsert: true });
+      .upload(path, compressed);
 
     if (uploadError) {
       setBusy(false);
