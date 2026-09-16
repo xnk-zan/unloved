@@ -1,8 +1,13 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Item } from "@/lib/types";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, toWhatsAppNumber, waItemMessage } from "@/lib/format";
 import VerifiedBadge from "@/components/verified-badge";
+import BottomSheet from "@/components/bottom-sheet";
+import { tapFeedback } from "@/lib/haptics";
 
 // A warm 1px placeholder: photos are remote, so next/image cannot generate one
 // at build time, and an empty box popping into an image is what causes the jolt.
@@ -10,40 +15,107 @@ const BLUR =
   "data:image/gif;base64,R0lGODlhAQABAPAAAOXe2P///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
 
 export default function ItemCard({ item }: { item: Item }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const sellerName = item.profiles?.nama ?? "Penjual";
+
+  // contextmenu is what a long press already fires on Android and iOS, so the
+  // platform does the timing; a hand-rolled timer would fight it.
+  function openMenu(e: React.MouseEvent) {
+    e.preventDefault();
+    tapFeedback(12);
+    setMenuOpen(true);
+  }
+
+  async function share() {
+    const url = `${window.location.origin}/item/${item.id}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: item.nama_barang, url });
+        setMenuOpen(false);
+        return;
+      } catch {
+        // dismissed — fall through to copying
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Salin tautan barang ini:", url);
+    }
+  }
+
   return (
-    <Link
-      href={`/item/${item.id}`}
-      className="group flex flex-col bg-surface rounded-card overflow-hidden border border-border shadow-soft transition-[box-shadow,transform] duration-[260ms] ease-[var(--ease-standard)] hover:shadow-lift hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
-    >
-      <div className="relative w-full aspect-[4/5] bg-border/20 overflow-hidden">
-        <Image
-          src={item.foto_urls[0]}
-          alt={item.nama_barang}
-          fill
-          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          placeholder="blur"
-          blurDataURL={BLUR}
-          className="object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
-        />
-        <span className="absolute top-2.5 left-2.5 bg-secondary/90 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur-sm">
-          {item.kategori}
-        </span>
-        <span className="absolute bottom-2.5 left-2.5 bg-surface/85 backdrop-blur-sm text-text-secondary px-2 py-0.5 rounded-md text-xs">
-          {item.kondisi}
-        </span>
-      </div>
-      <div className="p-3 flex flex-col gap-1">
-        <h3 className="font-heading text-base font-medium leading-snug line-clamp-2 group-hover:text-primary-dark transition-colors">
-          {item.nama_barang}
-        </h3>
-        <p className="text-base font-semibold text-primary-dark">{formatRupiah(item.harga)}</p>
-        {item.profiles?.nama && (
-          <p className="text-xs text-text-secondary flex items-center gap-1 min-w-0">
-            <span className="truncate">{item.profiles.nama}</span>
-            {item.profiles.email_verified_at && <VerifiedBadge />}
-          </p>
-        )}
-      </div>
-    </Link>
+    <>
+      <Link
+        href={`/item/${item.id}`}
+        onContextMenu={openMenu}
+        className="group flex flex-col bg-surface rounded-card overflow-hidden border border-border shadow-soft transition-[box-shadow,transform] duration-[260ms] ease-[var(--ease-standard)] hover:shadow-lift hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 [-webkit-touch-callout:none]"
+      >
+        <div className="relative w-full aspect-[4/5] bg-border/20 overflow-hidden">
+          <Image
+            src={item.foto_urls[0]}
+            alt={item.nama_barang}
+            fill
+            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            placeholder="blur"
+            blurDataURL={BLUR}
+            className="object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+          />
+          <span className="absolute top-2.5 left-2.5 bg-secondary/90 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur-sm">
+            {item.kategori}
+          </span>
+          <span className="absolute bottom-2.5 left-2.5 bg-surface/85 backdrop-blur-sm text-text-secondary px-2 py-0.5 rounded-md text-xs">
+            {item.kondisi}
+          </span>
+        </div>
+        <div className="p-3 flex flex-col gap-1">
+          <h3 className="font-heading text-base font-medium leading-snug line-clamp-2 group-hover:text-primary-dark transition-colors">
+            {item.nama_barang}
+          </h3>
+          <p className="text-base font-semibold text-primary-dark">{formatRupiah(item.harga)}</p>
+          {item.profiles?.nama && (
+            <p className="text-xs text-text-secondary flex items-center gap-1 min-w-0">
+              <span className="truncate">{item.profiles.nama}</span>
+              {item.profiles.email_verified_at && <VerifiedBadge />}
+            </p>
+          )}
+        </div>
+      </Link>
+
+      <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title={item.nama_barang}>
+        <div className="flex flex-col gap-2">
+          <Link
+            href={`/item/${item.id}`}
+            onClick={() => setMenuOpen(false)}
+            className="pressable w-full text-left px-4 py-3 rounded-btn border border-border text-sm font-medium text-text-primary min-h-[44px] flex items-center"
+          >
+            Lihat detail barang
+          </Link>
+
+          <a
+            href={`https://wa.me/${toWhatsAppNumber(item.wa)}?text=${encodeURIComponent(
+              waItemMessage(sellerName, item.nama_barang, item.harga)
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenuOpen(false)}
+            className="pressable w-full text-left px-4 py-3 rounded-btn bg-whatsapp text-whatsapp-ink text-sm font-semibold min-h-[44px] flex items-center"
+          >
+            Chat penjual via WhatsApp
+          </a>
+
+          <button
+            type="button"
+            onClick={share}
+            className="pressable w-full text-left px-4 py-3 rounded-btn border border-border text-sm font-medium text-text-primary min-h-[44px] flex items-center"
+          >
+            {copied ? "Tautan disalin" : "Bagikan barang"}
+          </button>
+        </div>
+      </BottomSheet>
+    </>
   );
 }
