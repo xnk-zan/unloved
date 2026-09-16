@@ -4,8 +4,14 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
-import { Item } from "@/lib/types";
+import { Item, ItemStatus } from "@/lib/types";
 import { formatRupiah } from "@/lib/format";
+
+const STATUS_LABEL: Record<ItemStatus, { text: string; tone: string }> = {
+  tersedia: { text: "Tersedia", tone: "bg-success/20 text-success" },
+  terjual: { text: "Terjual", tone: "bg-border/50 text-text-secondary" },
+  disembunyikan: { text: "Disembunyikan", tone: "bg-warning/20 text-warning" },
+};
 
 export default function ListingSayaPage() {
   const supabase = createClient();
@@ -32,16 +38,28 @@ export default function ListingSayaPage() {
   }, [load]);
 
   async function markSold(id: string) {
+    setError("");
     setItems((prev) => prev?.map((it) => (it.id === id ? { ...it, status: "terjual" } : it)) ?? null);
     const { error } = await supabase.from("items").update({ status: "terjual" }).eq("id", id);
-    if (error) load();
+    if (error) {
+      setError(
+        error.code === "42501"
+          ? "Akun kamu sedang dibekukan, jadi listing tidak bisa diubah."
+          : `Gagal menandai terjual: ${error.message}`
+      );
+      load();
+    }
   }
 
   async function remove(id: string) {
     if (!confirm("Hapus barang ini secara permanen?")) return;
+    setError("");
     setItems((prev) => prev?.filter((it) => it.id !== id) ?? null);
     const { error } = await supabase.from("items").delete().eq("id", id);
-    if (error) load();
+    if (error) {
+      setError(`Gagal menghapus barang: ${error.message}`);
+      load();
+    }
   }
 
   const active = items?.filter((i) => i.status === "tersedia") ?? [];
@@ -96,13 +114,16 @@ export default function ListingSayaPage() {
                   <p className="text-sm text-primary-dark font-semibold">{formatRupiah(item.harga)}</p>
                   <span
                     className={`inline-block text-xs px-2 py-0.5 rounded-full mt-1 ${
-                      item.status === "tersedia"
-                        ? "bg-success/20 text-success"
-                        : "bg-warning/20 text-warning"
+                      STATUS_LABEL[item.status].tone
                     }`}
                   >
-                    {item.status === "tersedia" ? "Tersedia" : "Terjual"}
+                    {STATUS_LABEL[item.status].text}
                   </span>
+                  {item.status === "disembunyikan" && (
+                    <p className="text-xs text-text-secondary mt-1">
+                      Disembunyikan admin karena laporan. Hubungi pengelola UnLoved.
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-col gap-2 shrink-0">
                   <Link

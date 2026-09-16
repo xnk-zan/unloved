@@ -1,6 +1,17 @@
 export const WA_REGEX = /^(\+62|62|0)8[0-9]{7,11}$/;
 export const CAMPUS_EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@mhs\.unsoed\.ac\.id$/i;
 
+// kept in sync with "Minimum password length" in the Supabase Auth dashboard
+export const MIN_PASSWORD_LENGTH = 8;
+
+export function validatePassword(password: string, confirm: string): string | null {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return `Password minimal ${MIN_PASSWORD_LENGTH} karakter`;
+  }
+  if (password !== confirm) return "Konfirmasi password tidak cocok";
+  return null;
+}
+
 export type ItemFormInput = {
   nama_barang: string;
   kategori: string;

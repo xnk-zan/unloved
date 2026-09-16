@@ -1,94 +1,132 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { CAMPUS_EMAIL_REGEX } from "@/lib/validation";
-import type { AuthError } from "@supabase/supabase-js";
+import { friendlyAuthError } from "@/lib/auth-errors";
+import { AuthShell, AuthField, AuthAlert, authButtonClass } from "@/components/auth-ui";
 
-function friendlyAuthError(error: AuthError): string {
-  const isRateLimited =
-    error.status === 429 ||
-    error.code === "over_email_send_rate_limit" ||
-    error.code === "over_request_rate_limit";
-  if (isRateLimited) {
-    return "Lagi banyak yang coba masuk bareng. Tunggu beberapa menit lalu coba lagi ya.";
-  }
-  return error.message;
-}
-
-export default function LoginPage() {
+function LoginForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
   const supabase = createClient();
 
-  useEffect(() => {
-    if (searchParams.get("error") === "link_invalid") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reading error state from URL on mount
-      setErrorMsg("Link sudah dipakai atau tidak valid. Minta link baru ya.");
-      setStatus("error");
-    }
-  }, [searchParams]);
+  const next = searchParams.get("next") ?? "/";
+  const linkInvalid = searchParams.get("error") === "link_invalid";
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [status, setStatus] = useState<"idle" | "submitting">("idle");
+  const [errorMsg, setErrorMsg] = useState(linkInvalid ? "Link sudah dipakai atau tidak valid. Masuk pakai password kamu ya." : "");
+  const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!CAMPUS_EMAIL_REGEX.test(email.trim())) {
-      setErrorMsg("Gunakan email kampus @mhs.unsoed.ac.id");
-      setStatus("error");
-      return;
-    }
     setStatus("submitting");
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
+    setErrorMsg("");
+    setNeedsConfirm(false);
+
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+
     if (error) {
       setErrorMsg(friendlyAuthError(error));
-      setStatus("error");
+      setNeedsConfirm(error.code === "email_not_confirmed");
+      setStatus("idle");
+      return;
+    }
+
+    router.push(next);
+    router.refresh();
+  }
+
+  async function handleResend() {
+    setResendState("sending");
+    const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+    if (error) {
+      setErrorMsg(friendlyAuthError(error));
+      setResendState("idle");
     } else {
-      setStatus("sent");
+      setResendState("sent");
     }
   }
 
   return (
-    <div className="max-w-sm mx-auto w-full px-4 py-16">
-      <h1 className="font-heading text-2xl font-semibold text-center mb-1">Masuk ke UnLoved</h1>
-      <p className="text-text-secondary text-sm text-center mb-8">
-        Khusus civitas akademika, gunakan email <strong>@mhs.unsoed.ac.id</strong>
-      </p>
+    <AuthShell
+      title="Masuk ke UnLoved"
+      subtitle={
+        <>
+          Khusus civitas akademika, gunakan email <strong>@mhs.unsoed.ac.id</strong>
+        </>
+      }
+      footer={
+        <>
+          Belum punya akun?{" "}
+          <Link href="/daftar" className="text-primary-dark font-medium underline underline-offset-4">
+            Daftar
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <AuthField
+          id="email"
+          label="Email Kampus"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="nama@mhs.unsoed.ac.id"
+        />
+        <AuthField
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-      {status === "sent" ? (
-        <div className="bg-secondary/30 border border-border rounded-card p-4 text-center">
-          <p className="text-text-primary font-medium">Cek email kamu</p>
-          <p className="text-text-secondary text-sm mt-1">
-            Kami kirim link masuk ke {email}. Buka email, lalu klik tombol konfirmasi di sana —
-            link tetap bisa dipakai walau sudah &ldquo;dibuka&rdquo; duluan oleh sistem scan email
-            kampus.
-          </p>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <label htmlFor="email" className="text-sm text-text-secondary">
-            Email Kampus
-          </label>
-          <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="nama@mhs.unsoed.ac.id"
-            className="border border-border rounded-btn px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-[44px]"
-          />
-          {status === "error" && <p className="text-warning text-sm">{errorMsg}</p>}
-          <button
-            type="submit"
-            disabled={status === "submitting"}
-            className="bg-primary hover:bg-primary-dark text-text-primary font-semibold py-3 rounded-btn transition-colors disabled:opacity-60 min-h-[44px]"
-          >
-            {status === "submitting" ? "Mengirim..." : "Kirim Link Masuk"}
-          </button>
-        </form>
-      )}
-    </div>
+        {errorMsg && <AuthAlert>{errorMsg}</AuthAlert>}
+
+        {needsConfirm &&
+          (resendState === "sent" ? (
+            <p className="text-sm text-text-secondary">
+              Email konfirmasi sudah dikirim ulang. Cek inbox kamu.
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={resendState === "sending"}
+              className="text-sm font-medium text-primary-dark underline underline-offset-4 text-left disabled:opacity-60"
+            >
+              {resendState === "sending" ? "Mengirim ulang..." : "Kirim ulang email konfirmasi"}
+            </button>
+          ))}
+
+        <button type="submit" disabled={status === "submitting"} className={authButtonClass}>
+          {status === "submitting" ? "Memproses..." : "Masuk"}
+        </button>
+
+        <Link
+          href="/lupa-password"
+          className="text-sm text-text-secondary underline underline-offset-4 text-center"
+        >
+          Lupa password?
+        </Link>
+      </form>
+    </AuthShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<AuthShell title="Masuk ke UnLoved">{null}</AuthShell>}>
+      <LoginForm />
+    </Suspense>
   );
 }

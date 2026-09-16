@@ -45,6 +45,12 @@ export default async function Header() {
               >
                 Listing Saya
               </Link>
+              <Link
+                href="/profil"
+                className="inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors min-h-[44px]"
+              >
+                Profil
+              </Link>
               <SignOutButton />
             </>
           ) : (

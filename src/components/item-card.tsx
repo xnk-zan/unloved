@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Item } from "@/lib/types";
 import { formatRupiah } from "@/lib/format";
+import VerifiedBadge from "@/components/verified-badge";
 
 export default function ItemCard({ item }: { item: Item }) {
   return (
@@ -30,7 +31,10 @@ export default function ItemCard({ item }: { item: Item }) {
         </h3>
         <p className="text-base font-semibold text-primary-dark">{formatRupiah(item.harga)}</p>
         {item.profiles?.nama && (
-          <p className="text-xs text-text-secondary truncate">{item.profiles.nama}</p>
+          <p className="text-xs text-text-secondary flex items-center gap-1 min-w-0">
+            <span className="truncate">{item.profiles.nama}</span>
+            {item.profiles.email_verified_at && <VerifiedBadge />}
+          </p>
         )}
       </div>
     </Link>

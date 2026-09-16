@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -33,6 +33,20 @@ export default function JualBarangPage() {
   function updateField<K extends keyof ItemFormInput>(key: K, value: ItemFormInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
   }
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const savedWa = user?.user_metadata?.wa as string | undefined;
+      if (active && savedWa) setForm((f) => (f.wa ? f : { ...f, wa: savedWa }));
+    })();
+    return () => {
+      active = false;
+    };
+  }, [supabase]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -85,7 +99,11 @@ export default function JualBarangPage() {
       .single();
 
     if (insertError || !inserted) {
-      setSubmitError("Gagal menyimpan barang: " + (insertError?.message ?? "unknown error"));
+      setSubmitError(
+        insertError?.code === "42501"
+          ? "Akun kamu belum boleh memasang barang. Pastikan email kampus sudah diverifikasi dan akun tidak dibekukan."
+          : "Gagal menyimpan barang: " + (insertError?.message ?? "unknown error")
+      );
       setStatus("error");
       return;
     }
