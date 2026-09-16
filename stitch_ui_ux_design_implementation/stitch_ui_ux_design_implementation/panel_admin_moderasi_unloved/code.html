@@ -1,0 +1,628 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-secondary-fixed": "#032016", "secondary-container": "#c7e7d7", "outline": "#827474", "on-background": "#1e1b17", "primary-fixed": "#ffdadc", "on-surface-variant": "#504444", "outline-variant": "#d4c2c3", "secondary-fixed-dim": "#aecebe", "surface": "#FFFFFF", "tertiary-fixed-dim": "#c7c2e6", "on-tertiary-container": "#4e4b6a", "tertiary-container": "#c2bde1", "secondary-fixed": "#caead9", "on-tertiary-fixed": "#1b1833", "warning-danger": "#D98C7A", "inverse-surface": "#33302c", "secondary": "#476458", "tertiary-fixed": "#e4dfff", "on-primary-container": "#6b4448", "background": "#FFFBF8", "surface-tint": "#7c5357", "surface-container-lowest": "#ffffff", "on-secondary": "#ffffff", "surface-variant": "#e8e1db", "primary-container": "#e8b4b8", "on-tertiary": "#ffffff", "error-container": "#ffdad6", "border": "#E5DED8", "surface-bright": "#fff8f3", "primary-fixed-dim": "#eeb9bd", "on-tertiary-fixed-variant": "#464361", "tertiary": "#5e5b7a", "on-primary-fixed": "#301216", "on-error": "#ffffff", "on-surface": "#1e1b17", "on-secondary-container": "#4c695c", "success": "#7FB88F", "surface-container-low": "#faf2ec", "surface-container": "#f4ede6", "inverse-on-surface": "#f7efe9", "primary-dark": "#C98D92", "text-secondary": "#6B6560", "surface-dim": "#e0d9d3", "on-secondary-fixed-variant": "#304c41", "surface-container-highest": "#e8e1db", "surface-container-high": "#eee7e1", "on-primary": "#ffffff", "on-primary-fixed-variant": "#623c40", "primary": "#7c5357", "error": "#ba1a1a", "inverse-primary": "#eeb9bd", "whatsapp": "#25D366", "on-error-container": "#93000a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-3xl": "4rem", "space-lg": "1.5rem", "margin-tablet": "1.5rem", "gutter": "1rem", "margin-desktop": "2.5rem", "margin": "1rem", "space-sm": "0.75rem", "space-md": "1rem", "space-xs": "0.5rem", "gutter-desktop": "1.5rem", "space-xl": "2rem", "space-2xl": "3rem", "space-2xs": "0.25rem" }, "fontFamily": { "body-sm": ["Plus Jakarta Sans"], "headline-sm": ["Newsreader"], "label-xs": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Newsreader"], "label-sm": ["Plus Jakarta Sans"], "headline-md": ["Newsreader"], "body-md": ["Plus Jakarta Sans"], "headline-lg": ["Newsreader"], "body-lg": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"] }, "fontSize": { "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }], "label-xs": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "label-md": ["14px", { "lineHeight": "18px", "fontWeight": "500" }] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface min-h-screen"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(45,42,38,0.05)]"><div class="bg-surface-container-low py-space-2xs text-center border-b border-border/40"><p class="font-label-xs text-label-xs text-text-secondary flex items-center justify-center gap-space-xs"><span class="material-symbols-outlined text-secondary text-[14px]">school</span>Platform kurasi barang preloved &amp; karya mahasiswa Unsoed • Khusus civitas akademika</p></div><div class="h-20 max-w-[1200px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md shrink-0"><img alt="Logo UnLoved" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1X_cX8P2zuLOqLmqfRS-6F_kxmv7LZuq5SaJsykhmPKMXknF1XN3_0-5rxIEkNbq5q3aqoB5JMSDtzAWwxIMlu5wCJEUGNYn0_sOrOHkVLdvypq9au6eovYZofLggAlnXDtXcRwi33yCerFsAeITIUvU9qUJQImzwK11HiEBRw9W5lg5LYGyWWNv2cIxbBfgnbfXHpntEBztP27LMOpQVnPaPW0DprgoBQ3u56AyKIRrZWOBatzUIdeLsc"><a class="flex flex-col" data-path="katalog" href="#"><span class="font-headline-sm text-headline-sm text-on-surface leading-tight">UnLoved</span><span class="font-label-xs text-label-xs text-text-secondary tracking-wider uppercase">Marketplace Mahasiswa</span></a></div><div class="hidden md:flex flex-1 max-w-md mx-space-sm"><div class="relative w-full"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input class="w-full h-11 pl-10 pr-space-md bg-surface border border-border rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-text-secondary/60 focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 transition-all" placeholder="Cari jaket, buku kuliah, kalkulator..." type="search"></div></div><nav class="hidden lg:flex items-center gap-space-xs" data-active-classes="bg-surface-container-high text-on-surface font-semibold rounded-lg"><a aria-current="page" class="px-space-sm py-space-xs transition-all bg-surface-container-high text-on-surface font-semibold rounded-lg" data-path="katalog" href="#">Katalog</a><a class="px-space-sm py-space-xs rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-all" data-path="kategori" href="#">Kategori</a><a class="px-space-sm py-space-xs rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-all" data-path="syarat-dan-ketentuan" href="#">Syarat &amp; Ketentuan</a></nav><div class="flex items-center gap-space-sm shrink-0"><a class="inline-flex items-center gap-space-2xs bg-primary-container hover:bg-primary-dark text-on-surface font-label-md text-label-md font-semibold px-space-md py-2.5 rounded-lg shadow-[0_2px_8px_rgba(45,42,38,0.06)] hover:shadow-[0_4px_12px_rgba(45,42,38,0.12)] transition-all" data-path="jual-barang" href="#"><span class="material-symbols-outlined text-[18px]">add</span>Jual Barang</a><div class="relative group"><button aria-label="Menu Profil" class="flex items-center gap-1.5 p-1 rounded-full hover:bg-surface-container-low transition-colors" type="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/40" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSdYCCR5i44n8lRzMEdZB7a9HlN07eBsxlHl0-E6-9vfmh0IjcPw3Su0ephkk1fsfCRch3rw-6_MND6TZJgDTV8IZo6kEb1dkBNEombk-BV-B0jtQ2Z_qj-sSnVMXaQMrTmHSPakL0rtsknm6Atp3fcDoKaDYIn4mr6jAB0P38PJyrsg6Cabvp97KFxWj-mhW5qsYnsyRsOJ_uneXfqP9bt5fzu07ohJ8SGdy5695ylQ6P3a8FznTx"><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></button><div class="absolute right-0 top-full mt-2 w-48 bg-surface rounded-xl border border-border shadow-[0_8px_20px_rgba(45,42,38,0.08)] py-space-xs hidden group-hover:block transition-all z-50"><div class="px-space-md py-space-xs border-b border-border/60"><p class="font-label-md text-label-md text-on-surface font-semibold truncate">Mahasiswa Unsoed</p><p class="font-label-xs text-label-xs text-text-secondary">civitas@unsoed.ac.id</p></div><a class="flex items-center gap-space-xs px-space-md py-space-xs font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="listing-saya" href="#"><span class="material-symbols-outlined text-[18px]">inventory_2</span>Listing Saya</a><a class="flex items-center gap-space-xs px-space-md py-space-xs font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="pengaturan" href="#"><span class="material-symbols-outlined text-[18px]">settings</span>Pengaturan</a><div class="border-t border-border/60 my-space-2xs"></div><a class="flex items-center gap-space-xs px-space-md py-space-xs font-body-sm text-body-sm text-warning-danger hover:bg-surface-container-low transition-colors" data-path="masuk" href="#"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</a></div></div></div></div></header><main class="w-full pt-20 bg-background"><div class="flex flex-col w-full">
+<!-- Dynamic Notification / Status Toast Container -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 ease-out flex items-center gap-space-sm px-space-md py-space-sm bg-inverse-surface text-inverse-on-surface rounded-xl shadow-xl" id="toast-notify">
+<span class="material-symbols-outlined text-success text-[20px]">check_circle</span>
+<p class="font-body-sm text-body-sm" id="toast-message">Aksi moderasi berhasil diterapkan.</p>
+</div>
+<div class="max-w-[1200px] w-full mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl flex flex-col gap-space-xl">
+<!-- Header Admin Banner Area -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-low p-space-lg md:p-space-xl shadow-sm">
+<div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-secondary-fixed/40 blur-3xl pointer-events-none"></div>
+<div class="absolute -left-12 -bottom-12 w-56 h-56 rounded-full bg-primary-fixed/40 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-secondary font-semibold bg-secondary-container/60 px-space-xs py-0.5 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield_person</span>
+              Role: Administrator Unsoed
+            </span>
+<span class="font-label-xs text-label-xs text-text-secondary">Kampus Grendeng &amp; Karangwangkal</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Panel Pengelola Komunitas UnLoved</h1>
+<p class="font-body-sm text-body-sm text-text-secondary max-w-2xl">
+            Pusat kendali etika transaksi, verifikasi validitas civitas akademika, dan audit kurasi barang preloved mahasiswa Unsoed.
+          </p>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 self-start md:self-auto bg-surface py-1.5 px-space-sm rounded-xl shadow-sm">
+<div class="w-2.5 h-2.5 rounded-full bg-success animate-pulse"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Sistem Moderasi Aktif</span>
+<span class="text-text-secondary text-[12px] ml-1">v2.4</span>
+</div>
+</div>
+</div>
+<!-- Kebijakan Moderasi Notice Strip -->
+<div class="rounded-xl bg-surface-container-high/60 p-space-md shadow-sm flex items-start sm:items-center gap-space-sm text-on-surface">
+<div class="w-9 h-9 rounded-lg bg-surface flex items-center justify-center shrink-0 shadow-sm text-primary">
+<span class="material-symbols-outlined text-[22px]">policy</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+<strong class="text-on-surface font-semibold">Kebijakan Etika Kampus:</strong> Moderasi dilakukan untuk menjaga keamanan transaksi sesama civitas Unsoed. Pastikan verifikasi laporan secara adil sebelum menghapus listing atau menangguhkan akun mahasiswa.
+        </p>
+<span class="shrink-0 font-label-xs text-label-xs font-semibold px-space-xs py-1 rounded bg-surface text-primary-dark shadow-sm">
+          SOP Civitas 2024
+        </span>
+</div>
+</div>
+<!-- 3 Kartu Statistik Utama (Bento Layout) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Card 1: Listing Aktif -->
+<div class="relative overflow-hidden rounded-2xl bg-surface p-space-lg shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between border">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-secondary-container/40 blur-xl"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+            Listing Aktif
+          </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-xs text-label-xs font-semibold">Tersedia di Pasar</span>
+</div>
+<div class="mt-space-md mb-space-xs flex items-baseline gap-space-sm">
+<span class="font-headline-lg text-[44px] leading-none text-on-surface">142</span>
+<span class="font-label-sm text-label-sm text-success font-semibold flex items-center">
+<span class="material-symbols-outlined text-[16px]">trending_up</span> +14 pekan ini
+          </span>
+</div>
+<!-- Sparkline SVG Decorator -->
+<div class="w-full pt-space-xs flex items-end justify-between gap-1 h-9 opacity-85">
+<div class="w-full bg-secondary-fixed/50 rounded-t h-[40%]"></div>
+<div class="w-full bg-secondary-fixed/50 rounded-t h-[55%]"></div>
+<div class="w-full bg-secondary-fixed/60 rounded-t h-[35%]"></div>
+<div class="w-full bg-secondary-fixed/70 rounded-t h-[70%]"></div>
+<div class="w-full bg-secondary-fixed/80 rounded-t h-[60%]"></div>
+<div class="w-full bg-secondary-fixed rounded-t h-[85%]"></div>
+<div class="w-full bg-secondary rounded-t h-[100%]"></div>
+</div>
+</div>
+<!-- Card 2: Barang Terjual -->
+<div class="relative overflow-hidden rounded-2xl bg-surface p-space-lg shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between border">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-primary-container/40 blur-xl"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-primary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+            Barang Terjual
+          </span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-xs text-label-xs font-semibold">Tuntas COD</span>
+</div>
+<div class="mt-space-md mb-space-xs flex items-baseline gap-space-sm">
+<span class="font-headline-lg text-[44px] leading-none text-on-surface">89</span>
+<span class="font-label-sm text-label-sm text-primary-dark font-semibold flex items-center">
+<span class="material-symbols-outlined text-[16px]">check_circle</span> Selesai damai
+          </span>
+</div>
+<!-- Progress Bar Visual Indicator -->
+<div class="w-full pt-space-xs flex flex-col gap-1">
+<div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full transition-all duration-500" style="width: 62.6%;"></div>
+</div>
+<div class="flex justify-between font-label-xs text-label-xs text-text-secondary">
+<span class="">Rasio Sukses</span>
+<span class="font-semibold text-on-surface">62.6% Terkonfirmasi</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Laporan Masuk -->
+<div class="relative overflow-hidden rounded-2xl bg-surface p-space-lg shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between border">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-warning-danger/20 blur-xl"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-warning-danger flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">report_problem</span>
+            Laporan Masuk
+          </span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-xs text-label-xs font-semibold animate-bounce">Perlu Ditinjau</span>
+</div>
+<div class="mt-space-md mb-space-xs flex items-baseline gap-space-sm">
+<span class="font-headline-lg text-[44px] leading-none text-warning-danger">3</span>
+<span class="font-label-sm text-label-sm text-warning-danger font-semibold">
+            Antrian tertunda
+          </span>
+</div>
+<!-- Status summary footer -->
+<div class="w-full pt-space-xs flex items-center justify-between font-label-xs text-label-xs text-text-secondary bg-surface-container-low px-space-xs py-1 rounded-lg">
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-warning-danger"></span> 2 Indikasi Calo
+          </span>
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> 1 Konten Tidak Pantas
+          </span>
+</div>
+</div>
+</div>
+<!-- Tabbed Navigation Panel -->
+<div class="flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<!-- Interactive Tab Pill Switcher -->
+<div class="inline-flex p-1 rounded-xl bg-surface-container-high shadow-sm" role="tablist">
+<button aria-selected="true" class="px-space-md py-2 rounded-lg font-label-md text-label-md font-semibold transition-all duration-200 flex items-center gap-space-xs bg-surface text-on-surface shadow-sm" id="tab-btn-reports" onclick="switchAdminTab('reports')" role="tab">
+<span class="material-symbols-outlined text-[18px] text-warning-danger">notification_important</span>
+<span class="">Daftar Laporan Masuk</span>
+<span class="ml-1 px-1.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-xs text-label-xs font-bold" id="reports-counter-badge">3</span>
+</button>
+<button aria-selected="false" class="px-space-md py-2 rounded-lg font-label-md text-label-md font-semibold transition-all duration-200 flex items-center gap-space-xs text-text-secondary hover:text-on-surface hover:bg-surface/50" id="tab-btn-listings" onclick="switchAdminTab('listings')" role="tab">
+<span class="material-symbols-outlined text-[18px]">inventory</span>
+<span class="">Semua Listing Mahasiswa</span>
+<span class="ml-1 px-1.5 py-0.5 rounded-full bg-surface-container text-text-secondary font-label-xs text-label-xs font-medium">142</span>
+</button>
+</div>
+<!-- Quick Summary / Export Button -->
+<div class="flex items-center gap-space-xs">
+<button class="inline-flex items-center gap-1 px-space-sm py-2 rounded-lg bg-surface text-on-surface font-label-sm text-label-sm font-semibold shadow-sm hover:bg-surface-container-low transition-colors" onclick="triggerAuditRefresh()">
+<span class="material-symbols-outlined text-[16px] text-text-secondary">sync</span> Refresh Data
+          </button>
+</div>
+</div>
+<!-- TAB 1: DAFTAR LAPORAN MASUK -->
+<div class="flex flex-col gap-space-md" id="tab-content-reports">
+<div class="bg-surface rounded-2xl shadow-sm overflow-hidden flex flex-col border">
+<div class="px-space-lg py-space-md bg-surface-container-low/80 flex items-center justify-between flex-wrap gap-space-xs">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Antrian Laporan Komunitas</h2>
+<p class="font-body-sm text-body-sm text-text-secondary">Pengaduan masuk dari civitas akademika terkait dugaan pelanggaran norma marketplace kampus.</p>
+</div>
+<div class="flex items-center gap-2 font-label-xs text-label-xs text-text-secondary">
+<span class="w-2 h-2 rounded-full bg-success"></span> Penanganan Maks. 1x24 Jam
+            </div>
+</div>
+<!-- Reports Table (Responsive wrapper) -->
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container-high/50 text-text-secondary font-label-sm text-label-sm uppercase tracking-wider border-b">
+<tr>
+<th class="py-3 px-space-md">Barang yang Dilaporkan</th>
+<th class="py-3 px-space-md">Pelapor</th>
+<th class="py-3 px-space-md">Alasan Aduan</th>
+<th class="py-3 px-space-md">Waktu Lapor</th>
+<th class="py-3 px-space-md">Status</th>
+<th class="py-3 px-space-md text-right">Tindakan Moderasi</th>
+</tr>
+</thead>
+<tbody class="divide-y-0" id="reports-table-body">
+<!-- Report Row 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" id="report-row-1"><td class="py-4 px-space-md border-b border-border"><div class="flex items-center gap-space-sm"><img class="w-12 h-12 rounded-lg object-cover shadow-sm shrink-0" data-alt="Kalkulator Scientific Casio fx-991EX preloved diletakkan di atas meja belajar mahasiswa kayu terang dengan catatan matematika" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQoT7XLHZmweTEszL9FmpEe0fK11W45LLqdpIlvKfpUvDPV7EUfM_pB907yyzWN3KolGRE5dIHTlcsyHw5dWWrXf1YbElP_Ftedaurp7lOMPmb7NcGNj55Fmgy6KXt0fR9P0OVk-cDiPGXrsCr6GX5euquKSlVm_-ZmiAT9JYKyhNqs3ULWcwFlyKYVUrln31j5BZLDD4-lgJf_0kpMAdDFcCJDEbT4XQlSFWMSVjjObh_sT7sP3ri"><div class="flex flex-col min-w-0"><span class="font-title-md text-body-md font-bold text-on-surface truncate">Kalkulator Casio FX-991EX ClassWiz</span><span class="font-label-xs text-label-xs text-on-surface-variant font-medium">ID: #LST-8902 • Rp 420.000</span></div></div></td><td class="py-4 px-space-md whitespace-nowrap border-b border-border"><div class="flex flex-col"><span class="font-label-md text-label-md text-on-surface font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-on-surface">school</span> F. Teknik (Mhs)</span><span class="font-label-xs text-label-xs text-on-surface-variant font-mono font-medium">nim: H1D021***</span></div></td><td class="py-4 px-space-md border-b border-border"><div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container border border-border font-label-xs text-label-xs font-bold"><span class="material-symbols-outlined text-[14px]">price_change</span>Harga tidak wajar / indikasi calo</div><p class="font-body-sm text-body-sm text-on-surface font-medium mt-1 max-w-xs leading-snug">"Barang langka sengaja dimarkup 2x lipat dari harga pasaran mahasiswa."</p></td><td class="py-4 px-space-md whitespace-nowrap text-on-surface-variant font-label-sm text-label-sm font-medium border-b border-border">10 Menit lalu</td><td class="py-4 px-space-md whitespace-nowrap border-b border-border"><span class="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-xs text-label-xs font-bold border border-border" id="badge-status-1">Baru</span></td><td class="py-4 px-space-md whitespace-nowrap text-right border-b border-border"><div class="inline-flex items-center gap-1.5"><button class="p-2 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container hover:text-primary transition-colors shadow-sm border border-border" onclick="openInspectModal('Kalkulator Casio FX-991EX ClassWiz', 'Rp 420.000', 'B1A023091 (FH)', 'Harga tidak wajar / indikasi calo')" title="Lihat Barang"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-error-container text-on-error-container hover:bg-warning-danger hover:text-surface font-label-xs text-label-xs font-bold transition-all shadow-sm" onclick="resolveReport('1', 'block', 'Kalkulator Casio FX-991EX')" title="Hapus Listing &amp; Blokir"><span class="material-symbols-outlined text-[16px]">block</span> Hapus &amp; Blokir</button><button class="p-2 rounded-lg bg-surface-container-low text-on-surface hover:text-primary hover:bg-surface-container transition-colors border border-border" onclick="resolveReport('1', 'dismiss', 'Kalkulator Casio FX-991EX')" title="Abaikan Laporan"><span class="material-symbols-outlined text-[18px]">done_all</span></button></div></td></tr>
+<!-- Report Row 2 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest" id="report-row-2"><td class="py-4 px-space-md border-b border-border"><div class="flex items-center gap-space-sm"><img class="w-12 h-12 rounded-lg object-cover shadow-sm shrink-0" data-alt="Jaket Hoodie Angkatan Unsoed kuning pudar terlipat tidak rapi dengan latar belakang buram dan gelap di kamar kost" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKpNbMGfETSFWONOuMtxQ3-xh7BTThTLL7GJcGNHr4jJMz_bg1AfuJiJZmw9qW8v6WQIXq1UexdBqFwi3FwARiePE0LMLSee8TEGrb7Vhu6IHzWHbQo9M4p1YWxYSikWdfsttNth2c_eAw9ZwcUZ9zlyuBtQG7kO1QyN30h99Jb-v8B4WJhqxkXydklj_9LdLrNTp9de87rdgNTZOL-dU5T4tLjKNYTYM17z42PSyMF5IFv1zi4_sS"><div class="flex flex-col min-w-0"><span class="font-title-md text-body-md font-bold text-on-surface truncate">Hoodie Angkatan Faperta 2021</span><span class="font-label-xs text-label-xs text-on-surface-variant font-medium">ID: #LST-8894 • Rp 65.000</span></div></div></td><td class="py-4 px-space-md whitespace-nowrap border-b border-border"><div class="flex flex-col"><span class="font-label-md text-label-md text-on-surface font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-on-surface">visibility_off</span> Anonim (Civitas)</span><span class="font-label-xs text-label-xs text-on-surface-variant font-medium">Fakultas Pertanian</span></div></td><td class="py-4 px-space-md border-b border-border"><div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface border border-border font-label-xs text-label-xs font-bold"><span class="material-symbols-outlined text-[14px]">hide_image</span>Konten tidak pantas / foto blur</div><p class="font-body-sm text-body-sm text-on-surface font-medium mt-1 max-w-xs leading-snug">"Foto utama sangat kabur dan ada tulisan stiker watermark promosi luar kampus."</p></td><td class="py-4 px-space-md whitespace-nowrap text-on-surface-variant font-label-sm text-label-sm font-medium border-b border-border">45 Menit lalu</td><td class="py-4 px-space-md whitespace-nowrap border-b border-border"><span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-xs text-label-xs font-bold border border-border" id="badge-status-2">Ditinjau</span></td><td class="py-4 px-space-md whitespace-nowrap text-right border-b border-border"><div class="inline-flex items-center gap-1.5"><button class="p-2 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container hover:text-primary transition-colors shadow-sm border border-border" onclick="openInspectModal('Hoodie Angkatan Faperta 2021', 'Rp 65.000', 'A1D020044 (Faperta)', 'Konten tidak pantas / foto blur')" title="Lihat Barang"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-error-container text-on-error-container hover:bg-warning-danger hover:text-surface font-label-xs text-label-xs font-bold transition-all shadow-sm" onclick="resolveReport('2', 'block', 'Hoodie Angkatan Faperta 2021')" title="Hapus Listing &amp; Blokir"><span class="material-symbols-outlined text-[16px]">block</span> Hapus &amp; Blokir</button><button class="p-2 rounded-lg bg-surface-container-low text-on-surface hover:text-primary hover:bg-surface-container transition-colors border border-border" onclick="resolveReport('2', 'dismiss', 'Hoodie Angkatan Faperta 2021')" title="Abaikan Laporan"><span class="material-symbols-outlined text-[18px]">done_all</span></button></div></td></tr>
+<!-- Report Row 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" id="report-row-3"><td class="py-4 px-space-md"><div class="flex items-center gap-space-sm"><img class="w-12 h-12 rounded-lg object-cover shadow-sm shrink-0" data-alt="Tumpukan produk kosmetik baru dalam box pabrikan komersial berjejer bukan barang preloved mahasiswa" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZqVIF9wa19800s866EN-jsYvMOCxF0bwq_Log567QWHKUErslXWlgXqcN6pZtMbDi98luDqcSfKe5Ifb8BkW-jSvlHaKo_YRIhzaLiBxxZaj6rCwy8KG_vV3jiHokXXKkpJHszhEUmd3CaaCKPFygaI9cJ_eOiCYjj01EjfOCkfwqO5yP_uqCGz9O_ey8UyF2vfjnMUIEqAF9kdETWNt7BLNq9vPDBpMVPFkLS7a2JNyFnDpney2g"><div class="flex flex-col min-w-0"><span class="font-title-md text-body-md font-bold text-on-surface truncate">Paket Skincare Grosir Pabrik (12 pcs)</span><span class="font-label-xs text-label-xs text-on-surface-variant font-medium">ID: #LST-8871 • Rp 850.000</span></div></div></td><td class="py-4 px-space-md whitespace-nowrap"><div class="flex flex-col"><span class="font-label-md text-label-md text-on-surface font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-on-surface">school</span> F. Biologi (Mhs)</span><span class="font-label-xs text-label-xs text-on-surface-variant font-mono font-medium">nim: B1A022***</span></div></td><td class="py-4 px-space-md"><div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-surface border border-border font-label-xs text-label-xs font-bold"><span class="material-symbols-outlined text-[14px]">storefront</span>Bukan barang preloved mahasiswa</div><p class="font-body-sm text-body-sm text-on-surface font-medium mt-1 max-w-xs leading-snug">"Akun reseller distributor toko komersil luar, bukan barang pakai mahasiswa atau PMW."</p></td><td class="py-4 px-space-md whitespace-nowrap text-on-surface-variant font-label-sm text-label-sm font-medium">3 Jam lalu</td><td class="py-4 px-space-md whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-xs text-label-xs font-bold border border-border" id="badge-status-3">Baru</span></td><td class="py-4 px-space-md whitespace-nowrap text-right"><div class="inline-flex items-center gap-1.5"><button class="p-2 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container hover:text-primary transition-colors shadow-sm border border-border" onclick="openInspectModal('Paket Skincare Grosir Pabrik', 'Rp 850.000', 'BukanCivitas09 (Non-Aktif)', 'Bukan barang preloved mahasiswa')" title="Lihat Barang"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-error-container text-on-error-container hover:bg-warning-danger hover:text-surface font-label-xs text-label-xs font-bold transition-all shadow-sm" onclick="resolveReport('3', 'block', 'Paket Skincare Grosir')" title="Hapus Listing &amp; Blokir"><span class="material-symbols-outlined text-[16px]">block</span> Hapus &amp; Blokir</button><button class="p-2 rounded-lg bg-surface-container-low text-on-surface hover:text-primary hover:bg-surface-container transition-colors border border-border" onclick="resolveReport('3', 'dismiss', 'Paket Skincare Grosir')" title="Abaikan Laporan"><span class="material-symbols-outlined text-[18px]">done_all</span></button></div></td></tr>
+</tbody>
+</table>
+</div>
+<!-- Empty State Container for Reports (Hidden initially) -->
+<div class="hidden flex-col items-center justify-center p-space-2xl text-center" id="reports-empty-state">
+<div class="w-16 h-16 rounded-full bg-secondary-container/50 flex items-center justify-center text-secondary mb-space-sm">
+<span class="material-symbols-outlined text-[32px]">task_alt</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Semua Laporan Telah Selesai Ditangani</h3>
+<p class="font-body-sm text-body-sm text-text-secondary max-w-sm mt-1">
+              Komunitas UnLoved bersih dan tertib. Tidak ada antrian laporan tertunda dari mahasiswa Unsoed.
+            </p>
+</div>
+<div class="px-space-lg py-space-sm bg-surface-container-low/40 flex items-center justify-between font-label-xs text-label-xs text-text-secondary">
+<span class="">Menampilkan laporan terverifikasi NIM aktif</span>
+<span class="font-semibold text-on-surface">Terintegrasi SSO Unsoed</span>
+</div>
+</div>
+</div>
+<!-- TAB 2: SEMUA LISTING MAHASISWA -->
+<div class="hidden flex-col gap-space-md" id="tab-content-listings">
+<!-- Filter & Search Toolbar -->
+<div class="bg-surface rounded-2xl p-space-md shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-sm">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full h-11 pl-10 pr-space-md bg-surface-container-low rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-text-secondary/60 focus:outline-none focus:bg-surface focus:ring-2 focus:ring-primary-container/40 transition-all" id="listing-search-input" onkeyup="filterListingTable()" placeholder="Cari nama barang, nama mahasiswa, atau NIM Unsoed..." type="text">
+</div>
+<div class="flex items-center gap-space-xs flex-wrap sm:flex-nowrap">
+<div class="relative min-w-[170px] w-full sm:w-auto">
+<select class="w-full h-11 px-space-sm bg-surface-container-low rounded-xl font-label-sm text-label-sm text-on-surface focus:outline-none focus:bg-surface focus:ring-2 focus:ring-primary-container/40 cursor-pointer" id="category-filter" onchange="filterListingTable()">
+<option value="all">Semua Kategori</option>
+<option value="Buku Kuliah">Buku Kuliah &amp; Diktat</option>
+<option value="Elektronik">Elektronik &amp; Gadget</option>
+<option value="Perlengkapan Kost">Perlengkapan Kost</option>
+<option value="Karya PMW">Karya Mahasiswa (PMW)</option>
+<option value="Fashion Kampus">Fashion Kampus</option>
+</select>
+</div>
+<div class="relative min-w-[140px] w-full sm:w-auto">
+<select class="w-full h-11 px-space-sm bg-surface-container-low rounded-xl font-label-sm text-label-sm text-on-surface focus:outline-none focus:bg-surface focus:ring-2 focus:ring-primary-container/40 cursor-pointer" id="status-filter" onchange="filterListingTable()">
+<option value="all">Semua Status</option>
+<option value="Tersedia">Tersedia</option>
+<option value="Terjual">Terjual</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Master Listings Table -->
+<div class="bg-surface rounded-2xl shadow-sm overflow-hidden flex flex-col">
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container-high/50 text-text-secondary font-label-sm text-label-sm uppercase tracking-wider">
+<tr>
+<th class="py-3 px-space-md">Item Mahasiswa</th>
+<th class="py-3 px-space-md">Kategori</th>
+<th class="py-3 px-space-md">Penjual Civitas</th>
+<th class="py-3 px-space-md">Harga Satuan</th>
+<th class="py-3 px-space-md">Status</th>
+<th class="py-3 px-space-md">Tanggal Unggah</th>
+<th class="py-3 px-space-md text-right">Aksi Moderasi</th>
+</tr>
+</thead>
+<tbody id="listings-table-body">
+<!-- Listing Row 1 -->
+<tr class="listing-row hover:bg-surface-container-low/60 transition-colors" data-category="Buku Kuliah" data-status="Tersedia">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<img class="w-12 h-12 rounded-lg object-cover shadow-sm shrink-0" data-alt="Buku teks tebal Dasar-dasar Agronomi cetakan resmi universitas tergeletak rapi di rak buku kayu perpustakaan" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkrOzMzXirH7tAqNSvnnlqQnWua4OE1Scbe9g0kfd5zisy2uaKS3E5KP17B7u35IQ_HI2QBzDYX-3Md1N7Q9Sw7T_e6CWoN4vWKgSfvCPDHQLL_cuquhfF729fAaqDJZ0liNRwFDF-20_c7N33BTmP8Tli1jJ4ja3z5568Vtdg7sxgqqRMKC-UheeeZFF6hxFZaodD4AwRdUT4nT83iEdLXvFD11g6zPEb0KJONYyUIs6vUhn57x27">
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate row-title">Buku Pengantar Ilmu Hukum Edisi 4</span>
+<span class="font-label-xs text-label-xs text-text-secondary">ID: #UNS-7721 • Kondisi 9/10</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-xs text-label-xs font-semibold">Buku Kuliah</span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface row-seller">Anisa Rahmawati</span>
+<span class="font-label-xs text-label-xs text-primary font-mono">E1A021045@mhs.unsoed.ac.id</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="font-body-lg text-body-lg text-primary-dark font-semibold">Rp 45.000</span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-success/15 text-success font-label-xs text-label-xs font-semibold">
+                      Tersedia
+                    </span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap text-text-secondary font-label-sm text-label-sm">
+                    12 Okt 2024
+                  </td>
+<td class="py-3.5 px-space-md whitespace-nowrap text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-warning-danger hover:bg-error-container hover:text-on-error-container font-label-xs text-label-xs font-semibold transition-all shadow-sm" onclick="takeDownListing(this, 'Buku Pengantar Ilmu Hukum Edisi 4')">
+<span class="material-symbols-outlined text-[16px]">delete_sweep</span> Take Down
+                    </button>
+</td>
+</tr>
+<!-- Listing Row 2 -->
+<tr class="listing-row hover:bg-surface-container-low/60 transition-colors" data-category="Perlengkapan Kost" data-status="Tersedia">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<img class="w-12 h-12 rounded-lg object-cover shadow-sm shrink-0" data-alt="Kipas angin meja kecil warna pastel mint bersih berdiri di atas lantai vinyl kamar kost mahasiswa" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhuj6y90VmAkCsrVfjqFT_bfz3XgW9mitx4GUZW0jmoWBxFJz3nbPixohY3Y6-XjjSBwPJr6h6Z9GyPWvKbEeDmNJfLx1SSzGjbrc7ZkhX6DITPKzvtim74xml6YsabyDW0oagQkBRstwSdmMVs04trJR7smLti5SiGXK1smuuz-cW4bs4DWlMpkXw-d2Wu6Am_nVPTOgpEUBtRq1G4mABGbJKRVWupsRDUGHjDtcK1t6LyeqpRln9">
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate row-title">Kipas Angin Miyako Meja 9 inch</span>
+<span class="font-label-xs text-label-xs text-text-secondary">ID: #UNS-7690 • Masih Bergaransi</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-xs text-label-xs font-semibold">Perlengkapan Kost</span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface row-seller">Fajar Dewantara</span>
+<span class="font-label-xs text-label-xs text-primary font-mono">H1D020088@mhs.unsoed.ac.id</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="font-body-lg text-body-lg text-primary-dark font-semibold">Rp 85.000</span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-success/15 text-success font-label-xs text-label-xs font-semibold">
+                      Tersedia
+                    </span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap text-text-secondary font-label-sm text-label-sm">
+                    11 Okt 2024
+                  </td>
+<td class="py-3.5 px-space-md whitespace-nowrap text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-warning-danger hover:bg-error-container hover:text-on-error-container font-label-xs text-label-xs font-semibold transition-all shadow-sm" onclick="takeDownListing(this, 'Kipas Angin Miyako Meja 9 inch')">
+<span class="material-symbols-outlined text-[16px]">delete_sweep</span> Take Down
+                    </button>
+</td>
+</tr>
+<!-- Listing Row 3 -->
+<tr class="listing-row hover:bg-surface-container-low/60 transition-colors" data-category="Karya PMW" data-status="Terjual">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<img class="w-12 h-12 rounded-lg object-cover shadow-sm shrink-0" data-alt="Tas tote bag kanvas ecoprint motif daun jati karya program mahasiswa wirausaha unsoed terbentang estetik di kain linen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCghHY4CcWw9YAvlkx8tCNKLoqwHugByHfdu_ljpAjkZVD3GRBUSa4aIniIj0JOlk2WtPoPs98GLvPUy-qiiDimFSRlvczrQc34J3fdq0nfdqNej2JDSvAbT9ZJGf36WIBRxBGFS2l3OQLWJrk-Pj6Z2-Ibn_rhOeBQ1NaQ3z__jPVFZ8y5e1n_DB6FS9GmHZP1VgpPMwTKx6MmdfZxaK8_6HVr5_1LFuAtQLdtaa7mMoGf6GFxlhEB">
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate row-title">Tote Bag Ecoprint Daun Jati Unsoed</span>
+<span class="font-label-xs text-label-xs text-text-secondary">ID: #UNS-7612 • Hibah PMW Dikti</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-xs text-label-xs font-semibold">Karya PMW</span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface row-seller">Kelompok PMW Biologi 23</span>
+<span class="font-label-xs text-label-xs text-primary font-mono">B1A021003@mhs.unsoed.ac.id</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="font-body-lg text-body-lg text-primary-dark font-semibold">Rp 50.000</span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-variant text-text-secondary font-label-xs text-label-xs font-semibold">
+                      Terjual
+                    </span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap text-text-secondary font-label-sm text-label-sm">
+                    08 Okt 2024
+                  </td>
+<td class="py-3.5 px-space-md whitespace-nowrap text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-warning-danger hover:bg-error-container hover:text-on-error-container font-label-xs text-label-xs font-semibold transition-all shadow-sm" onclick="takeDownListing(this, 'Tote Bag Ecoprint')">
+<span class="material-symbols-outlined text-[16px]">delete_sweep</span> Take Down
+                    </button>
+</td>
+</tr>
+<!-- Listing Row 4 -->
+<tr class="listing-row hover:bg-surface-container-low/60 transition-colors" data-category="Elektronik" data-status="Tersedia">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<img class="w-12 h-12 rounded-lg object-cover shadow-sm shrink-0" data-alt="Headphone nirkabel warna off white bersih terletak di dekat laptop mahasiswa di cafetaria kampus Unsoed" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXf4xr2kDOOMIRXO_GRXZ-7SBMGLRGUvehF3tFsn8bP7inLt0ip86NdrLJqEy25t_Oln3gBFVUMPrvTnNAtO1rn7QO49B3aWGyw79-y7o6EWTO_OoTXi3HDazvb54aWs-BIucqawt5TwsO0Je8P3S9mkUS5-e9L06HRrJRy6-LcRUAta3kgNm0YVhxwX21yPaGhYWAqqoqLA43jt19_ObODLHLDpICfgXGzSZb7B5Swig0Xw5gJtFy">
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate row-title">Headphone Bluetooth Edifier W820NB</span>
+<span class="font-label-xs text-label-xs text-text-secondary">ID: #UNS-7589 • ANC Berfungsi Normal</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-xs text-label-xs font-semibold">Elektronik</span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface row-seller">Gita Larasati</span>
+<span class="font-label-xs text-label-xs text-primary font-mono">C1A022119@mhs.unsoed.ac.id</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="font-body-lg text-body-lg text-primary-dark font-semibold">Rp 290.000</span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap">
+<span class="px-2.5 py-0.5 rounded-full bg-success/15 text-success font-label-xs text-label-xs font-semibold">
+                      Tersedia
+                    </span>
+</td>
+<td class="py-3.5 px-space-md whitespace-nowrap text-text-secondary font-label-sm text-label-sm">
+                    05 Okt 2024
+                  </td>
+<td class="py-3.5 px-space-md whitespace-nowrap text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-warning-danger hover:bg-error-container hover:text-on-error-container font-label-xs text-label-xs font-semibold transition-all shadow-sm" onclick="takeDownListing(this, 'Headphone Bluetooth Edifier')">
+<span class="material-symbols-outlined text-[16px]">delete_sweep</span> Take Down
+                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-space-lg py-space-md bg-surface-container-low/40 flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-text-secondary">
+<span class="">Menampilkan 4 dari 142 total listing mahasiswa aktif</span>
+<div class="flex items-center gap-1">
+<button class="px-3 py-1 rounded-lg bg-surface text-on-surface shadow-sm hover:bg-surface-container transition-colors disabled:opacity-50" disabled="">Sebelumnya</button>
+<button class="px-3 py-1 rounded-lg bg-primary-container text-on-surface font-semibold shadow-sm">1</button>
+<button class="px-3 py-1 rounded-lg bg-surface text-on-surface hover:bg-surface-container transition-colors">2</button>
+<button class="px-3 py-1 rounded-lg bg-surface text-on-surface hover:bg-surface-container transition-colors">3</button>
+<span class="px-1">...</span>
+<button class="px-3 py-1 rounded-lg bg-surface text-on-surface hover:bg-surface-container transition-colors">12</button>
+<button class="px-3 py-1 rounded-lg bg-surface text-on-surface shadow-sm hover:bg-surface-container transition-colors">Selanjutnya</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Audit Log / Admin Activity Stream -->
+<div class="bg-surface rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md border">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Catatan Aktivitas Pengurus Terakhir</h3>
+<span class="font-label-xs text-label-xs text-text-secondary font-mono">ID Audit: SEC-UNS-LOG</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs border">
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-secondary font-semibold uppercase">Listing Disetujui</span>
+<span class="font-label-xs text-label-xs text-text-secondary">15 mnt lalu</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">Buku Referensi Anatomi Fisiologi</p>
+<span class="font-label-xs text-label-xs text-text-secondary">Diverifikasi oleh Admin Farhan (FK Unsoed)</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs border">
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-warning-danger font-semibold uppercase">Peringatan Akun</span>
+<span class="font-label-xs text-label-xs text-text-secondary">2 jam lalu</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">Pengguna NIM G1A02*** diperingatkan</p>
+<span class="font-label-xs text-label-xs text-text-secondary">Spam listing berulang dalam interval 5 menit</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs border">
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-primary-dark font-semibold uppercase">Pembaruan SOP</span>
+<span class="font-label-xs text-label-xs text-text-secondary">Kemarin</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">Penyesuaian Batas COD Area Kampus 1</p>
+<span class="font-label-xs text-label-xs text-text-secondary">Titik temu resmi dialihkan ke Gedung Roedhiro</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Detail Inspection Modal (Client side dynamic) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden items-center justify-center p-4" id="inspect-modal">
+<div class="bg-surface rounded-2xl max-w-lg w-full p-space-lg shadow-xl flex flex-col gap-space-md border">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[22px]">find_in_page</span>
+<h3 class="font-title-md text-title-md text-on-surface">Detail Verifikasi Laporan</h3>
+</div>
+<button class="p-1 rounded-full text-text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors" onclick="closeInspectModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-xs p-space-md rounded-xl bg-surface-container-low">
+<span class="font-label-xs text-label-xs text-text-secondary uppercase">Barang Terlapor</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface" id="modal-item-title">Nama Barang</h4>
+<p class="font-body-lg text-body-lg text-primary-dark font-semibold" id="modal-item-price">Rp 0</p>
+<div class="mt-2 pt-2 flex flex-col gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<div><strong class="text-on-surface">Penjual:</strong> <span id="modal-item-seller" class="">-</span></div>
+<div><strong class="text-on-surface">Keluhan Masuk:</strong> <span class="text-warning-danger font-semibold" id="modal-item-reason">-</span></div>
+</div>
+</div>
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-space-md py-2 rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container transition-colors" onclick="closeInspectModal()">
+          Tutup Pratinjau
+        </button>
+<button class="px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary-dark text-on-surface font-label-sm text-label-sm font-semibold transition-all" onclick="closeInspectModal(); showToast('Tindakan moderasi dilanjutkan ke kontak penjual via SSO');">
+          Hubungi Penjual (SSO)
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive Logic Script -->
+<script>
+    let remainingReports = 3;
+
+    function switchAdminTab(targetTab) {
+      const btnReports = document.getElementById('tab-btn-reports');
+      const btnListings = document.getElementById('tab-btn-listings');
+      const contentReports = document.getElementById('tab-content-reports');
+      const contentListings = document.getElementById('tab-content-listings');
+
+      if (targetTab === 'reports') {
+        // Activate Reports Tab
+        btnReports.className = 'px-space-md py-2 rounded-lg font-label-md text-label-md font-semibold transition-all duration-200 flex items-center gap-space-xs bg-surface text-on-surface shadow-sm';
+        btnReports.setAttribute('aria-selected', 'true');
+        btnListings.className = 'px-space-md py-2 rounded-lg font-label-md text-label-md font-semibold transition-all duration-200 flex items-center gap-space-xs text-text-secondary hover:text-on-surface hover:bg-surface/50';
+        btnListings.setAttribute('aria-selected', 'false');
+
+        contentReports.classList.remove('hidden');
+        contentReports.classList.add('flex');
+        contentListings.classList.remove('flex');
+        contentListings.classList.add('hidden');
+      } else {
+        // Activate Listings Tab
+        btnListings.className = 'px-space-md py-2 rounded-lg font-label-md text-label-md font-semibold transition-all duration-200 flex items-center gap-space-xs bg-surface text-on-surface shadow-sm';
+        btnListings.setAttribute('aria-selected', 'true');
+        btnReports.className = 'px-space-md py-2 rounded-lg font-label-md text-label-md font-semibold transition-all duration-200 flex items-center gap-space-xs text-text-secondary hover:text-on-surface hover:bg-surface/50';
+        btnReports.setAttribute('aria-selected', 'false');
+
+        contentListings.classList.remove('hidden');
+        contentListings.classList.add('flex');
+        contentReports.classList.remove('flex');
+        contentReports.classList.add('hidden');
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-notify');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3200);
+    }
+
+    function resolveReport(reportId, actionType, itemName) {
+      const row = document.getElementById('report-row-' + reportId);
+      if (!row) return;
+
+      if (actionType === 'block') {
+        row.style.opacity = '0.3';
+        row.style.transform = 'scale(0.98)';
+        setTimeout(() => {
+          row.remove();
+          checkReportCount();
+          showToast('Listing "' + itemName + '" telah dihapus dan akun penjual diblokir.');
+        }, 250);
+      } else {
+        row.style.opacity = '0.3';
+        setTimeout(() => {
+          row.remove();
+          checkReportCount();
+          showToast('Laporan untuk "' + itemName + '" diabaikan.');
+        }, 250);
+      }
+    }
+
+    function checkReportCount() {
+      remainingReports = Math.max(0, remainingReports - 1);
+      const badge = document.getElementById('reports-counter-badge');
+      if (badge) {
+        badge.textContent = remainingReports;
+        if (remainingReports === 0) {
+          badge.classList.remove('bg-error-container', 'text-on-error-container');
+          badge.classList.add('bg-surface-container', 'text-text-secondary');
+          const empty = document.getElementById('reports-empty-state');
+          if (empty) {
+            empty.classList.remove('hidden');
+            empty.classList.add('flex');
+          }
+        }
+      }
+    }
+
+    function takeDownListing(btnElement, title) {
+      const tr = btnElement.closest('tr');
+      if (!tr) return;
+      if (confirm('Konfirmasi take down listing "' + title + '" dari feed umum Unsoed?')) {
+        tr.style.opacity = '0.3';
+        setTimeout(() => {
+          tr.remove();
+          showToast('Listing "' + title + '" berhasil di-takedown.');
+        }, 200);
+      }
+    }
+
+    function filterListingTable() {
+      const query = document.getElementById('listing-search-input').value.toLowerCase();
+      const catVal = document.getElementById('category-filter').value;
+      const statusVal = document.getElementById('status-filter').value;
+      const rows = document.querySelectorAll('.listing-row');
+
+      rows.forEach(row => {
+        const titleText = (row.querySelector('.row-title')?.textContent || '').toLowerCase();
+        const sellerText = (row.querySelector('.row-seller')?.textContent || '').toLowerCase();
+        const rowCategory = row.getAttribute('data-category');
+        const rowStatus = row.getAttribute('data-status');
+
+        const matchesSearch = titleText.includes(query) || sellerText.includes(query);
+        const matchesCategory = (catVal === 'all') || (rowCategory === catVal);
+        const matchesStatus = (statusVal === 'all') || (rowStatus === statusVal);
+
+        if (matchesSearch && matchesCategory && matchesStatus) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    function openInspectModal(title, price, seller, reason) {
+      document.getElementById('modal-item-title').textContent = title;
+      document.getElementById('modal-item-price').textContent = price;
+      document.getElementById('modal-item-seller').textContent = seller;
+      document.getElementById('modal-item-reason').textContent = reason;
+      
+      const modal = document.getElementById('inspect-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInspectModal() {
+      const modal = document.getElementById('inspect-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function triggerAuditRefresh() {
+      showToast('Sinkronisasi database antrian moderasi selesai (Unsoed Live).');
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-container-low border-t border-border mt-space-3xl"><div class="max-w-[1200px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-2xl"><div class="grid grid-cols-1 md:grid-cols-12 gap-space-xl"><div class="md:col-span-5 flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm"><span class="font-headline-md text-headline-md text-on-surface">UnLoved</span><span class="bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded-full font-label-xs text-label-xs">Unsoed Preloved</span></div><p class="font-body-sm text-body-sm text-text-secondary leading-relaxed">Wadah pasar lingkar kampus Universitas Jenderal Soedirman. Memfasilitasi sirkulasi barang preloved, perlengkapan kuliah, dan produk kewirausahaan mahasiswa dengan aman, mandiri, dan berjiwa kolektif.</p></div><div class="md:col-span-4 flex flex-col gap-space-sm"><h4 class="font-title-md text-title-md text-on-surface">Pemberitahuan Transaksi</h4><div class="p-space-md bg-surface rounded-xl border border-border text-on-surface-variant text-body-sm font-body-sm flex flex-col gap-space-xs"><p class="flex items-start gap-space-xs"><span class="material-symbols-outlined text-whatsapp text-[20px] shrink-0">chat</span><span class="">Seluruh koordinasi pembayaran &amp; COD dilakukan langsung via <strong>WhatsApp</strong> resmi penjual.</span></p><a class="text-primary hover:text-primary-dark font-label-sm text-label-sm inline-flex items-center gap-1 font-semibold" data-path="panduan-transaksi" href="#">Baca Panduan Transaksi Aman <span class="material-symbols-outlined text-[14px]">arrow_forward</span></a></div></div><div class="md:col-span-3 flex flex-col gap-space-sm"><h4 class="font-title-md text-title-md text-on-surface">Tautan Komunitas</h4><ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-text-secondary"><li class=""><a class="hover:text-on-surface transition-colors" data-path="katalog" href="#">Katalog Barang Terkini</a></li><li class=""><a class="hover:text-on-surface transition-colors" data-path="kategori" href="#">Kategori Produk PMW</a></li><li class=""><a class="hover:text-on-surface transition-colors" data-path="panduan-transaksi" href="#">Panduan COD Kampus</a></li><li class=""><a class="hover:text-on-surface transition-colors" data-path="syarat-dan-ketentuan" href="#">Syarat &amp; Ketentuan</a></li></ul></div></div><div class="mt-space-2xl pt-space-lg border-t border-border flex flex-col md:flex-row items-center justify-between gap-space-md text-center md:text-left"><p class="font-label-sm text-label-sm text-text-secondary">© 2024 UnLoved • Inisiatif Mahasiswa Universitas Jenderal Soedirman. Dirawat dengan penuh cinta.</p><div class="flex items-center gap-space-md text-text-secondary font-label-sm text-label-sm"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-success text-[16px]">eco</span> Ekosistem Kampus Lestari</span></div></div></div></footer>
+
+</body></html>

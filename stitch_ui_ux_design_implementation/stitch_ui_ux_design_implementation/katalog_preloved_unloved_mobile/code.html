@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior-y:none;background-color:#FFFBF8;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-primary-fixed-variant": "#623c40", "on-error": "#ffffff", "text-secondary": "#6B6560", "whatsapp": "#25D366", "inverse-on-surface": "#f7efe9", "on-secondary": "#ffffff", "on-primary-fixed": "#301216", "on-surface": "#1e1b17", "border": "#E5DED8", "surface-container-low": "#faf2ec", "surface-bright": "#fff8f3", "on-tertiary": "#ffffff", "secondary-container": "#c7e7d7", "on-background": "#1e1b17", "tertiary": "#5e5b7a", "on-primary-container": "#6b4448", "surface": "#FFFFFF", "inverse-surface": "#33302c", "background": "#FFFBF8", "primary-fixed-dim": "#eeb9bd", "surface-dim": "#e0d9d3", "on-secondary-fixed-variant": "#304c41", "on-tertiary-fixed": "#1b1833", "on-tertiary-fixed-variant": "#464361", "inverse-primary": "#eeb9bd", "on-error-container": "#93000a", "primary": "#7c5357", "surface-container": "#f4ede6", "tertiary-fixed-dim": "#c7c2e6", "secondary-fixed": "#caead9", "on-surface-variant": "#504444", "primary-dark": "#C98D92", "secondary-fixed-dim": "#aecebe", "tertiary-container": "#c2bde1", "tertiary-fixed": "#e4dfff", "surface-tint": "#7c5357", "outline": "#827474", "error": "#ba1a1a", "primary-fixed": "#ffdadc", "surface-container-highest": "#e8e1db", "surface-variant": "#e8e1db", "surface-container-high": "#eee7e1", "on-primary": "#ffffff", "on-secondary-container": "#4c695c", "warning-danger": "#D98C7A", "secondary": "#476458", "outline-variant": "#d4c2c3", "primary-container": "#e8b4b8", "on-secondary-fixed": "#032016", "error-container": "#ffdad6", "surface-container-lowest": "#ffffff", "on-tertiary-container": "#4e4b6a", "success": "#7FB88F" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.75rem", "space-lg": "1.5rem", "space-2xs": "0.25rem", "space-2xl": "3rem", "space-xl": "2rem", "margin-tablet": "1.5rem", "gutter": "1rem", "gutter-desktop": "1.5rem", "space-3xl": "4rem", "space-xs": "0.5rem", "margin-desktop": "2.5rem", "space-md": "1rem", "margin": "1rem" }, "fontFamily": { "body-md": ["Plus Jakarta Sans"], "headline-sm": ["Newsreader"], "headline-lg": ["Newsreader"], "body-lg": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Newsreader"], "title-md": ["Plus Jakarta Sans"], "headline-md": ["Newsreader"], "body-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-xs": ["Plus Jakarta Sans"] }, "fontSize": { "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "500"}], "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "600"}], "label-md": ["14px", {"lineHeight": "18px", "fontWeight": "500"}], "headline-lg-mobile": ["26px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "title-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}], "label-xs": ["11px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600"}] } } } }</script></head><body class="bg-background font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-xs"><img alt="Brand logo. - Primary color: #e8b4b8
+- Font: newsreader
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1X_cX8P2zuLOqLmqfRS-6F_kxmv7LZuq5SaJsykhmPKMXknF1XN3_0-5rxIEkNbq5q3aqoB5JMSDtzAWwxIMlu5wCJEUGNYn0_sOrOHkVLdvypq9au6eovYZofLggAlnXDtXcRwi33yCerFsAeITIUvU9qUJQImzwK11HiEBRw9W5lg5LYGyWWNv2cIxbBfgnbfXHpntEBztP27LMOpQVnPaPW0DprgoBQ3u56AyKIRrZWOBatzUIdeLsc"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm leading-none text-on-surface tracking-tight font-bold">UnLoved</span><div class="flex items-center gap-1 mt-0.5"><span class="material-symbols-outlined text-[13px] text-secondary">verified</span><span class="font-label-xs text-label-xs text-secondary leading-none">Unsoed Purwokerto</span></div></div></div><div class="flex items-center gap-space-xs"><span class="font-label-sm text-label-sm text-on-surface-variant hidden xs:inline-block">Katalog</span><a class="flex items-center justify-center p-0.5 rounded-full hover:opacity-90 transition-opacity" data-path="listing-saya" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1V5ISSucNS7tz3ESRrBMvTtxJ6WXH1THDf3bmU9z8d94iBm79JdNQUHHEMR4UofBR7nlhNK5LDnJuWrTjourCbAsnivHfaOc-aaYn9PJwIiwR3s9YyTyyfSHV0TtFVAV7-IC_Y9yYOVZIwcVMey6aZdtK5OabE-x1o1a64jEmO6FObYzLGfRyc0emS3QyQLkcUAoL_JRDMFXa95NXGHK-tdu9zT0e3KkK8qyHsqAJH2uBqG81y81nm1CtM"/></a></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-background"><div class="flex flex-col w-full">
+<section class="sticky top-16 z-40 bg-surface/95 backdrop-blur-md px-margin py-space-xs shadow-sm">
+<div class="flex items-center gap-space-xs">
+<div class="flex-1 flex items-center bg-surface-container-lowest rounded-xl px-3 py-2 shadow-sm">
+<span class="material-symbols-outlined text-outline text-[20px]">search</span>
+<input class="w-full bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none ml-2 min-w-0" placeholder="Cari jaket, kalkulator, buku diktat..." type="search"/>
+</div>
+<button aria-label="Buka Filter" class="flex items-center justify-center w-11 h-11 bg-primary-container text-on-primary-container rounded-xl shadow-sm active:scale-95 transition-transform" id="filter-toggle" type="button">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+<div class="flex items-center gap-2 overflow-x-auto pt-space-xs pb-1 -mx-margin px-margin scrollbar-none">
+<button class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap bg-on-surface text-surface shadow-sm font-semibold transition-all">
+        Semua (148)
+      </button>
+<button class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap bg-surface-container-high text-on-surface-variant active:bg-surface-variant transition-colors">
+        Fashion
+      </button>
+<button class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap bg-surface-container-high text-on-surface-variant active:bg-surface-variant transition-colors">
+        Buku &amp; Diktat
+      </button>
+<button class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap bg-surface-container-high text-on-surface-variant active:bg-surface-variant transition-colors">
+        Elektronik
+      </button>
+<button class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap bg-secondary-container text-on-secondary-container font-semibold">
+        PMW Mahasiswa
+      </button>
+<button class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap bg-surface-container-high text-on-surface-variant active:bg-surface-variant transition-colors">
+        Lainnya
+      </button>
+</div>
+</section>
+<div class="px-margin pt-space-sm pb-space-xs">
+<div class="flex items-center justify-between bg-secondary-container/60 text-on-secondary-container rounded-xl px-3.5 py-2.5 shadow-sm">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0">pin_drop</span>
+<p class="font-label-xs text-label-xs leading-snug truncate">
+<span class="font-bold">Khusus Civitas Unsoed</span> • COD Grendeng &amp; Karangwangkal
+        </p>
+</div>
+<span class="material-symbols-outlined text-secondary text-[16px] shrink-0 ml-1">chevron_right</span>
+</div>
+</div>
+<section class="px-margin py-space-xs">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-outline font-medium">Menampilkan barang terkini</span>
+<div class="flex items-center gap-1 text-on-surface font-label-xs text-label-xs">
+<span>Urutkan:</span>
+<span class="font-semibold text-primary underline decoration-primary/40">Terbaru</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<article class="flex flex-col bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+<div class="relative w-full aspect-square bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Sage green oversized knit cardigan neatly displayed on an aesthetic cream wooden table, natural warm morning sunlight from student dorm window, soft tactile fabric texture, minimalist photography style, warm terracotta and earthy tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB178ZCSoPRTbVZdJayzWmE5cKqUALaeBWd-jXb8tdUqRBw6TllPJFLCA0DvjrcWIol6YF4bfxzak26zNF1PjxlIEgMhheuHwHIdEOMDlnB3RdjxLTzzTlPe7TtyOQi_8lqoIFyQp8V8acNXEXrH8zb7jmuluP7s3P25W2lGoOAT-_-yAZDBhZYjJeyDql9Fvm6FNALlhuI4LR3RBtRTdeQYVuY101EUAklu76TWFbqdB7oAlqtHFxN"/>
+<span class="absolute top-2 left-2 bg-surface-bright/95 text-secondary font-label-xs text-label-xs px-2 py-0.5 rounded-full shadow-sm font-semibold">
+            Seperti Baru
+          </span>
+<span class="absolute bottom-2 right-2 bg-success text-surface font-label-xs text-label-xs px-2 py-0.5 rounded-full font-bold shadow-sm">
+            Tersedia
+          </span>
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<div class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-[12px]">school</span>
+<span class="font-label-xs text-label-xs truncate">Faperta '22</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 mt-0.5 font-bold leading-tight">
+              Cardigan Sage Green Thrift
+            </h2>
+</div>
+<div class="flex items-baseline justify-between mt-0.5">
+<span class="font-body-lg text-body-lg text-primary-dark font-bold">
+              Rp 45.000
+            </span>
+</div>
+<a aria-label="Tanya penjual via WhatsApp" class="mt-1 w-full bg-whatsapp text-on-secondary rounded-lg py-2 flex items-center justify-center gap-1.5 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span class="font-label-xs text-label-xs font-bold">Tanya</span>
+</a>
+</div>
+</article>
+<article class="flex flex-col bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+<div class="relative w-full aspect-square bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Weygandt Financial Accounting textbook hardcover on an oak study desk, surrounded by sticky notes and coffee mug, crisp natural illumination, university study vibe, clean editorial student atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAd8O2k0fNzq9jSVbQGcQKX-WCoTazlUGEVrVtyEzx1j_v_XeOplFaj_faqQtqv-UjSQZ_gK7MascGk5zGYlbJacQonwbKw4--6EIcby0b_Psn1XZrxcUjEJkvlGnEfEjws4c7LNnwEDq-XFt1jDUVYs0Q2yeoZm_szMnEEkpSmYKPcrzPFGPAohucEHTsIY3sBHFDwr9ZaWuNbmVGY6D-8dqEQfjsiYhJ2Tmv95CunOQYryVgf7KMS"/>
+<span class="absolute top-2 left-2 bg-surface-container-high text-on-surface-variant font-label-xs text-label-xs px-2 py-0.5 rounded-full shadow-sm">
+            Bekas Layak
+          </span>
+<span class="absolute bottom-2 right-2 bg-success text-surface font-label-xs text-label-xs px-2 py-0.5 rounded-full font-bold shadow-sm">
+            Tersedia
+          </span>
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<div class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-[12px]">school</span>
+<span class="font-label-xs text-label-xs truncate">FEB '21</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 mt-0.5 font-bold leading-tight">
+              Akuntansi Weygandt
+            </h2>
+</div>
+<div class="flex items-baseline justify-between mt-0.5">
+<span class="font-body-lg text-body-lg text-primary-dark font-bold">
+              Rp 70.000
+            </span>
+</div>
+<a aria-label="Tanya penjual via WhatsApp" class="mt-1 w-full bg-whatsapp text-on-secondary rounded-lg py-2 flex items-center justify-center gap-1.5 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span class="font-label-xs text-label-xs font-bold">Tanya</span>
+</a>
+</div>
+</article>
+<article class="flex flex-col bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+<div class="relative w-full aspect-square bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Casio fx-991EX scientific calculator resting over engineering graph paper with drafting pencil, clean daylight, precise screen reflections, soft warm studio aesthetic, trustworthy tech condition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_KlG35Tsb63ab7r5IeiJWKmRkKlfEv2Yd6RZXXY3SRyTN0rrWMvPg-dMKBj21QCkC2KGUoGK6Is68gxbA13HAJl4u9KbXTt7othhrepCLmrN90ZNznzbzD1EzLgP_oUPrBh7k-6CbBpdNVu5Kc_Z7OsgM08gevBZLjt8dS7YlBUWUnYcMNBofl0_JxxRxctxOUDmyHN-sI-OBfJDr5opLC3_g6UoZm7YISmNUWOyq6j5fbMLz4qBG"/>
+<span class="absolute top-2 left-2 bg-surface-bright/95 text-secondary font-label-xs text-label-xs px-2 py-0.5 rounded-full shadow-sm font-semibold">
+            Seperti Baru
+          </span>
+<span class="absolute bottom-2 right-2 bg-success text-surface font-label-xs text-label-xs px-2 py-0.5 rounded-full font-bold shadow-sm">
+            Tersedia
+          </span>
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<div class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-[12px]">school</span>
+<span class="font-label-xs text-label-xs truncate">FT '23</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 mt-0.5 font-bold leading-tight">
+              Casio fx-991EX ClassWiz
+            </h2>
+</div>
+<div class="flex items-baseline justify-between mt-0.5">
+<span class="font-body-lg text-body-lg text-primary-dark font-bold">
+              Rp 180.000
+            </span>
+</div>
+<a aria-label="Tanya penjual via WhatsApp" class="mt-1 w-full bg-whatsapp text-on-secondary rounded-lg py-2 flex items-center justify-center gap-1.5 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span class="font-label-xs text-label-xs font-bold">Tanya</span>
+</a>
+</div>
+</article>
+<article class="flex flex-col bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+<div class="relative w-full aspect-square bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Handcrafted off-white heavy canvas tote bag with botanical screen print, placed on neutral rustic bench, soft shadows, warm organic textures, artisan student entrepreneur product." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDWVlN_PNph5SL3CLrYQJ3_CpVGzyDxIckJAlJ_wgQOmnHf28OeUA-VQb6U9IleiCI1w_0lRnBI-n_hGz1tlznsapFT7jGRfpj1s5shdANiNdXFKr31tK-bWVMyRWjs26SsEs_Msm5myNVZgRv5mzMG-fNtanPjA8K5BdfwVK1I0Ds0J_R3o64uuuFnp8UAQkb6rLcPpWx_vOGxdQqonAGAQO85WoM9vXFMpnuT01snzvSkVLPc-X8"/>
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-xs text-label-xs px-2 py-0.5 rounded-full shadow-sm font-bold">
+            PMW Unsoed
+          </span>
+<span class="absolute bottom-2 right-2 bg-success text-surface font-label-xs text-label-xs px-2 py-0.5 rounded-full font-bold shadow-sm">
+            Tersedia
+          </span>
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<div class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-[12px]">store</span>
+<span class="font-label-xs text-label-xs truncate">FISIP</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 mt-0.5 font-bold leading-tight">
+              Totebag Kanvas PMW
+            </h2>
+</div>
+<div class="flex items-baseline justify-between mt-0.5">
+<span class="font-body-lg text-body-lg text-primary-dark font-bold">
+              Rp 35.000
+            </span>
+</div>
+<a aria-label="Tanya penjual via WhatsApp" class="mt-1 w-full bg-whatsapp text-on-secondary rounded-lg py-2 flex items-center justify-center gap-1.5 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span class="font-label-xs text-label-xs font-bold">Tanya</span>
+</a>
+</div>
+</article>
+<article class="flex flex-col bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+<div class="relative w-full aspect-square bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Warm heather grey minimalist hoodie hanging on simple timber rack against off-white background, soft cotton texture, relaxed fit, cozy college outfit style, high quality lifestyle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtPEXcFZvPQtrGddQH8cMwrvG7Ej486nZpL9zDB9OTUcj3DSQyO3fmlaJQbjwK1dpTpQ7e-OORBaddYgj2DyvTySNdRsvGL8ETDhwwSYih22_hlRlHb-YZm7PMA3OiGbiBVnCxGNKpKpMJ6_K5weZfZKc3jsbNmHCpMf-Sju1O7marMlsiIIFjgqaU0Kh-FvDro-F8cGilYPAQGIqoJU-n5nceBFzEnr7f-qO_duPAcG7jOFB4e5Sh"/>
+<span class="absolute top-2 left-2 bg-surface-container-high text-on-surface-variant font-label-xs text-label-xs px-2 py-0.5 rounded-full shadow-sm">
+            Bagus
+          </span>
+<span class="absolute bottom-2 right-2 bg-success text-surface font-label-xs text-label-xs px-2 py-0.5 rounded-full font-bold shadow-sm">
+            Tersedia
+          </span>
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<div class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-[12px]">school</span>
+<span class="font-label-xs text-label-xs truncate">FH '22</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 mt-0.5 font-bold leading-tight">
+              Hoodie H&amp;M Abu-abu
+            </h2>
+</div>
+<div class="flex items-baseline justify-between mt-0.5">
+<span class="font-body-lg text-body-lg text-primary-dark font-bold">
+              Rp 95.000
+            </span>
+</div>
+<a aria-label="Tanya penjual via WhatsApp" class="mt-1 w-full bg-whatsapp text-on-secondary rounded-lg py-2 flex items-center justify-center gap-1.5 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span class="font-label-xs text-label-xs font-bold">Tanya</span>
+</a>
+</div>
+</article>
+<article class="flex flex-col bg-surface rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+<div class="relative w-full aspect-square bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Matte black silent wireless mouse Logitech M331 on felt desk pad next to laptop, crisp clean peripheral product shot, ambient warm room light, student work setup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAiq5Ah2O_RaSKDa-uYLblYogFtm6DIr92nW6mJ7peKIn2egGWWKePU2dwpIcQTdYiL7ZPP0Ip6xdUd5JAKlfyoFv7e9gVSNaZ1CX_UVKDOxRTLEa-SrmUPJq_1vWwgCPhpQv3P9T4knON9xbTjJuSz-1HSoA5nZ8xwEYZoXVHdtXSnVEeUiBMm9NUBbMKQCugfOJtGlt5B1NuLoPQJXXZ-5c6ExLQZxiO7NbAw1xJ_NT1pdCk2GC8o"/>
+<span class="absolute top-2 left-2 bg-surface-bright/95 text-secondary font-label-xs text-label-xs px-2 py-0.5 rounded-full shadow-sm font-semibold">
+            Seperti Baru
+          </span>
+<span class="absolute bottom-2 right-2 bg-success text-surface font-label-xs text-label-xs px-2 py-0.5 rounded-full font-bold shadow-sm">
+            Tersedia
+          </span>
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<div class="flex items-center gap-1 text-outline">
+<span class="material-symbols-outlined text-[12px]">school</span>
+<span class="font-label-xs text-label-xs truncate">FIKes '23</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 mt-0.5 font-bold leading-tight">
+              Mouse Silent M331
+            </h2>
+</div>
+<div class="flex items-baseline justify-between mt-0.5">
+<span class="font-body-lg text-body-lg text-primary-dark font-bold">
+              Rp 110.000
+            </span>
+</div>
+<a aria-label="Tanya penjual via WhatsApp" class="mt-1 w-full bg-whatsapp text-on-secondary rounded-lg py-2 flex items-center justify-center gap-1.5 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span class="font-label-xs text-label-xs font-bold">Tanya</span>
+</a>
+</div>
+</article>
+</div>
+</section>
+<section class="px-margin py-space-md mb-2">
+<div class="bg-surface-container rounded-xl p-4 flex items-center gap-3 shadow-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">eco</span>
+</div>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">
+          Punya barang tak terpakai di kos?
+        </h3>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5 leading-snug">
+          Bantu sesama Soedirmanian &amp; dapatkan uang saku tambahan.
+        </p>
+</div>
+<a class="shrink-0 bg-primary text-on-primary font-label-sm text-label-sm px-3 py-2 rounded-lg font-semibold shadow-sm active:scale-95 transition-transform" data-path="jual-barang" href="#">
+        Jual
+      </a>
+</div>
+</section>
+<div class="hidden fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex flex-col justify-end" id="filter-sheet">
+<div class="bg-surface rounded-t-2xl p-margin shadow-2xl flex flex-col gap-4 max-h-[80vh] overflow-y-auto">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Filter Pencarian</span>
+<button class="p-1 rounded-full hover:bg-surface-container text-outline" id="filter-close">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div>
+<span class="font-label-md text-label-md text-on-surface">Fakultas Penjual</span>
+<div class="flex flex-wrap gap-1.5 mt-2">
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-xs text-label-xs">Faperta</button>
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-xs text-label-xs">FEB</button>
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-xs text-label-xs">FT</button>
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-xs text-label-xs">FISIP</button>
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-xs text-label-xs">FH</button>
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-xs text-label-xs">FIKes</button>
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-xs text-label-xs">Kedokteran</button>
+</div>
+</div>
+<div>
+<span class="font-label-md text-label-md text-on-surface">Area COD Favorit</span>
+<div class="grid grid-cols-2 gap-2 mt-2">
+<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface">
+<input checked="" class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span>Grendeng</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface">
+<input checked="" class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span>Karangwangkal</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface">
+<input class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span>Gor Soesilo</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface">
+<input class="accent-primary w-4 h-4 rounded" type="checkbox"/>
+<span>Perpustakaan</span>
+</label>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary py-3 rounded-xl font-label-md text-label-md font-semibold mt-2 shadow-md" id="apply-filters">
+        Terapkan Filter
+      </button>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const toggleBtn = document.getElementById('filter-toggle');
+    const closeBtn = document.getElementById('filter-close');
+    const sheet = document.getElementById('filter-sheet');
+    const applyBtn = document.getElementById('apply-filters');
+
+    function openSheet() {
+      sheet.classList.remove('hidden');
+    }
+
+    function closeSheet() {
+      sheet.classList.add('hidden');
+    }
+
+    if (toggleBtn && sheet) toggleBtn.addEventListener('click', openSheet);
+    if (closeBtn && sheet) closeBtn.addEventListener('click', closeSheet);
+    if (applyBtn && sheet) applyBtn.addEventListener('click', closeSheet);
+
+    sheet?.addEventListener('click', function(e) {
+      if (e.target === sheet) closeSheet();
+    });
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(45,42,38,0.06)]" data-active-classes="text-primary font-bold"><div class="flex items-center justify-around h-16 px-space-xs"><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 transition-colors text-primary font-bold" data-path="katalog" href="#"><span class="material-symbols-outlined text-[24px]">storefront</span><span class="font-label-xs text-label-xs">Katalog</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="jual-barang" href="#"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm text-on-surface"><span class="material-symbols-outlined text-[20px]">add</span></div><span class="font-label-xs text-label-xs mt-0.5">Jual</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="listing-saya" href="#"><span class="material-symbols-outlined text-[24px]">inventory_2</span><span class="font-label-xs text-label-xs">Listing Saya</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="komunitas-kampus" href="#"><span class="material-symbols-outlined text-[24px]">diversity_3</span><span class="font-label-xs text-label-xs">Komunitas</span></a></div></nav></body></html>
