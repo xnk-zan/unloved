@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import BottomNav from "@/components/bottom-nav";
+import ToastProvider from "@/components/toast";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -56,10 +57,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-background text-text-primary font-body">
-        <Header />
-        <main className="flex-1 w-full pt-20 pb-tabbar sm:pb-0">{children}</main>
-        <Footer />
-        <BottomNav />
+        <ToastProvider>
+          <Header />
+          <main className="flex-1 w-full pt-20 pb-tabbar sm:pb-0">{children}</main>
+          <Footer />
+          <BottomNav />
+        </ToastProvider>
         <Analytics />
       </body>
     </html>

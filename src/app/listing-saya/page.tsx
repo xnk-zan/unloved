@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { Item, ItemStatus, ShopSection } from "@/lib/types";
+import BottomSheet from "@/components/bottom-sheet";
+import { useToast } from "@/components/toast";
 import { formatRupiah } from "@/lib/format";
 
 const STATUS_LABEL: Record<ItemStatus, { text: string; tone: string }> = {
@@ -17,6 +19,7 @@ const MAX_FEATURED = 3;
 
 export default function ListingSayaPage() {
   const supabase = createClient();
+  const toast = useToast();
   const [items, setItems] = useState<Item[] | null>(null);
   const [sections, setSections] = useState<ShopSection[]>([]);
   const [buyers, setBuyers] = useState<{ id: string; nama: string }[]>([]);
@@ -94,9 +97,12 @@ export default function ListingSayaPage() {
 
     if (saleError) {
       // the listing is already sold; only the record behind it failed
-      setError(
-        `Barang ditandai terjual, tapi catatan penjualannya gagal disimpan: ${saleError.message}`
+      toast(
+        `Ditandai terjual, tapi catatan penjualannya gagal disimpan: ${saleError.message}`,
+        "error"
       );
+    } else {
+      toast(buyerId ? "Terjual. Pembeli bisa menulis ulasan." : "Ditandai terjual.");
     }
     load();
   }
@@ -106,7 +112,7 @@ export default function ListingSayaPage() {
     setItems((prev) => prev?.map((it) => (it.id === id ? { ...it, section_id: sectionId } : it)) ?? null);
     const { error } = await supabase.from("items").update({ section_id: sectionId }).eq("id", id);
     if (error) {
-      setError(`Gagal mengubah etalase: ${error.message}`);
+      toast(`Gagal mengubah etalase: ${error.message}`, "error");
       load();
     }
   }
@@ -126,7 +132,7 @@ export default function ListingSayaPage() {
         }
       }
       if (rank === null) {
-        setError(`Maksimal ${MAX_FEATURED} barang unggulan. Lepas salah satu dulu.`);
+        toast(`Maksimal ${MAX_FEATURED} barang unggulan. Lepas salah satu dulu.`, "error");
         return;
       }
     }
@@ -134,7 +140,7 @@ export default function ListingSayaPage() {
     setItems((prev) => prev?.map((it) => (it.id === item.id ? { ...it, featured_rank: rank } : it)) ?? null);
     const { error } = await supabase.from("items").update({ featured_rank: rank }).eq("id", item.id);
     if (error) {
-      setError(`Gagal mengubah barang unggulan: ${error.message}`);
+      toast(`Gagal mengubah barang unggulan: ${error.message}`, "error");
       load();
     }
   }
@@ -145,7 +151,7 @@ export default function ListingSayaPage() {
     setItems((prev) => prev?.filter((it) => it.id !== id) ?? null);
     const { error } = await supabase.from("items").delete().eq("id", id);
     if (error) {
-      setError(`Gagal menghapus barang: ${error.message}`);
+      toast(`Gagal menghapus barang: ${error.message}`, "error");
       load();
     }
   }
@@ -306,16 +312,8 @@ function SoldDialog({
   const [price, setPrice] = useState(String(item.harga));
 
   return (
-    <div
-      className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="sold-title"
-    >
-      <div className="bg-surface rounded-card p-6 max-w-sm w-full shadow-soft">
-        <h2 id="sold-title" className="font-heading text-lg mb-1">
-          Tandai terjual
-        </h2>
+    <BottomSheet open onClose={onCancel} title="Tandai terjual">
+      <div>
         <p className="text-sm text-text-secondary mb-4">{item.nama_barang}</p>
 
         <label htmlFor="buyer" className="text-sm text-text-secondary block mb-1">
@@ -357,7 +355,7 @@ function SoldDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 border border-border py-2.5 rounded-btn text-sm min-h-[44px]"
+            className="pressable flex-1 border border-border py-3 rounded-btn text-sm min-h-[44px]"
           >
             Batal
           </button>
@@ -365,13 +363,13 @@ function SoldDialog({
             type="button"
             disabled={saving}
             onClick={() => onConfirm(item, buyerId, price)}
-            className="flex-1 bg-primary hover:bg-primary-hover text-on-primary font-semibold py-2.5 rounded-btn text-sm disabled:opacity-60 min-h-[44px]"
+            className="pressable flex-1 bg-primary hover:bg-primary-hover text-on-primary font-semibold py-3 rounded-btn text-sm disabled:opacity-60 min-h-[44px]"
           >
             {saving ? "Menyimpan..." : "Tandai Terjual"}
           </button>
         </div>
       </div>
-    </div>
+    </BottomSheet>
   );
 }
 
