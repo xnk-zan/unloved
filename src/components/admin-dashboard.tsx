@@ -9,7 +9,7 @@ import VerifiedBadge from "@/components/verified-badge";
 
 export type AdminUser = Pick<
   Profile,
-  "id" | "nama" | "email_verified_at" | "is_admin" | "is_suspended" | "created_at"
+  "id" | "nama" | "slug" | "email_verified_at" | "is_admin" | "is_suspended" | "created_at"
 >;
 
 type Tab = "listing" | "laporan" | "user";
@@ -233,7 +233,7 @@ export default function AdminDashboard({
               <Row key={u.id}>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Link href={`/penjual/${u.id}`} className="font-medium truncate hover:underline">
+                    <Link href={`/toko/${u.slug}`} className="font-medium truncate hover:underline">
                       {u.nama}
                     </Link>
                     {u.email_verified_at && <VerifiedBadge />}

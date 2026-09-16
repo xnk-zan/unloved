@@ -44,7 +44,7 @@ export default async function AdminPage() {
       .limit(50),
     supabase
       .from("profiles")
-      .select("id, nama, email_verified_at, is_admin, is_suspended, created_at")
+      .select("id, nama, slug, email_verified_at, is_admin, is_suspended, created_at")
       .order("created_at", { ascending: false })
       .limit(200),
   ]);

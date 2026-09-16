@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import SettingsForm from "@/components/settings-form";
+import ShopSettingsForm from "@/components/shop-settings-form";
 
 export const metadata: Metadata = {
   title: "Pengaturan",
@@ -19,7 +20,9 @@ export default async function PengaturanPage() {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("nama, email_verified_at")
+    .select(
+      "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area"
+    )
     .eq("id", user.id)
     .single();
 
@@ -30,9 +33,9 @@ export default async function PengaturanPage() {
           Pengaturan
         </h1>
         <p className="text-text-secondary mt-1">
-          Atur data akun kamu.{" "}
+          Atur tampilan toko dan data akun kamu.{" "}
           <Link href="/profil" className="underline underline-offset-4">
-            Kembali ke profil
+            Kembali ke Toko Saya
           </Link>
         </p>
       </div>
@@ -42,13 +45,28 @@ export default async function PengaturanPage() {
           Gagal memuat data akun. Coba muat ulang halaman.
         </p>
       ) : (
-        <SettingsForm
-          userId={user.id}
-          email={user.email ?? ""}
-          initialNama={profile.nama}
-          initialWa={(user.user_metadata?.wa as string | undefined) ?? null}
-          emailVerifiedAt={profile.email_verified_at}
-        />
+        <>
+          <ShopSettingsForm
+            userId={user.id}
+            initial={{
+              slug: profile.slug,
+              shop_name: profile.shop_name,
+              bio: profile.bio,
+              avatar_url: profile.avatar_url,
+              banner_url: profile.banner_url,
+              accent: profile.accent,
+              instagram: profile.instagram,
+              cod_area: profile.cod_area,
+            }}
+          />
+          <SettingsForm
+            userId={user.id}
+            email={user.email ?? ""}
+            initialNama={profile.nama}
+            initialWa={(user.user_metadata?.wa as string | undefined) ?? null}
+            emailVerifiedAt={profile.email_verified_at}
+          />
+        </>
       )}
     </div>
   );

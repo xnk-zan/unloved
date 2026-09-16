@@ -15,7 +15,7 @@ async function getItem(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("items")
-    .select("*, profiles(id, nama, email_verified_at)")
+    .select("*, profiles(id, nama, slug, shop_name, email_verified_at)")
     .eq("id", id)
     .maybeSingle();
   return data as Item | null;
@@ -76,10 +76,10 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
             <span className="flex items-center gap-1.5">
               Penjual:{" "}
               <Link
-                href={`/penjual/${item.profiles.id}`}
+                href={`/toko/${item.profiles.slug}`}
                 className="text-primary-dark font-medium underline underline-offset-4"
               >
-                {item.profiles.nama}
+                {item.profiles.shop_name?.trim() || item.profiles.nama}
               </Link>
               {item.profiles.email_verified_at && <VerifiedBadge />}
             </span>

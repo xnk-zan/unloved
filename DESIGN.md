@@ -79,12 +79,14 @@ Enam pilihan terkurasi untuk halaman toko. Semuanya sudah lolos di kedua mode (t
 
 | Nama | Terang | Gelap |
 |---|---|---|
-| `rose` | `#E8B4B8` | `#E8B4B8` |
+| `rose` | `#E8B4B8` | `#4A2E31` |
 | `sage` | `#B8D8C8` | `#2E4438` |
 | `lavender` | `#C9C4E8` | `#3A3552` |
 | `amber` | `#EFD3A3` | `#4A3A1E` |
 | `sky` | `#AFD0E8` | `#22394A` |
 | `clay` | `#E2BFA8` | `#46332A` |
+
+Tinta di atas tint aksen memakai `accent-ink`, yang ikut membalik bersama tint-nya: `#2D2A26` di mode terang, `#F5F0EA` di mode gelap. **Setiap tint aksen wajib punya varian gelap** — kalau satu warna dibiarkan terang sementara tintanya membalik jadi krem, hasilnya 1.59:1.
 
 Color picker bebas **tidak diizinkan** — kontras tidak bisa dijamin.
 

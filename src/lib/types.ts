@@ -2,14 +2,42 @@ export type Kategori = "Fashion" | "Buku" | "Elektronik" | "Karya PMW" | "Lainny
 export type Kondisi = "Baru" | "Seperti Baru" | "Bekas Layak Pakai";
 export type ItemStatus = "tersedia" | "terjual" | "disembunyikan";
 
+export type Accent = "rose" | "sage" | "lavender" | "amber" | "sky" | "clay";
+
 // email is not selectable by anon/authenticated — read it from the auth session instead
 export type Profile = {
   id: string;
   nama: string;
+  slug: string;
+  shop_name: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  banner_url: string | null;
+  accent: Accent;
+  instagram: string | null;
+  cod_area: string | null;
   email_verified_at: string | null;
   is_suspended: boolean;
   is_admin: boolean;
   created_at: string;
+};
+
+export const ACCENT_LIST: { id: Accent; label: string }[] = [
+  { id: "rose", label: "Dusty Rose" },
+  { id: "sage", label: "Sage Mint" },
+  { id: "lavender", label: "Lavender" },
+  { id: "amber", label: "Amber" },
+  { id: "sky", label: "Sky" },
+  { id: "clay", label: "Clay" },
+];
+
+export const ACCENT_BG: Record<Accent, string> = {
+  rose: "bg-accent-rose",
+  sage: "bg-accent-sage",
+  lavender: "bg-accent-lavender",
+  amber: "bg-accent-amber",
+  sky: "bg-accent-sky",
+  clay: "bg-accent-clay",
 };
 
 export type Item = {
@@ -24,7 +52,8 @@ export type Item = {
   wa: string;
   status: ItemStatus;
   created_at: string;
-  profiles?: Pick<Profile, "id" | "nama" | "email_verified_at"> | null;
+  profiles?: Pick<Profile, "id" | "nama" | "email_verified_at"> &
+    Partial<Pick<Profile, "slug" | "shop_name">> | null;
 };
 
 export type Report = {

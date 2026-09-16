@@ -1,0 +1,249 @@
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { formatTanggal } from "@/lib/format";
+import ItemCard from "@/components/item-card";
+import VerifiedBadge from "@/components/verified-badge";
+import ShareButton from "@/components/share-button";
+import { ACCENT_BG, type Item, type Profile } from "@/lib/types";
+
+export const revalidate = 60;
+
+type Params = Promise<{ slug: string }>;
+
+type Shop = Pick<
+  Profile,
+  | "id"
+  | "nama"
+  | "slug"
+  | "shop_name"
+  | "bio"
+  | "avatar_url"
+  | "banner_url"
+  | "accent"
+  | "instagram"
+  | "cod_area"
+  | "email_verified_at"
+  | "created_at"
+>;
+
+async function getShop(slug: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("profiles")
+    .select(
+      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, email_verified_at, created_at"
+    )
+    .eq("slug", slug)
+    .maybeSingle();
+  return data as Shop | null;
+}
+
+function shopTitle(shop: Shop) {
+  return shop.shop_name?.trim() || shop.nama;
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { slug } = await params;
+  const shop = await getShop(slug);
+  if (!shop) return { title: "Toko tidak ditemukan" };
+
+  const title = `${shopTitle(shop)} — Toko di UnLoved`;
+  const description =
+    shop.bio?.trim() ||
+    `Lihat barang preloved & karya yang dijual ${shopTitle(shop)}, mahasiswa Unsoed, di UnLoved.`;
+  const image = shop.banner_url ?? shop.avatar_url;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "profile",
+      ...(image ? { images: [{ url: image }] } : {}),
+    },
+  };
+}
+
+export default async function TokoPage({ params }: { params: Params }) {
+  const { slug } = await params;
+  const shop = await getShop(slug);
+  if (!shop) notFound();
+
+  const supabase = await createClient();
+  const [{ data: items, error }, { count: soldCount }] = await Promise.all([
+    supabase
+      .from("items")
+      .select("*, profiles(id, nama, email_verified_at)")
+      .eq("user_id", shop.id)
+      .eq("status", "tersedia")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("items")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", shop.id)
+      .eq("status", "terjual"),
+  ]);
+
+  const title = shopTitle(shop);
+  const activeCount = items?.length ?? 0;
+
+  return (
+    <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6">
+      <header className="bg-surface border border-border rounded-card overflow-hidden shadow-soft mb-8">
+        <div className={`relative w-full aspect-[3/1] ${ACCENT_BG[shop.accent]}`}>
+          {shop.banner_url && (
+            <Image
+              src={shop.banner_url}
+              alt=""
+              fill
+              sizes="(max-width: 1200px) 100vw, 1200px"
+              className="object-cover"
+              priority
+            />
+          )}
+        </div>
+
+        <div className="px-5 pb-5">
+          <div className="flex items-end gap-4 -mt-10 sm:-mt-12">
+            <div
+              className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-surface shrink-0 ${ACCENT_BG[shop.accent]}`}
+            >
+              {shop.avatar_url ? (
+                <Image
+                  src={shop.avatar_url}
+                  alt={`Foto profil ${title}`}
+                  fill
+                  sizes="96px"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="absolute inset-0 flex items-center justify-center font-heading text-2xl text-accent-ink">
+                  {title.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <div className="pb-1 hidden sm:block">
+              <ShareButton path={`/toko/${shop.slug}`} title={`${title} di UnLoved`} />
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center gap-2 flex-wrap">
+            <h1 className="font-heading text-2xl md:text-3xl font-semibold text-text-primary">
+              {title}
+            </h1>
+            {shop.email_verified_at && <VerifiedBadge size="md" />}
+          </div>
+
+          {shop.shop_name && <p className="text-text-secondary text-sm mt-0.5">oleh {shop.nama}</p>}
+
+          {shop.bio && (
+            <p className="text-text-primary mt-3 max-w-prose leading-relaxed">{shop.bio}</p>
+          )}
+
+          <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <div className="flex gap-1.5">
+              <dt className="text-text-secondary">Barang aktif</dt>
+              <dd className="font-semibold text-text-primary">{activeCount}</dd>
+            </div>
+            <div className="flex gap-1.5">
+              <dt className="text-text-secondary">Terjual</dt>
+              <dd className="font-semibold text-text-primary">{soldCount ?? 0}</dd>
+            </div>
+            <div className="flex gap-1.5">
+              <dt className="text-text-secondary">Bergabung</dt>
+              <dd className="font-semibold text-text-primary">{formatTanggal(shop.created_at)}</dd>
+            </div>
+          </dl>
+
+          {(shop.cod_area || shop.instagram) && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {shop.cod_area && (
+                <span className="inline-flex items-center gap-1.5 text-sm text-text-secondary bg-border/30 px-3 py-1.5 rounded-full">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    />
+                    <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+                  </svg>
+                  COD {shop.cod_area}
+                </span>
+              )}
+              {shop.instagram && (
+                <a
+                  href={`https://instagram.com/${shop.instagram}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm text-primary-dark font-medium bg-border/30 hover:bg-border/50 px-3 py-1.5 rounded-full transition-colors"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect
+                      x="3"
+                      y="3"
+                      width="18"
+                      height="18"
+                      rx="5"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    />
+                    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
+                    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+                  </svg>
+                  @{shop.instagram}
+                </a>
+              )}
+            </div>
+          )}
+
+          <div className="mt-4 sm:hidden">
+            <ShareButton
+              path={`/toko/${shop.slug}`}
+              title={`${title} di UnLoved`}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-btn border border-border text-sm font-medium text-text-primary hover:bg-border/30 transition-colors min-h-[44px]"
+            />
+          </div>
+        </div>
+      </header>
+
+      <h2 className="font-heading text-xl font-semibold text-text-primary mb-4">
+        Barang yang dijual
+      </h2>
+
+      {error ? (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <p className="text-warning font-medium">
+            Gagal memuat barang toko ini. Coba muat ulang halaman.
+          </p>
+        </div>
+      ) : activeCount === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="w-16 h-16 rounded-full bg-border/30 flex items-center justify-center mb-4 text-text-secondary">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 8h16l-1.2 11a2 2 0 01-2 1.8H7.2a2 2 0 01-2-1.8L4 8zM9 8V6a3 3 0 016 0v2"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+          <h3 className="font-heading text-xl">Rak toko masih kosong</h3>
+          <p className="text-text-secondary max-w-sm mt-1">
+            {title} belum memajang barang, atau semuanya sudah terjual.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+          {(items as Item[]).map((item) => (
+            <ItemCard key={item.id} item={item} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

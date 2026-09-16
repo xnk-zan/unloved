@@ -1,18 +1,34 @@
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { formatTanggal } from "@/lib/format";
+import { formatRupiah, formatTanggal } from "@/lib/format";
 import VerifiedBadge from "@/components/verified-badge";
 import SignOutButton from "@/components/sign-out-button";
-import type { Profile } from "@/lib/types";
+import ShareButton from "@/components/share-button";
+import { ACCENT_BG, type Profile } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Profil Saya",
+  title: "Toko Saya",
   robots: { index: false },
 };
 
-export default async function ProfilPage() {
+type Me = Pick<
+  Profile,
+  | "id"
+  | "nama"
+  | "slug"
+  | "shop_name"
+  | "avatar_url"
+  | "accent"
+  | "email_verified_at"
+  | "is_suspended"
+  | "is_admin"
+  | "created_at"
+>;
+
+export default async function TokoSayaPage() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -20,100 +36,120 @@ export default async function ProfilPage() {
 
   if (!user) redirect("/login?next=/profil");
 
-  const [{ data: profile, error }, { count: aktif }, { count: terjual }] = await Promise.all([
+  const [{ data: profile, error }, { data: items }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, nama, email_verified_at, is_suspended, is_admin, created_at")
+      .select(
+        "id, nama, slug, shop_name, avatar_url, accent, email_verified_at, is_suspended, is_admin, created_at"
+      )
       .eq("id", user.id)
       .single(),
-    supabase
-      .from("items")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .eq("status", "tersedia"),
-    supabase
-      .from("items")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .eq("status", "terjual"),
+    supabase.from("items").select("harga, status").eq("user_id", user.id),
   ]);
 
   if (error || !profile) {
     return (
-      <div className="max-w-[720px] mx-auto w-full px-4 py-16 text-center">
-        <p className="text-warning font-medium">Gagal memuat profil. Coba muat ulang halaman.</p>
+      <div className="max-w-[880px] mx-auto w-full px-4 py-16 text-center">
+        <p role="alert" className="text-warning font-medium">
+          Gagal memuat toko kamu. Coba muat ulang halaman.
+        </p>
       </div>
     );
   }
 
-  const p = profile as Profile;
+  const me = profile as Me;
+  const rows = (items as { harga: number; status: string }[] | null) ?? [];
+  const sold = rows.filter((i) => i.status === "terjual");
+  const live = rows.filter((i) => i.status === "tersedia");
+  const earned = sold.reduce((sum, i) => sum + i.harga, 0);
+  const onDisplay = live.reduce((sum, i) => sum + i.harga, 0);
+  const title = me.shop_name?.trim() || me.nama;
 
   return (
-    <div className="max-w-[720px] mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl md:text-3xl font-semibold text-text-primary">
-          Profil Saya
-        </h1>
-        <p className="text-text-secondary mt-1">Ringkasan akun dan aktivitas kamu di UnLoved.</p>
+    <div className="max-w-[880px] mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <div
+          className={`relative w-14 h-14 rounded-full overflow-hidden shrink-0 ${ACCENT_BG[me.accent]}`}
+        >
+          {me.avatar_url ? (
+            <Image src={me.avatar_url} alt="" fill sizes="56px" className="object-cover" />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center font-heading text-xl text-accent-ink">
+              {title.charAt(0).toUpperCase()}
+            </span>
+          )}
+        </div>
+        <div className="min-w-0">
+          <h1 className="font-heading text-2xl md:text-3xl font-semibold text-text-primary flex items-center gap-2 flex-wrap">
+            {title}
+            {me.email_verified_at && <VerifiedBadge size="md" />}
+          </h1>
+          <p className="text-text-secondary text-sm">Bergabung {formatTanggal(me.created_at)}</p>
+        </div>
       </div>
 
-      {p.is_suspended && (
-        <p role="alert" className="bg-warning/10 border border-warning/40 text-warning rounded-card p-4 text-sm">
-          Akun kamu sedang dibekukan admin, jadi kamu belum bisa memasang barang baru. Hubungi
+      {me.is_suspended && (
+        <p
+          role="alert"
+          className="bg-warning/10 border border-warning/40 text-warning rounded-card p-4 text-sm"
+        >
+          Toko kamu sedang dibekukan admin, jadi kamu belum bisa memasang barang baru. Hubungi
           pengelola UnLoved kalau ini keliru.
         </p>
       )}
 
       <section className="bg-surface border border-border rounded-card p-5 shadow-soft">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-heading text-xl font-semibold text-text-primary">{p.nama}</h2>
-              {p.email_verified_at && <VerifiedBadge size="md" />}
-            </div>
-            <p className="text-text-secondary text-sm mt-1 break-all">{user.email}</p>
-          </div>
+        <p className="text-text-secondary text-sm">Alamat toko kamu</p>
+        <p className="font-heading text-lg text-text-primary mt-1 break-all">
+          unloved.vercel.app/toko/{me.slug}
+        </p>
+        <div className="flex flex-wrap gap-2 mt-4">
+          <ShareButton path={`/toko/${me.slug}`} title={`${title} di UnLoved`} />
+          <Link
+            href={`/toko/${me.slug}`}
+            className="inline-flex items-center px-4 py-2.5 rounded-btn border border-border text-sm font-medium text-text-primary hover:bg-border/30 transition-colors min-h-[44px]"
+          >
+            Lihat sebagai pembeli
+          </Link>
           <Link
             href="/pengaturan"
-            className="shrink-0 inline-flex items-center px-4 py-2.5 rounded-btn border border-border text-sm font-medium text-text-primary hover:bg-border/30 transition-colors min-h-[44px]"
+            className="inline-flex items-center px-4 py-2.5 rounded-btn border border-border text-sm font-medium text-text-primary hover:bg-border/30 transition-colors min-h-[44px]"
           >
-            Pengaturan
+            Atur tampilan toko
           </Link>
         </div>
-
-        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm border-t border-border pt-4">
-          <div>
-            <dt className="text-text-secondary">Bergabung</dt>
-            <dd className="text-text-primary font-medium">{formatTanggal(p.created_at)}</dd>
-          </div>
-          <div>
-            <dt className="text-text-secondary">Nomor WA</dt>
-            <dd className="text-text-primary font-medium">
-              {(user.user_metadata?.wa as string | undefined) ?? "Belum diatur"}
-            </dd>
-          </div>
-        </dl>
       </section>
 
-      <section className="grid grid-cols-2 gap-4">
-        <StatTile label="Listing aktif" value={aktif ?? 0} />
-        <StatTile label="Sudah terjual" value={terjual ?? 0} />
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2 bg-surface border border-border rounded-card p-5 shadow-soft">
+          <p className="text-text-secondary text-sm">Uang masuk</p>
+          <p className="font-heading text-4xl font-semibold text-primary-dark mt-1">
+            {formatRupiah(earned)}
+          </p>
+          <p className="text-text-secondary text-xs mt-2 max-w-prose">
+            Estimasi dari harga pasang {sold.length} barang yang kamu tandai terjual. Nego di
+            WhatsApp tidak tercatat sistem, jadi angka aslinya bisa berbeda.
+          </p>
+        </div>
+
+        <StatTile label="Nilai barang dipajang" value={formatRupiah(onDisplay)} />
+        <StatTile label="Barang aktif" value={String(live.length)} />
       </section>
 
       <section className="flex flex-col sm:flex-row gap-3">
         <Link
-          href="/listing-saya"
-          className="flex-1 text-center bg-primary hover:bg-primary-hover text-on-primary font-semibold py-3 px-5 rounded-btn transition-colors min-h-[44px] inline-flex items-center justify-center"
-        >
-          Kelola Listing Saya
-        </Link>
-        <Link
           href="/jual"
-          className="flex-1 text-center border border-border hover:bg-border/30 text-text-primary font-medium py-3 px-5 rounded-btn transition-colors min-h-[44px] inline-flex items-center justify-center"
+          className="flex-1 text-center bg-primary hover:bg-primary-hover text-on-primary font-semibold py-3 px-5 rounded-btn transition-colors min-h-[44px] inline-flex items-center justify-center"
         >
           + Jual Barang
         </Link>
-        {p.is_admin && (
+        <Link
+          href="/listing-saya"
+          className="flex-1 text-center border border-border hover:bg-border/30 text-text-primary font-medium py-3 px-5 rounded-btn transition-colors min-h-[44px] inline-flex items-center justify-center"
+        >
+          Kelola Listing
+        </Link>
+        {me.is_admin && (
           <Link
             href="/admin"
             className="flex-1 text-center border border-border hover:bg-border/30 text-text-primary font-medium py-3 px-5 rounded-btn transition-colors min-h-[44px] inline-flex items-center justify-center"
@@ -130,11 +166,11 @@ export default async function ProfilPage() {
   );
 }
 
-function StatTile({ label, value }: { label: string; value: number }) {
+function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-surface border border-border rounded-card p-4 shadow-soft">
-      <p className="font-heading text-3xl font-semibold text-primary-dark">{value}</p>
-      <p className="text-text-secondary text-sm mt-0.5">{label}</p>
+    <div className="bg-surface border border-border rounded-card p-5 shadow-soft">
+      <p className="text-text-secondary text-sm">{label}</p>
+      <p className="font-heading text-2xl font-semibold text-text-primary mt-1">{value}</p>
     </div>
   );
 }
