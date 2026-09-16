@@ -1,11 +1,13 @@
 export type Kategori = "Fashion" | "Buku" | "Elektronik" | "Karya PMW" | "Lainnya";
 export type Kondisi = "Baru" | "Seperti Baru" | "Bekas Layak Pakai";
-export type ItemStatus = "tersedia" | "terjual";
+export type ItemStatus = "tersedia" | "terjual" | "disembunyikan";
 
+// email is not selectable by anon/authenticated — read it from the auth session instead
 export type Profile = {
   id: string;
-  email: string;
   nama: string;
+  email_verified_at: string | null;
+  is_suspended: boolean;
   is_admin: boolean;
   created_at: string;
 };
@@ -22,7 +24,7 @@ export type Item = {
   wa: string;
   status: ItemStatus;
   created_at: string;
-  profiles?: Pick<Profile, "nama"> | null;
+  profiles?: Pick<Profile, "id" | "nama" | "email_verified_at"> | null;
 };
 
 export type Report = {

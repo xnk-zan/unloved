@@ -3,7 +3,11 @@
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
-export default function SignOutButton() {
+export default function SignOutButton({
+  className = "hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-warning hover:bg-border/30 transition-colors",
+}: {
+  className?: string;
+}) {
   const router = useRouter();
   const supabase = createClient();
 
@@ -14,11 +18,7 @@ export default function SignOutButton() {
   }
 
   return (
-    <button
-      onClick={handleSignOut}
-      className="hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-warning hover:bg-border/30 transition-colors"
-      type="button"
-    >
+    <button onClick={handleSignOut} className={className} type="button">
       Keluar
     </button>
   );

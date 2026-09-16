@@ -6,6 +6,14 @@ export function formatRupiah(amount: number) {
   }).format(amount);
 }
 
+export function formatTanggal(iso: string) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
 // Indonesian mobile number -> 62xxxxxxxxxx (no plus, no leading zero) for wa.me links
 export function toWhatsAppNumber(wa: string) {
   const digits = wa.replace(/\D/g, "");

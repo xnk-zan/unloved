@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -6,6 +7,7 @@ import { formatRupiah } from "@/lib/format";
 import WhatsAppButton from "@/components/whatsapp-button";
 import ReportModal from "@/components/report-modal";
 import PhotoGallery from "@/components/photo-gallery";
+import VerifiedBadge from "@/components/verified-badge";
 
 type Params = Promise<{ id: string }>;
 
@@ -13,7 +15,7 @@ async function getItem(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("items")
-    .select("*, profiles(nama)")
+    .select("*, profiles(id, nama, email_verified_at)")
     .eq("id", id)
     .maybeSingle();
   return data as Item | null;
@@ -68,9 +70,20 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
           <p className="text-2xl font-bold text-primary-dark mt-2">{formatRupiah(item.harga)}</p>
         </div>
 
-        <div className="flex items-center gap-3 text-sm text-text-secondary">
+        <div className="flex items-center flex-wrap gap-x-3 gap-y-2 text-sm text-text-secondary">
           <span className="bg-border/30 px-2.5 py-1 rounded-md">{item.kondisi}</span>
-          {item.profiles?.nama && <span>Penjual: {item.profiles.nama}</span>}
+          {item.profiles && (
+            <span className="flex items-center gap-1.5">
+              Penjual:{" "}
+              <Link
+                href={`/penjual/${item.profiles.id}`}
+                className="text-primary-dark font-medium underline underline-offset-4"
+              >
+                {item.profiles.nama}
+              </Link>
+              {item.profiles.email_verified_at && <VerifiedBadge />}
+            </span>
+          )}
         </div>
 
         {item.deskripsi && (

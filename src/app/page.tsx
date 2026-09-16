@@ -20,7 +20,7 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
   const supabase = await createClient();
   let query = supabase
     .from("items")
-    .select("*, profiles(nama)", { count: "exact" })
+    .select("*, profiles(id, nama, email_verified_at)", { count: "exact" })
     .eq("status", "tersedia");
 
   if (kategori) query = query.eq("kategori", kategori as Kategori);
