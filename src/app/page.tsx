@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import CategoryTabs from "@/components/category-tabs";
 import SortSelect from "@/components/sort-select";
 import CatalogFeed from "@/components/catalog-feed";
+import FilterSheet from "@/components/filter-sheet";
+import PullToRefresh from "@/components/pull-to-refresh";
 import { Item } from "@/lib/types";
 import { catalogQuery, PAGE_SIZE } from "@/lib/catalog-query";
 
@@ -31,9 +33,15 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
         </p>
       </div>
 
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4">
-        <CategoryTabs />
-        <SortSelect />
+      <div className="pb-4">
+        <div className="sm:hidden flex items-center gap-2">
+          <FilterSheet />
+          <PullToRefresh />
+        </div>
+        <div className="hidden sm:flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <CategoryTabs />
+          <SortSelect />
+        </div>
       </div>
 
       {error ? (
