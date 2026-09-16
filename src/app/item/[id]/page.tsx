@@ -97,6 +97,7 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
             itemName={item.nama_barang}
             price={item.harga}
             template={item.profiles?.wa_template}
+            sellerId={item.profiles?.id}
           />
         ) : (
           <p className="text-warning font-medium text-sm">Barang ini sudah terjual.</p>

@@ -8,6 +8,7 @@ import { partitionShopItems } from "@/lib/shop-layout";
 import ItemCard from "@/components/item-card";
 import VerifiedBadge from "@/components/verified-badge";
 import ShareButton from "@/components/share-button";
+import ShopViewPing from "@/components/shop-view-ping";
 import {
   accentSurface,
   DEFAULT_SECTION_ORDER,
@@ -76,17 +77,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const description =
     shop.bio?.trim() ||
     `Lihat barang preloved & karya yang dijual ${shopTitle(shop)}, mahasiswa Unsoed, di UnLoved.`;
-  const image = shop.banner_url ?? shop.avatar_url;
-
+  // The image comes from opengraph-image.tsx, which draws the shop name and
+  // stock count in the seller's own colour — a banner alone says less.
   return {
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      type: "profile",
-      ...(image ? { images: [{ url: image }] } : {}),
-    },
+    openGraph: { title, description, type: "profile" },
   };
 }
 
@@ -133,6 +129,7 @@ export default async function TokoPage({ params }: { params: Params }) {
 
   return (
     <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6">
+      <ShopViewPing shopId={shop.id} />
       <header className="bg-surface border border-border rounded-card overflow-hidden shadow-soft mb-8">
         <div
           className={`relative w-full aspect-[3/1] ${accentTheme.className}`}

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { formatRupiah, formatTanggal } from "@/lib/format";
+import { jakartaDaysAgo } from "@/lib/shop-hours";
 import VerifiedBadge from "@/components/verified-badge";
 import SignOutButton from "@/components/sign-out-button";
 import ShareButton from "@/components/share-button";
@@ -37,7 +38,7 @@ export default async function TokoSayaPage() {
 
   if (!user) redirect("/login?next=/profil");
 
-  const [{ data: profile, error }, { data: items }] = await Promise.all([
+  const [{ data: profile, error }, { data: items }, { data: events }] = await Promise.all([
     supabase
       .from("profiles")
       .select(
@@ -46,6 +47,7 @@ export default async function TokoSayaPage() {
       .eq("id", user.id)
       .single(),
     supabase.from("items").select("harga, status").eq("user_id", user.id),
+    supabase.from("shop_events").select("kind, day").eq("profile_id", user.id),
   ]);
 
   if (error || !profile) {
@@ -67,6 +69,12 @@ export default async function TokoSayaPage() {
   const title = me.shop_name?.trim() || me.nama;
   // the project has moved domains once already, so read it rather than hardcode it
   const host = (await headers()).get("host") ?? "unloved.cloud";
+
+  const eventRows = (events as { kind: string; day: string }[] | null) ?? [];
+  const since = jakartaDaysAgo(7);
+  const visitors = eventRows.filter((e) => e.kind === "view").length;
+  const waClicks = eventRows.filter((e) => e.kind === "wa").length;
+  const visitorsWeek = eventRows.filter((e) => e.kind === "view" && e.day >= since).length;
 
   return (
     <div className="max-w-[880px] mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-4">
@@ -137,6 +145,54 @@ export default async function TokoSayaPage() {
 
         <StatTile label="Nilai barang dipajang" value={formatRupiah(onDisplay)} />
         <StatTile label="Barang aktif" value={String(live.length)} />
+      </section>
+
+      <section className="bg-surface border border-border rounded-card p-5 shadow-soft">
+        <h2 className="font-heading text-lg font-semibold text-text-primary">Kunjungan Toko</h2>
+        <p className="text-text-secondary text-sm mt-0.5 mb-4">
+          Dihitung per pengunjung per hari, jadi orang yang membuka berkali-kali tetap terhitung
+          satu. Robot dan pratinjau tautan tidak masuk hitungan.
+        </p>
+        <dl className="grid grid-cols-3 gap-4">
+          <div>
+            <dt className="text-text-secondary text-sm">Pengunjung</dt>
+            <dd className="font-heading text-2xl font-semibold text-text-primary">{visitors}</dd>
+          </div>
+          <div>
+            <dt className="text-text-secondary text-sm">7 hari terakhir</dt>
+            <dd className="font-heading text-2xl font-semibold text-text-primary">
+              {visitorsWeek}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-text-secondary text-sm">Klik WhatsApp</dt>
+            <dd className="font-heading text-2xl font-semibold text-primary-dark">{waClicks}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="bg-surface border border-border rounded-card p-5 shadow-soft">
+        <h2 className="font-heading text-lg font-semibold text-text-primary">QR Toko</h2>
+        <p className="text-text-secondary text-sm mt-0.5 mb-4">
+          Cetak dan tempel di stand atau lapakmu. Yang memindai langsung mendarat di etalase ini.
+        </p>
+        <div className="flex items-center gap-4 flex-wrap">
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG served by our own route */}
+          <img
+            src={`/toko/${me.slug}/qr`}
+            alt={`Kode QR menuju toko ${title}`}
+            width={132}
+            height={132}
+            className="rounded-btn border border-border bg-surface"
+          />
+          <a
+            href={`/toko/${me.slug}/qr`}
+            download={`qr-${me.slug}.svg`}
+            className="inline-flex items-center px-4 py-2.5 rounded-btn border border-border text-sm font-medium text-text-primary hover:bg-border/30 transition-colors min-h-[44px]"
+          >
+            Unduh QR
+          </a>
+        </div>
       </section>
 
       <section className="flex flex-col sm:flex-row gap-3">

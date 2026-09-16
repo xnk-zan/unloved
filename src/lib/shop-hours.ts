@@ -65,6 +65,12 @@ export function jakartaToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(new Date());
 }
 
+/** YYYY-MM-DD, `days` before today in WIB. */
+export function jakartaDaysAgo(days: number) {
+  const then = new Date(Date.now() - days * 86400_000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(then);
+}
+
 export function isOnVacation(vacationUntil: string | null | undefined): boolean {
   if (!vacationUntil) return false;
   return vacationUntil >= jakartaToday();
