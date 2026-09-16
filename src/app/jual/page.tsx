@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { KATEGORI_LIST, KONDISI_LIST } from "@/lib/types";
@@ -27,6 +28,8 @@ export default function JualBarangPage() {
   const [photoError, setPhotoError] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [submitError, setSubmitError] = useState("");
+  const [agreedToS, setAgreedToS] = useState(false);
+  const [tosError, setTosError] = useState(false);
 
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -50,7 +53,8 @@ export default function JualBarangPage() {
     const fieldErrors = validateItemForm(form);
     if (!photo) setPhotoError("Foto barang wajib diunggah");
     setErrors(fieldErrors);
-    if (Object.keys(fieldErrors).length > 0 || !photo) return;
+    setTosError(!agreedToS);
+    if (Object.keys(fieldErrors).length > 0 || !photo || !agreedToS) return;
 
     setStatus("submitting");
 
@@ -190,6 +194,36 @@ export default function JualBarangPage() {
               className="border border-border rounded-btn px-3.5 py-3 text-sm"
             />
           </Field>
+
+          <div>
+            <label className="flex items-start gap-2 text-sm min-h-[44px]">
+              <input
+                type="checkbox"
+                checked={agreedToS}
+                onChange={(e) => {
+                  setAgreedToS(e.target.checked);
+                  if (e.target.checked) setTosError(false);
+                }}
+                className="mt-0.5"
+              />
+              <span>
+                Saya sudah membaca &amp; menyetujui{" "}
+                <Link
+                  href="/syarat-dan-ketentuan"
+                  target="_blank"
+                  className="text-primary-dark underline underline-offset-2 font-medium"
+                >
+                  Syarat &amp; Ketentuan
+                </Link>{" "}
+                UnLoved, termasuk bahwa transaksi sepenuhnya tanggung jawab saya sendiri.
+              </span>
+            </label>
+            {tosError && (
+              <p className="text-warning text-sm mt-1">
+                Kamu perlu menyetujui Syarat &amp; Ketentuan dulu sebelum menerbitkan barang
+              </p>
+            )}
+          </div>
 
           {submitError && <p className="text-warning text-sm">{submitError}</p>}
 
