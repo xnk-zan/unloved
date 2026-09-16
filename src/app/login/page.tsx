@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { CAMPUS_EMAIL_REGEX } from "@/lib/validation";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const supabase = createClient();
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSendCode(e: React.FormEvent) {
     e.preventDefault();
     if (!CAMPUS_EMAIL_REGEX.test(email.trim())) {
       setErrorMsg("Gunakan email kampus @mhs.unsoed.ac.id");
@@ -18,15 +22,30 @@ export default function LoginPage() {
       return;
     }
     setStatus("submitting");
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/` },
-    });
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
     if (error) {
       setErrorMsg(error.message);
       setStatus("error");
     } else {
-      setStatus("sent");
+      setStatus("idle");
+      setStep("code");
+    }
+  }
+
+  async function handleVerifyCode(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus("submitting");
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim(),
+      token: code.trim(),
+      type: "email",
+    });
+    if (error) {
+      setErrorMsg(error.message === "Token has expired or is invalid" ? "Kode salah atau sudah kedaluwarsa" : error.message);
+      setStatus("error");
+    } else {
+      router.push("/");
+      router.refresh();
     }
   }
 
@@ -37,15 +56,8 @@ export default function LoginPage() {
         Khusus civitas akademika, gunakan email <strong>@mhs.unsoed.ac.id</strong>
       </p>
 
-      {status === "sent" ? (
-        <div className="bg-secondary/30 border border-border rounded-card p-4 text-center">
-          <p className="text-text-primary font-medium">Cek email kamu</p>
-          <p className="text-text-secondary text-sm mt-1">
-            Kami sudah kirim magic link ke {email}. Klik link itu untuk masuk.
-          </p>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      {step === "email" ? (
+        <form onSubmit={handleSendCode} className="flex flex-col gap-3">
           <label htmlFor="email" className="text-sm text-text-secondary">
             Email Kampus
           </label>
@@ -64,7 +76,51 @@ export default function LoginPage() {
             disabled={status === "submitting"}
             className="bg-primary hover:bg-primary-dark text-text-primary font-semibold py-3 rounded-btn transition-colors disabled:opacity-60 min-h-[44px]"
           >
-            {status === "submitting" ? "Mengirim..." : "Kirim Magic Link"}
+            {status === "submitting" ? "Mengirim..." : "Kirim Kode Login"}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleVerifyCode} className="flex flex-col gap-3">
+          <div className="bg-secondary/30 border border-border rounded-card p-4 text-center mb-2">
+            <p className="text-text-primary font-medium">Cek email kamu</p>
+            <p className="text-text-secondary text-sm mt-1">
+              Kami kirim kode 6 digit ke {email}. Masukkan kodenya di bawah (bukan klik link di
+              email, supaya tidak kedaluwarsa).
+            </p>
+          </div>
+          <label htmlFor="code" className="text-sm text-text-secondary">
+            Kode 6 Digit
+          </label>
+          <input
+            id="code"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={6}
+            required
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            placeholder="123456"
+            className="border border-border rounded-btn px-3.5 py-3 text-sm tracking-[0.3em] text-center focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-[44px]"
+          />
+          {status === "error" && <p className="text-warning text-sm">{errorMsg}</p>}
+          <button
+            type="submit"
+            disabled={status === "submitting" || code.length !== 6}
+            className="bg-primary hover:bg-primary-dark text-text-primary font-semibold py-3 rounded-btn transition-colors disabled:opacity-60 min-h-[44px]"
+          >
+            {status === "submitting" ? "Memverifikasi..." : "Masuk"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStep("email");
+              setCode("");
+              setStatus("idle");
+            }}
+            className="text-sm text-text-secondary underline underline-offset-2"
+          >
+            Ganti email
           </button>
         </form>
       )}
