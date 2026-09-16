@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { CAMPUS_EMAIL_REGEX } from "@/lib/validation";
 import type { AuthError } from "@supabase/supabase-js";
@@ -22,12 +22,21 @@ function friendlyAuthError(error: AuthError): string {
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const supabase = createClient();
+
+  useEffect(() => {
+    if (searchParams.get("error") === "link_invalid") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reading error state from URL on mount
+      setErrorMsg("Link sudah kedaluwarsa atau tidak valid. Minta kode baru ya.");
+      setStatus("error");
+    }
+  }, [searchParams]);
 
   async function handleSendCode(e: React.FormEvent) {
     e.preventDefault();
@@ -37,7 +46,10 @@ export default function LoginPage() {
       return;
     }
     setStatus("submitting");
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
     if (error) {
       setErrorMsg(friendlyAuthError(error));
       setStatus("error");
