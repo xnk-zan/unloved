@@ -15,6 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "id",
     categories: ["shopping", "lifestyle"],
     icons: [
+      { src: "/icon-192", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icon-maskable", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],

@@ -6,6 +6,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import BottomNav from "@/components/bottom-nav";
 import ToastProvider from "@/components/toast";
+import ServiceWorkerRegistrar from "@/components/sw-register";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <BottomNav />
         </ToastProvider>
+        <ServiceWorkerRegistrar />
         <Analytics />
       </body>
     </html>
