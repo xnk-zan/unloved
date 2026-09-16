@@ -11,7 +11,7 @@ export default function ItemCard({ item }: { item: Item }) {
     >
       <div className="relative w-full aspect-[4/5] bg-border/20 overflow-hidden">
         <Image
-          src={item.foto_url}
+          src={item.foto_urls[0]}
           alt={item.nama_barang}
           fill
           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"

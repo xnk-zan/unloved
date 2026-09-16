@@ -89,7 +89,7 @@ export default function ListingSayaPage() {
                 className="flex items-center gap-4 bg-surface border border-border rounded-card p-3"
               >
                 <div className="relative w-16 h-16 rounded-btn overflow-hidden shrink-0 bg-border/20">
-                  <Image src={item.foto_url} alt={item.nama_barang} fill className="object-cover" />
+                  <Image src={item.foto_urls[0]} alt={item.nama_barang} fill className="object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium truncate">{item.nama_barang}</p>
@@ -105,6 +105,12 @@ export default function ListingSayaPage() {
                   </span>
                 </div>
                 <div className="flex flex-col gap-2 shrink-0">
+                  <Link
+                    href={`/listing-saya/edit/${item.id}`}
+                    className="text-xs font-semibold bg-border/40 px-3 py-2 rounded-btn min-h-[44px] flex items-center justify-center"
+                  >
+                    Edit
+                  </Link>
                   {item.status === "tersedia" && (
                     <button
                       onClick={() => markSold(item.id)}
