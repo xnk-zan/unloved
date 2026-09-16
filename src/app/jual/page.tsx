@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { KATEGORI_LIST, KONDISI_LIST } from "@/lib/types";
 import { validateItemForm, ItemFormInput } from "@/lib/validation";
-import { compressImage } from "@/lib/compress-image";
 import { formatRupiah } from "@/lib/format";
+import PhotoPicker, { PickedPhoto } from "@/components/photo-picker";
 
 const initialForm: ItemFormInput = {
   nama_barang: "",
@@ -22,27 +22,13 @@ export default function JualBarangPage() {
   const router = useRouter();
   const supabase = createClient();
   const [form, setForm] = useState<ItemFormInput>(initialForm);
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [errors, setErrors] = useState<ReturnType<typeof validateItemForm>>({});
   const [photoError, setPhotoError] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [submitError, setSubmitError] = useState("");
   const [agreedToS, setAgreedToS] = useState(false);
   const [tosError, setTosError] = useState(false);
-
-  async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setPhotoError("");
-    const compressed = await compressImage(file);
-    if (compressed.size > 2 * 1024 * 1024) {
-      setPhotoError("Ukuran foto masih terlalu besar (maks. 2MB), coba foto lain");
-      return;
-    }
-    setPhoto(compressed);
-    setPhotoPreview(URL.createObjectURL(compressed));
-  }
 
   function updateField<K extends keyof ItemFormInput>(key: K, value: ItemFormInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -51,10 +37,11 @@ export default function JualBarangPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const fieldErrors = validateItemForm(form);
-    if (!photo) setPhotoError("Foto barang wajib diunggah");
+    if (photos.length === 0) setPhotoError("Minimal 1 foto barang wajib diunggah");
+    else setPhotoError("");
     setErrors(fieldErrors);
     setTosError(!agreedToS);
-    if (Object.keys(fieldErrors).length > 0 || !photo || !agreedToS) return;
+    if (Object.keys(fieldErrors).length > 0 || photos.length === 0 || !agreedToS) return;
 
     setStatus("submitting");
 
@@ -67,17 +54,20 @@ export default function JualBarangPage() {
       return;
     }
 
-    const path = `${user.id}/${Date.now()}-${photo.name}`;
-    const { error: uploadError } = await supabase.storage.from("item-photos").upload(path, photo);
-    if (uploadError) {
-      setSubmitError("Gagal mengunggah foto: " + uploadError.message);
-      setStatus("error");
-      return;
+    const fotoUrls: string[] = [];
+    for (const [i, p] of photos.entries()) {
+      const path = `${user.id}/${Date.now()}-${i}-${p.file.name}`;
+      const { error: uploadError } = await supabase.storage.from("item-photos").upload(path, p.file);
+      if (uploadError) {
+        setSubmitError("Gagal mengunggah foto: " + uploadError.message);
+        setStatus("error");
+        return;
+      }
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("item-photos").getPublicUrl(path);
+      fotoUrls.push(publicUrl);
     }
-
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from("item-photos").getPublicUrl(path);
 
     const { data: inserted, error: insertError } = await supabase
       .from("items")
@@ -88,7 +78,7 @@ export default function JualBarangPage() {
         harga: Number(form.harga),
         kondisi: form.kondisi,
         deskripsi: form.deskripsi.trim() || null,
-        foto_url: publicUrl,
+        foto_urls: fotoUrls,
         wa: form.wa.trim(),
       })
       .select("id")
@@ -111,19 +101,7 @@ export default function JualBarangPage() {
       <div>
         <h1 className="font-heading text-2xl font-semibold mb-6">Jual Barang Preloved</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="foto" className="text-sm text-text-secondary block mb-1">
-              Foto Barang
-            </label>
-            <input
-              id="foto"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handlePhotoChange}
-              className="block w-full text-sm border border-border rounded-btn p-2.5 min-h-[44px]"
-            />
-            {photoError && <p className="text-warning text-sm mt-1">{photoError}</p>}
-          </div>
+          <PhotoPicker photos={photos} onChange={setPhotos} error={photoError} />
 
           <Field label="Nama Barang" error={errors.nama_barang}>
             <input
@@ -241,9 +219,9 @@ export default function JualBarangPage() {
         <h2 className="text-sm font-semibold text-text-secondary mb-2">Preview Kartu Katalog</h2>
         <div className="bg-surface border border-border rounded-card overflow-hidden shadow-soft max-w-xs">
           <div className="relative w-full aspect-[4/5] bg-border/20">
-            {photoPreview ? (
+            {photos[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photoPreview} alt="" className="w-full h-full object-cover" />
+              <img src={photos[0].preview} alt="" className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-text-secondary text-sm">
                 Belum ada foto

@@ -18,7 +18,7 @@ export type Item = {
   harga: number;
   kondisi: Kondisi;
   deskripsi: string | null;
-  foto_url: string;
+  foto_urls: string[];
   wa: string;
   status: ItemStatus;
   created_at: string;

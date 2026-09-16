@@ -1,11 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { Item } from "@/lib/types";
 import { formatRupiah } from "@/lib/format";
 import WhatsAppButton from "@/components/whatsapp-button";
 import ReportModal from "@/components/report-modal";
+import PhotoGallery from "@/components/photo-gallery";
 
 type Params = Promise<{ id: string }>;
 
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     openGraph: {
       title,
       description,
-      images: [{ url: item.foto_url }],
+      images: [{ url: item.foto_urls[0] }],
       type: "website",
     },
   };
@@ -48,10 +48,10 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
 
   return (
     <div className="max-w-[1000px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8 grid md:grid-cols-2 gap-8">
-      <div className="relative w-full aspect-square bg-border/20 rounded-card overflow-hidden">
-        <Image src={item.foto_url} alt={item.nama_barang} fill sizes="500px" className="object-cover" />
+      <div className="relative">
+        <PhotoGallery photos={item.foto_urls} alt={item.nama_barang} />
         {item.status === "terjual" && (
-          <span className="absolute top-3 left-3 bg-warning text-white px-3 py-1 rounded-full text-xs font-semibold">
+          <span className="absolute top-3 left-3 bg-warning text-white px-3 py-1 rounded-full text-xs font-semibold z-10">
             Terjual
           </span>
         )}
