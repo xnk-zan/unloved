@@ -111,7 +111,7 @@ export default function ShopSettingsForm({
           type="text"
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
-          hint={`unloved.vercel.app/toko/${slug.trim().toLowerCase() || "..."}`}
+          hint={`/toko/${slug.trim().toLowerCase() || "..."}`}
           error={errors.slug}
         />
 

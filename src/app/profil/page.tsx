@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -64,6 +65,8 @@ export default async function TokoSayaPage() {
   const earned = sold.reduce((sum, i) => sum + i.harga, 0);
   const onDisplay = live.reduce((sum, i) => sum + i.harga, 0);
   const title = me.shop_name?.trim() || me.nama;
+  // the project has moved domains once already, so read it rather than hardcode it
+  const host = (await headers()).get("host") ?? "unloved.cloud";
 
   return (
     <div className="max-w-[880px] mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-4">
@@ -101,7 +104,7 @@ export default async function TokoSayaPage() {
       <section className="bg-surface border border-border rounded-card p-5 shadow-soft">
         <p className="text-text-secondary text-sm">Alamat toko kamu</p>
         <p className="font-heading text-lg text-text-primary mt-1 break-all">
-          unloved.vercel.app/toko/{me.slug}
+          {host}/toko/{me.slug}
         </p>
         <div className="flex flex-wrap gap-2 mt-4">
           <ShareButton path={`/toko/${me.slug}`} title={`${title} di UnLoved`} />
