@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import SearchBar from "@/components/search-bar";
 import SignOutButton from "@/components/sign-out-button";
+import ThemeToggle from "@/components/theme-toggle";
 
 export default async function Header() {
   const supabase = await createClient();
@@ -10,7 +11,7 @@ export default async function Header() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(45,42,38,0.05)]">
+    <header className="glass fixed top-0 left-0 right-0 z-50 border-b border-border/60">
       <div className="bg-border/20 py-1 text-center border-b border-border/40">
         <p className="text-xs font-medium text-text-secondary">
           Platform kurasi barang preloved &amp; karya mahasiswa Unsoed • Khusus civitas akademika
@@ -30,10 +31,11 @@ export default async function Header() {
           <SearchBar />
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
+          <ThemeToggle />
           <Link
             href="/jual"
-            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-dark text-text-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors"
+            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors duration-200"
           >
             + Jual Barang
           </Link>

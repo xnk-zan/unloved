@@ -52,7 +52,7 @@ export default function ConfirmLoginPage() {
         type="button"
         onClick={handleConfirm}
         disabled={status === "submitting"}
-        className="bg-primary hover:bg-primary-dark text-text-primary font-semibold py-3 px-6 rounded-btn transition-colors disabled:opacity-60 min-h-[44px] w-full"
+        className="bg-primary hover:bg-primary-hover text-on-primary font-semibold py-3 px-6 rounded-btn transition-colors disabled:opacity-60 min-h-[44px] w-full"
       >
         {status === "submitting" ? "Memproses..." : "Konfirmasi & Masuk"}
       </button>

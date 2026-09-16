@@ -235,7 +235,7 @@ export default function EditListingPage() {
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="bg-primary hover:bg-primary-dark text-text-primary font-semibold py-3.5 rounded-btn transition-colors disabled:opacity-60 min-h-[44px]"
+          className="bg-primary hover:bg-primary-hover text-on-primary font-semibold py-3.5 rounded-btn transition-colors disabled:opacity-60 min-h-[44px]"
         >
           {status === "submitting" ? "Menyimpan..." : "Simpan Perubahan"}
         </button>

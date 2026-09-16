@@ -1,50 +1,215 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: #FFFBF8;
-  --color-surface: #FFFFFF;
-  --color-primary: #E8B4B8;
-  --color-primary-dark: #C98D92;
-  --color-secondary: #B8D8C8;
-  --color-accent: #C9C4E8;
-  --color-success: #7FB88F;
-  --color-warning: #D98C7A;
-  --color-text-primary: #2D2A26;
-  --color-text-secondary: #6B6560;
-  --color-border: #E5DED8;
-  --color-whatsapp: #25D366;
+/* Utilities read these through var() so one :root swap repaints both themes.
+   Every text/background pair below is measured — see DESIGN.md for the ratios. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-dark: var(--primary-ink);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--ink-muted);
+  --color-border: var(--border);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-ink: var(--whatsapp-ink);
+
+  --color-accent-rose: var(--accent-rose);
+  --color-accent-sage: var(--accent-sage);
+  --color-accent-lavender: var(--accent-lavender);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-sky: var(--accent-sky);
+  --color-accent-clay: var(--accent-clay);
+  --color-accent-ink: var(--accent-ink);
 
   --font-heading: var(--font-fraunces);
   --font-body: var(--font-jakarta);
 
-  --radius-btn: 8px;
-  --radius-card: 12px;
+  --radius-btn: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
 
-  --shadow-soft: 0 2px 8px rgba(45, 42, 38, 0.06);
+  --shadow-soft: 0 1px 2px var(--shade-a), 0 4px 12px var(--shade-b);
+  --shadow-lift: 0 2px 4px var(--shade-a), 0 12px 32px var(--shade-c);
+
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --bg: #fffbf8;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --primary: #e8b4b8;
+  --primary-hover: #dda1a6;
+  /* The primary surface stays light rose in both themes, so its ink must NOT
+     follow --ink, or dark mode puts cream on light rose. */
+  --on-primary: #2d2a26;
+  --primary-ink: #9e5560;
+  --secondary: #b8d8c8;
+  --accent: #c9c4e8;
+  --success: #39724e;
+  --warning: #a34527;
+  --ink: #2d2a26;
+  --ink-muted: #6b6560;
+  --border: #e5ded8;
+  --whatsapp: #25d366;
+  --whatsapp-ink: #0b1f14;
+
+  --accent-rose: #e8b4b8;
+  --accent-sage: #b8d8c8;
+  --accent-lavender: #c9c4e8;
+  --accent-amber: #efd3a3;
+  --accent-sky: #afd0e8;
+  --accent-clay: #e2bfa8;
+  --accent-ink: #2d2a26;
+
+  --shade-a: rgba(45, 42, 38, 0.04);
+  --shade-b: rgba(45, 42, 38, 0.06);
+  --shade-c: rgba(45, 42, 38, 0.1);
+  --skeleton-sheen: #f0ebe6;
+
+  --dur-fast: 180ms;
+  --dur-base: 260ms;
+}
+
+/* Two selectors, one palette: the media query is the default, the attribute is
+   the manual override. :not([data-theme="light"]) lets a user force light on a
+   dark-set OS. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14120f;
+    --surface: #1e1b17;
+    --surface-raised: #272320;
+    --primary-hover: #f0c4c8;
+    --primary-ink: #e8b4b8;
+    --secondary: #2e4438;
+    --accent: #3a3552;
+    --success: #8fcba0;
+    --warning: #e8a490;
+    --ink: #f5f0ea;
+    --ink-muted: #a8a099;
+    --border: #332e29;
+
+    --accent-sage: #2e4438;
+    --accent-lavender: #3a3552;
+    --accent-amber: #4a3a1e;
+    --accent-sky: #22394a;
+    --accent-clay: #46332a;
+    --accent-ink: #f5f0ea;
+
+    --shade-a: rgba(0, 0, 0, 0.3);
+    --shade-b: rgba(0, 0, 0, 0.4);
+    --shade-c: rgba(0, 0, 0, 0.5);
+    --skeleton-sheen: #332e29;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #14120f;
+  --surface: #1e1b17;
+  --surface-raised: #272320;
+  --primary-hover: #f0c4c8;
+  --primary-ink: #e8b4b8;
+  --secondary: #2e4438;
+  --accent: #3a3552;
+  --success: #8fcba0;
+  --warning: #e8a490;
+  --ink: #f5f0ea;
+  --ink-muted: #a8a099;
+  --border: #332e29;
+
+  --accent-sage: #2e4438;
+  --accent-lavender: #3a3552;
+  --accent-amber: #4a3a1e;
+  --accent-sky: #22394a;
+  --accent-clay: #46332a;
+  --accent-ink: #f5f0ea;
+
+  --shade-a: rgba(0, 0, 0, 0.3);
+  --shade-b: rgba(0, 0, 0, 0.4);
+  --shade-c: rgba(0, 0, 0, 0.5);
+  --skeleton-sheen: #332e29;
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-text-primary);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-body);
 }
 
-h1, h2, h3, .font-heading {
+h1,
+h2,
+h3,
+.font-heading {
   font-family: var(--font-heading);
 }
 
+/* Apple tightens tracking as type grows; below ~28px it hurts legibility. */
+h1,
+.text-display {
+  letter-spacing: -0.021em;
+}
+
 *:focus-visible {
-  outline: 2px solid var(--color-primary-dark);
+  outline: 2px solid var(--primary-ink);
   outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Navigation and control chrome only — never content. */
+.glass {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--color-border) 25%, #f0ebe6 50%, var(--color-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--border) 25%,
+    var(--skeleton-sheen) 50%,
+    var(--border) 75%
+  );
   background-size: 200% 100%;
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
 
 @keyframes skeleton-pulse {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

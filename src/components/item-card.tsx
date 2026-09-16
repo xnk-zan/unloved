@@ -8,7 +8,7 @@ export default function ItemCard({ item }: { item: Item }) {
   return (
     <Link
       href={`/item/${item.id}`}
-      className="group flex flex-col bg-surface rounded-card overflow-hidden border border-border shadow-soft hover:shadow-md transition-shadow"
+      className="group flex flex-col bg-surface rounded-card overflow-hidden border border-border shadow-soft transition-[box-shadow,transform] duration-[260ms] ease-[var(--ease-standard)] hover:shadow-lift hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
     >
       <div className="relative w-full aspect-[4/5] bg-border/20 overflow-hidden">
         <Image
@@ -16,7 +16,7 @@ export default function ItemCard({ item }: { item: Item }) {
           alt={item.nama_barang}
           fill
           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-300"
+          className="object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
         />
         <span className="absolute top-2.5 left-2.5 bg-secondary/90 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur-sm">
           {item.kategori}

@@ -82,7 +82,7 @@ export default function ListingSayaPage() {
           <p className="text-text-secondary mb-4">Kamu belum punya listing. Yuk mulai jual barang!</p>
           <Link
             href="/jual"
-            className="inline-flex bg-primary hover:bg-primary-dark text-text-primary font-semibold px-5 py-3 rounded-btn"
+            className="inline-flex bg-primary hover:bg-primary-hover text-on-primary font-semibold px-5 py-3 rounded-btn"
           >
             Jual Barang
           </Link>

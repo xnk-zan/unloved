@@ -103,7 +103,7 @@ export default async function ProfilPage() {
       <section className="flex flex-col sm:flex-row gap-3">
         <Link
           href="/listing-saya"
-          className="flex-1 text-center bg-primary hover:bg-primary-dark text-text-primary font-semibold py-3 px-5 rounded-btn transition-colors min-h-[44px] inline-flex items-center justify-center"
+          className="flex-1 text-center bg-primary hover:bg-primary-hover text-on-primary font-semibold py-3 px-5 rounded-btn transition-colors min-h-[44px] inline-flex items-center justify-center"
         >
           Kelola Listing Saya
         </Link>

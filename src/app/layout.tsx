@@ -8,7 +8,7 @@ import Footer from "@/components/footer";
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
 });
 
 const jakarta = Plus_Jakarta_Sans({
@@ -31,7 +31,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       className={`${fraunces.variable} ${jakarta.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Applies the saved theme before first paint, otherwise a dark-mode
+            user gets a white flash on every navigation. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-text-primary font-body">
         <Header />
         <main className="flex-1 w-full pt-20">{children}</main>

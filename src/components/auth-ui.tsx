@@ -4,7 +4,7 @@ export const authInputClass =
   "w-full border border-border rounded-btn px-3.5 py-3 text-sm bg-surface text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-[44px]";
 
 export const authButtonClass =
-  "bg-primary hover:bg-primary-dark text-text-primary font-semibold py-3 px-5 rounded-btn transition-colors disabled:opacity-60 min-h-[44px]";
+  "bg-primary hover:bg-primary-hover text-on-primary font-semibold py-3 px-5 rounded-btn transition-colors disabled:opacity-60 min-h-[44px]";
 
 export function AuthShell({
   title,

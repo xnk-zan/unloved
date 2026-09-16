@@ -46,7 +46,7 @@ export default function ReportModal({ itemId }: { itemId: string }) {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="w-full bg-primary text-text-primary font-semibold py-2.5 rounded-btn"
+                  className="w-full bg-primary hover:bg-primary-hover text-on-primary font-semibold py-2.5 rounded-btn transition-colors"
                 >
                   Tutup
                 </button>

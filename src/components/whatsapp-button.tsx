@@ -20,7 +20,7 @@ export default function WhatsAppButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center justify-center gap-2 w-full bg-whatsapp hover:brightness-95 text-white font-semibold text-base px-5 py-3.5 rounded-btn shadow-soft transition-all min-h-[44px]"
+      className="inline-flex items-center justify-center gap-2 w-full bg-whatsapp hover:brightness-95 text-whatsapp-ink font-semibold text-base px-5 py-3.5 rounded-btn shadow-soft transition-all min-h-[44px]"
     >
       Chat via WhatsApp
     </a>

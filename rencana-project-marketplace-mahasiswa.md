@@ -129,11 +129,13 @@ Jika traffic/foto membengkak melebihi free tier, opsi: upgrade plan Supabase (be
 Detail lengkap design system (palet warna dengan kode hex, tipografi, spacing, komponen kunci, daftar layar), Open Graph metadata untuk preview link WhatsApp, dan standar accessibility — semuanya didokumentasikan terpisah di **`DESIGN.md`**, format khusus yang dibaca oleh Google Stitch (dan juga Claude Code) sebagai sumber kebenaran tunggal untuk semua keputusan visual.
 
 Ringkasan poin penting dari `DESIGN.md`:
-- Tema: minimalis, clean, pastel/soft (dusty rose, sage mint, lavender), dengan `background` off-white dan teks charcoal hangat (bukan hitam pekat)
+- Bahasa visual Apple — spasi lega, radius besar (12/20/28px), bayangan berlapis, easing `cubic-bezier(.32,.72,0,1)` — tapi palet hangat pastel (dusty rose, sage mint, lavender) dan heading serif tetap dipertahankan
 - Font: `Fraunces` untuk heading, `Plus Jakarta Sans` untuk body
-- Tombol WhatsApp sengaja pakai warna asli brand (`#25D366`), dikecualikan dari palet pastel, supaya tetap instan dikenali
-- Setiap halaman detail barang (`/item/[id]`) wajib generate Open Graph metadata dinamis (judul, deskripsi, foto) agar preview link di WhatsApp tampil bagus
-- Kontras warna minimal WCAG AA (4.5:1), alt text wajib di semua foto, seluruh elemen interaktif harus bisa diakses via keyboard
+- Dark mode penuh, ikut setelan sistem dengan penimpaan manual lewat `data-theme`
+- Material kaca translusen (`.glass`) khusus navigasi, dengan fallback solid untuk `prefers-reduced-transparency`
+- Tombol WhatsApp sengaja pakai warna asli brand (`#25D366`); kontras dicapai lewat tinta gelap, bukan dengan mengubah hijaunya
+- Setiap halaman detail barang (`/item/[id]`) dan halaman toko (`/toko/[slug]`) wajib generate Open Graph metadata dinamis agar preview link di WhatsApp tampil bagus
+- Kontras minimal WCAG AA (4.5:1) dan **wajib diukur, bukan dikira** — setiap pasangan warna tercatat rasionya di `DESIGN.md`
 
 ## 13. Testing Strategy
 - **Manual testing** (prioritas untuk MVP, cukup untuk skala kampus):
