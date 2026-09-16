@@ -5,7 +5,15 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AuthField, AuthAlert, authButtonClass } from "@/components/auth-ui";
 import ImageField from "@/components/image-field";
-import { ACCENT_BG, ACCENT_LIST, type Accent, type Profile } from "@/lib/types";
+import { contrastRatio, readableInk } from "@/lib/contrast";
+import {
+  ACCENT_BG,
+  ACCENT_LIST,
+  PAYMENT_METHODS,
+  type Accent,
+  type PaymentMethod,
+  type Profile,
+} from "@/lib/types";
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 const IG_REGEX = /^[A-Za-z0-9._]{1,30}$/;
@@ -19,8 +27,29 @@ function storagePath(publicUrl: string | null) {
 
 export type ShopSettings = Pick<
   Profile,
-  "slug" | "shop_name" | "bio" | "avatar_url" | "banner_url" | "accent" | "instagram" | "cod_area"
+  | "slug"
+  | "shop_name"
+  | "bio"
+  | "avatar_url"
+  | "banner_url"
+  | "accent"
+  | "accent_hex"
+  | "about"
+  | "wa_template"
+  | "payment_methods"
+  | "shopee_url"
+  | "tokopedia_url"
+  | "tiktok_username"
+  | "linktree_url"
+  | "instagram"
+  | "cod_area"
 >;
+
+const URL_RULES: { key: string; label: string; pattern: RegExp }[] = [
+  { key: "shopee", label: "Shopee", pattern: /^https:\/\/(www\.)?(shopee\.co\.id|s\.shopee\.co\.id)\// },
+  { key: "tokopedia", label: "Tokopedia", pattern: /^https:\/\/(www\.)?tokopedia\.com\// },
+  { key: "linktree", label: "Linktree", pattern: /^https:\/\/linktr\.ee\// },
+];
 
 export default function ShopSettingsForm({
   userId,
@@ -36,6 +65,14 @@ export default function ShopSettingsForm({
   const [shopName, setShopName] = useState(initial.shop_name ?? "");
   const [bio, setBio] = useState(initial.bio ?? "");
   const [accent, setAccent] = useState<Accent>(initial.accent);
+  const [accentHex, setAccentHex] = useState<string | null>(initial.accent_hex);
+  const [about, setAbout] = useState(initial.about ?? "");
+  const [waTemplate, setWaTemplate] = useState(initial.wa_template ?? "");
+  const [payments, setPayments] = useState<PaymentMethod[]>(initial.payment_methods ?? []);
+  const [shopee, setShopee] = useState(initial.shopee_url ?? "");
+  const [tokopedia, setTokopedia] = useState(initial.tokopedia_url ?? "");
+  const [tiktok, setTiktok] = useState(initial.tiktok_username ?? "");
+  const [linktree, setLinktree] = useState(initial.linktree_url ?? "");
   const [instagram, setInstagram] = useState(initial.instagram ?? "");
   const [codArea, setCodArea] = useState(initial.cod_area ?? "");
   const [avatarUrl, setAvatarUrl] = useState(initial.avatar_url);
@@ -60,6 +97,23 @@ export default function ShopSettingsForm({
     if (bio.length > 160) next.bio = "Maksimal 160 karakter";
     if (igClean && !IG_REGEX.test(igClean)) next.instagram = "Username Instagram tidak valid";
     if (codArea.length > 60) next.codArea = "Maksimal 60 karakter";
+
+    const tiktokClean = tiktok.trim().replace(/^@/, "");
+    if (tiktokClean && !/^[A-Za-z0-9._]{1,24}$/.test(tiktokClean)) {
+      next.tiktok = "Username TikTok tidak valid";
+    }
+
+    const urlValues: Record<string, string> = {
+      shopee: shopee.trim(),
+      tokopedia: tokopedia.trim(),
+      linktree: linktree.trim(),
+    };
+    for (const rule of URL_RULES) {
+      const value = urlValues[rule.key];
+      if (value && !rule.pattern.test(value)) {
+        next[rule.key] = `Harus tautan ${rule.label} resmi`;
+      }
+    }
 
     setErrors(next);
     if (Object.keys(next).length > 0) return;
@@ -86,6 +140,14 @@ export default function ShopSettingsForm({
         shop_name: shopName.trim() || null,
         bio: bio.trim() || null,
         accent,
+        accent_hex: accentHex,
+        about: about.trim() || null,
+        wa_template: waTemplate.trim() || null,
+        payment_methods: payments.length > 0 ? payments : null,
+        shopee_url: urlValues.shopee || null,
+        tokopedia_url: urlValues.tokopedia || null,
+        tiktok_username: tiktokClean || null,
+        linktree_url: urlValues.linktree || null,
         instagram: igClean || null,
         cod_area: codArea.trim() || null,
         avatar_url: avatarUrl,
@@ -170,19 +232,164 @@ export default function ShopSettingsForm({
               <button
                 key={a.id}
                 type="button"
-                onClick={() => setAccent(a.id)}
-                aria-pressed={accent === a.id}
+                onClick={() => {
+                  setAccent(a.id);
+                  setAccentHex(null);
+                }}
+                aria-pressed={!accentHex && accent === a.id}
                 aria-label={a.label}
                 title={a.label}
                 className={`w-11 h-11 rounded-full ${ACCENT_BG[a.id]} border-2 transition-transform ${
-                  accent === a.id
+                  !accentHex && accent === a.id
                     ? "border-text-primary scale-110"
                     : "border-transparent hover:scale-105"
                 }`}
               />
             ))}
           </div>
+
+          <div className="flex items-center gap-3 flex-wrap mt-2">
+            <label
+              htmlFor="accent-hex"
+              className="text-sm text-text-secondary flex items-center gap-2 cursor-pointer"
+            >
+              <input
+                id="accent-hex"
+                type="color"
+                value={accentHex ?? "#e8b4b8"}
+                onChange={(e) => setAccentHex(e.target.value)}
+                className="w-11 h-11 rounded-btn border border-border bg-surface cursor-pointer"
+              />
+              Atau pilih warna sendiri
+            </label>
+
+            {accentHex && (
+              <>
+                <span
+                  className="inline-flex items-center px-3 py-2 rounded-btn text-sm font-semibold"
+                  style={{ backgroundColor: accentHex, color: readableInk(accentHex) }}
+                >
+                  Contoh teks
+                </span>
+                <span className="text-xs text-text-secondary">
+                  kontras {contrastRatio(readableInk(accentHex), accentHex).toFixed(1)}:1
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAccentHex(null)}
+                  className="text-sm text-warning underline underline-offset-4 min-h-[44px] px-2"
+                >
+                  Kembali ke warna bawaan
+                </button>
+              </>
+            )}
+          </div>
+          <p className="text-xs text-text-secondary">
+            Warna apa pun boleh — tinta di atasnya dipilih otomatis supaya tetap terbaca.
+          </p>
         </fieldset>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="about" className="text-sm text-text-secondary">
+            Tentang toko
+          </label>
+          <textarea
+            id="about"
+            rows={5}
+            maxLength={1000}
+            value={about}
+            onChange={(e) => setAbout(e.target.value)}
+            placeholder="Cerita singkat soal tokomu: barangnya dari mana, kenapa jualan, aturan main."
+            className="w-full border border-border rounded-btn px-3.5 py-3 text-sm bg-surface text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          <p className="text-xs text-text-secondary">{about.length}/1000 karakter</p>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="wa-template" className="text-sm text-text-secondary">
+            Pesan WhatsApp otomatis
+          </label>
+          <textarea
+            id="wa-template"
+            rows={3}
+            maxLength={300}
+            value={waTemplate}
+            onChange={(e) => setWaTemplate(e.target.value)}
+            placeholder="Halo kak, saya mau tanya soal {barang} ({harga}). Masih ada?"
+            className="w-full border border-border rounded-btn px-3.5 py-3 text-sm bg-surface text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          <p className="text-xs text-text-secondary">
+            Pakai {"{barang}"}, {"{harga}"}, dan {"{penjual}"} untuk diisi otomatis. Kosongkan untuk
+            memakai pesan bawaan.
+          </p>
+        </div>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm text-text-secondary mb-1">Pembayaran diterima</legend>
+          <div className="flex flex-wrap gap-2">
+            {PAYMENT_METHODS.map((m) => {
+              const on = payments.includes(m.id);
+              return (
+                <label
+                  key={m.id}
+                  className={`inline-flex items-center gap-2 px-3 py-2 rounded-btn border text-sm min-h-[44px] cursor-pointer transition-colors ${
+                    on ? "border-primary-dark bg-secondary/30" : "border-border hover:bg-border/20"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={(e) =>
+                      setPayments((prev) =>
+                        e.target.checked ? [...prev, m.id] : prev.filter((p) => p !== m.id)
+                      )
+                    }
+                    className="w-4 h-4"
+                  />
+                  {m.label}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <AuthField
+          id="tiktok"
+          label="TikTok"
+          type="text"
+          value={tiktok}
+          onChange={(e) => setTiktok(e.target.value)}
+          placeholder="namakamu"
+          hint="Tanpa tanda @."
+          error={errors.tiktok}
+        />
+        <AuthField
+          id="shopee"
+          label="Tautan Shopee"
+          type="url"
+          value={shopee}
+          onChange={(e) => setShopee(e.target.value)}
+          placeholder="https://shopee.co.id/namatoko"
+          error={errors.shopee}
+        />
+        <AuthField
+          id="tokopedia"
+          label="Tautan Tokopedia"
+          type="url"
+          value={tokopedia}
+          onChange={(e) => setTokopedia(e.target.value)}
+          placeholder="https://tokopedia.com/namatoko"
+          error={errors.tokopedia}
+        />
+        <AuthField
+          id="linktree"
+          label="Tautan Linktree"
+          type="url"
+          value={linktree}
+          onChange={(e) => setLinktree(e.target.value)}
+          placeholder="https://linktr.ee/namakamu"
+          error={errors.linktree}
+        />
 
         <ImageField
           id="avatar"

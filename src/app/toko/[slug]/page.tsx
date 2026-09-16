@@ -9,8 +9,9 @@ import ItemCard from "@/components/item-card";
 import VerifiedBadge from "@/components/verified-badge";
 import ShareButton from "@/components/share-button";
 import {
-  ACCENT_BG,
+  accentSurface,
   DEFAULT_SECTION_ORDER,
+  PAYMENT_METHODS,
   type Item,
   type Profile,
   type ShopSection,
@@ -30,6 +31,13 @@ type Shop = Pick<
   | "avatar_url"
   | "banner_url"
   | "accent"
+  | "accent_hex"
+  | "about"
+  | "payment_methods"
+  | "shopee_url"
+  | "tokopedia_url"
+  | "tiktok_username"
+  | "linktree_url"
   | "instagram"
   | "cod_area"
   | "announcement"
@@ -48,7 +56,7 @@ async function getShop(slug: string) {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, announcement, section_order, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
+      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, accent_hex, about, payment_methods, shopee_url, tokopedia_url, tiktok_username, linktree_url, instagram, cod_area, announcement, section_order, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -114,6 +122,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   const openNow = isOpenNow(shop.opening_hours);
   const schedule = formatHours(shop.opening_hours);
 
+  const accentTheme = accentSurface(shop.accent, shop.accent_hex);
   const sections = (sectionRows as ShopSection[]) ?? [];
   const blockOrder =
     shop.section_order?.length === DEFAULT_SECTION_ORDER.length
@@ -125,7 +134,10 @@ export default async function TokoPage({ params }: { params: Params }) {
   return (
     <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6">
       <header className="bg-surface border border-border rounded-card overflow-hidden shadow-soft mb-8">
-        <div className={`relative w-full aspect-[3/1] ${ACCENT_BG[shop.accent]}`}>
+        <div
+          className={`relative w-full aspect-[3/1] ${accentTheme.className}`}
+          style={accentTheme.style}
+        >
           {shop.banner_url && (
             <Image
               src={shop.banner_url}
@@ -141,7 +153,8 @@ export default async function TokoPage({ params }: { params: Params }) {
         <div className="px-5 pb-5">
           <div className="flex items-end gap-4 -mt-10 sm:-mt-12">
             <div
-              className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-surface shrink-0 ${ACCENT_BG[shop.accent]}`}
+              className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-surface shrink-0 ${accentTheme.className}`}
+              style={accentTheme.style}
             >
               {shop.avatar_url ? (
                 <Image
@@ -152,7 +165,7 @@ export default async function TokoPage({ params }: { params: Params }) {
                   className="object-cover"
                 />
               ) : (
-                <span className="absolute inset-0 flex items-center justify-center font-heading text-2xl text-accent-ink">
+                <span className="absolute inset-0 flex items-center justify-center font-heading text-2xl">
                   {title.charAt(0).toUpperCase()}
                 </span>
               )}
@@ -196,6 +209,33 @@ export default async function TokoPage({ params }: { params: Params }) {
 
           {shop.bio && (
             <p className="text-text-primary mt-3 max-w-prose leading-relaxed">{shop.bio}</p>
+          )}
+
+          {shop.about && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-sm font-medium text-primary-dark min-h-[44px] flex items-center">
+                Tentang toko ini
+              </summary>
+              <p className="text-text-primary max-w-prose leading-relaxed whitespace-pre-wrap mt-1">
+                {shop.about}
+              </p>
+            </details>
+          )}
+
+          {shop.payment_methods && shop.payment_methods.length > 0 && (
+            <div className="mt-4">
+              <p className="text-sm text-text-secondary mb-1.5">Pembayaran diterima</p>
+              <div className="flex flex-wrap gap-2">
+                {PAYMENT_METHODS.filter((m) => shop.payment_methods!.includes(m.id)).map((m) => (
+                  <span
+                    key={m.id}
+                    className="text-xs font-semibold px-2.5 py-1 rounded-full bg-border/40 text-text-primary"
+                  >
+                    {m.label}
+                  </span>
+                ))}
+              </div>
+            </div>
           )}
 
           {shop.has_physical_shop && (shop.maps_url || shop.shop_address) && (
@@ -256,7 +296,12 @@ export default async function TokoPage({ params }: { params: Params }) {
             </div>
           </dl>
 
-          {(shop.cod_area || shop.instagram) && (
+          {(shop.cod_area ||
+            shop.instagram ||
+            shop.tiktok_username ||
+            shop.shopee_url ||
+            shop.tokopedia_url ||
+            shop.linktree_url) && (
             <div className="mt-3 flex flex-wrap gap-2">
               {shop.cod_area && (
                 <span className="inline-flex items-center gap-1.5 text-sm text-text-secondary bg-border/30 px-3 py-1.5 rounded-full">
@@ -272,28 +317,20 @@ export default async function TokoPage({ params }: { params: Params }) {
                 </span>
               )}
               {shop.instagram && (
-                <a
-                  href={`https://instagram.com/${shop.instagram}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm text-primary-dark font-medium bg-border/30 hover:bg-border/50 px-3 py-1.5 rounded-full transition-colors"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <rect
-                      x="3"
-                      y="3"
-                      width="18"
-                      height="18"
-                      rx="5"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                    />
-                    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
-                    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
-                  </svg>
+                <ExternalChip href={`https://instagram.com/${shop.instagram}`}>
                   @{shop.instagram}
-                </a>
+                </ExternalChip>
               )}
+              {shop.tiktok_username && (
+                <ExternalChip href={`https://tiktok.com/@${shop.tiktok_username}`}>
+                  TikTok
+                </ExternalChip>
+              )}
+              {shop.shopee_url && <ExternalChip href={shop.shopee_url}>Shopee</ExternalChip>}
+              {shop.tokopedia_url && (
+                <ExternalChip href={shop.tokopedia_url}>Tokopedia</ExternalChip>
+              )}
+              {shop.linktree_url && <ExternalChip href={shop.linktree_url}>Linktree</ExternalChip>}
             </div>
           )}
 
@@ -386,6 +423,28 @@ export default async function TokoPage({ params }: { params: Params }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function ExternalChip({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer nofollow"
+      className="inline-flex items-center gap-1.5 text-sm text-primary-dark font-medium bg-border/30 hover:bg-border/50 px-3 py-1.5 rounded-full transition-colors min-h-[36px]"
+    >
+      {children}
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 01-1 1H6a1 1 0 01-1-1V7a1 1 0 011-1h4"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </a>
   );
 }
 

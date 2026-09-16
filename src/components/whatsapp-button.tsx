@@ -5,14 +5,16 @@ export default function WhatsAppButton({
   sellerName,
   itemName,
   price,
+  template,
 }: {
   wa: string;
   sellerName: string;
   itemName: string;
   price: number;
+  template?: string | null;
 }) {
   const href = `https://wa.me/${toWhatsAppNumber(wa)}?text=${encodeURIComponent(
-    waItemMessage(sellerName, itemName, price)
+    waItemMessage(sellerName, itemName, price, template)
   )}`;
 
   return (

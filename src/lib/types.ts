@@ -3,6 +3,7 @@ export type Kondisi = "Baru" | "Seperti Baru" | "Bekas Layak Pakai";
 export type ItemStatus = "tersedia" | "terjual" | "disembunyikan";
 
 import type { OpeningHours } from "@/lib/shop-hours";
+import { isValidHex, readableInk } from "@/lib/contrast";
 
 export type Accent = "rose" | "sage" | "lavender" | "amber" | "sky" | "clay";
 
@@ -33,6 +34,14 @@ export type Profile = {
   avatar_url: string | null;
   banner_url: string | null;
   accent: Accent;
+  accent_hex: string | null;
+  about: string | null;
+  wa_template: string | null;
+  payment_methods: PaymentMethod[] | null;
+  shopee_url: string | null;
+  tokopedia_url: string | null;
+  tiktok_username: string | null;
+  linktree_url: string | null;
   instagram: string | null;
   cod_area: string | null;
   announcement: string | null;
@@ -57,6 +66,29 @@ export const ACCENT_LIST: { id: Accent; label: string }[] = [
   { id: "clay", label: "Clay" },
 ];
 
+export const PAYMENT_METHODS = [
+  { id: "cod", label: "COD" },
+  { id: "transfer", label: "Transfer Bank" },
+  { id: "qris", label: "QRIS" },
+  { id: "ewallet", label: "E-Wallet" },
+] as const;
+
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number]["id"];
+
+/**
+ * A custom hex does not flip between light and dark the way the preset tokens
+ * do, so its ink must be derived from the colour itself, not from the theme.
+ */
+export function accentSurface(accent: Accent, accentHex: string | null | undefined) {
+  if (accentHex && isValidHex(accentHex)) {
+    return {
+      className: "",
+      style: { backgroundColor: accentHex, color: readableInk(accentHex) },
+    };
+  }
+  return { className: `${ACCENT_BG[accent]} text-accent-ink`, style: undefined };
+}
+
 export const ACCENT_BG: Record<Accent, string> = {
   rose: "bg-accent-rose",
   sage: "bg-accent-sage",
@@ -80,8 +112,10 @@ export type Item = {
   section_id: string | null;
   featured_rank: number | null;
   created_at: string;
-  profiles?: Pick<Profile, "id" | "nama" | "email_verified_at"> &
-    Partial<Pick<Profile, "slug" | "shop_name">> | null;
+  profiles?:
+    | (Pick<Profile, "id" | "nama" | "email_verified_at"> &
+        Partial<Pick<Profile, "slug" | "shop_name" | "wa_template">>)
+    | null;
 };
 
 export type Report = {

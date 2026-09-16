@@ -22,7 +22,19 @@ export function toWhatsAppNumber(wa: string) {
   return "62" + digits;
 }
 
-export function waItemMessage(sellerName: string, itemName: string, price: number) {
+export function waItemMessage(
+  sellerName: string,
+  itemName: string,
+  price: number,
+  template?: string | null
+) {
+  if (template?.trim()) {
+    return template
+      .replaceAll("{barang}", itemName)
+      .replaceAll("{harga}", formatRupiah(price))
+      .replaceAll("{penjual}", sellerName);
+  }
+
   return `Halo kak ${sellerName}, saya mahasiswa Unsoed tertarik dengan barang preloved "${itemName}" seharga ${formatRupiah(
     price
   )} yang dipasang di UnLoved. Apakah masih tersedia untuk COD di sekitar kampus?`;

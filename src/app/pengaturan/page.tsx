@@ -24,7 +24,7 @@ export default async function PengaturanPage() {
     supabase
       .from("profiles")
       .select(
-        "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, announcement, section_order"
+        "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, accent_hex, about, wa_template, payment_methods, shopee_url, tokopedia_url, tiktok_username, linktree_url, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, announcement, section_order"
       )
       .eq("id", user.id)
       .single(),
@@ -64,6 +64,14 @@ export default async function PengaturanPage() {
               avatar_url: profile.avatar_url,
               banner_url: profile.banner_url,
               accent: profile.accent,
+              accent_hex: profile.accent_hex,
+              about: profile.about,
+              wa_template: profile.wa_template,
+              payment_methods: profile.payment_methods,
+              shopee_url: profile.shopee_url,
+              tokopedia_url: profile.tokopedia_url,
+              tiktok_username: profile.tiktok_username,
+              linktree_url: profile.linktree_url,
               instagram: profile.instagram,
               cod_area: profile.cod_area,
             }}

@@ -15,7 +15,7 @@ async function getItem(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("items")
-    .select("*, profiles(id, nama, slug, shop_name, email_verified_at)")
+    .select("*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at)")
     .eq("id", id)
     .maybeSingle();
   return data as Item | null;
@@ -93,9 +93,10 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
         {item.status === "tersedia" ? (
           <WhatsAppButton
             wa={item.wa}
-            sellerName={item.profiles?.nama ?? "Penjual"}
+            sellerName={item.profiles?.shop_name?.trim() || item.profiles?.nama || "Penjual"}
             itemName={item.nama_barang}
             price={item.harga}
+            template={item.profiles?.wa_template}
           />
         ) : (
           <p className="text-warning font-medium text-sm">Barang ini sudah terjual.</p>
