@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import SearchBar from "@/components/search-bar";
+import SignOutButton from "@/components/sign-out-button";
+
+export default async function Header() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(45,42,38,0.05)]">
+      <div className="bg-border/20 py-1 text-center border-b border-border/40">
+        <p className="text-xs font-medium text-text-secondary">
+          Platform kurasi barang preloved &amp; karya mahasiswa Unsoed • Khusus civitas akademika
+        </p>
+      </div>
+      <div className="h-16 max-w-[1200px] mx-auto px-4 md:px-6 lg:px-10 flex items-center justify-between gap-4">
+        <Link href="/" className="flex flex-col shrink-0">
+          <span className="font-heading text-xl font-semibold text-text-primary leading-tight">
+            UnLoved
+          </span>
+          <span className="text-[11px] tracking-wider uppercase text-text-secondary">
+            Marketplace Mahasiswa
+          </span>
+        </Link>
+
+        <div className="hidden md:flex flex-1 max-w-md">
+          <SearchBar />
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/jual"
+            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-dark text-text-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors"
+          >
+            + Jual Barang
+          </Link>
+          {user ? (
+            <>
+              <Link
+                href="/listing-saya"
+                className="hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors"
+              >
+                Listing Saya
+              </Link>
+              <SignOutButton />
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex items-center px-3 py-2.5 rounded-btn text-sm font-medium text-text-primary hover:bg-border/30 transition-colors"
+            >
+              Masuk
+            </Link>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-background: #FFFBF8;
+  --color-surface: #FFFFFF;
+  --color-primary: #E8B4B8;
+  --color-primary-dark: #C98D92;
+  --color-secondary: #B8D8C8;
+  --color-accent: #C9C4E8;
+  --color-success: #7FB88F;
+  --color-warning: #D98C7A;
+  --color-text-primary: #2D2A26;
+  --color-text-secondary: #6B6560;
+  --color-border: #E5DED8;
+  --color-whatsapp: #25D366;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-heading: var(--font-fraunces);
+  --font-body: var(--font-jakarta);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --radius-btn: 8px;
+  --radius-card: 12px;
+
+  --shadow-soft: 0 2px 8px rgba(45, 42, 38, 0.06);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, .font-heading {
+  font-family: var(--font-heading);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-border) 25%, #f0ebe6 50%, var(--color-border) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }

@@ -1,0 +1,21 @@
+export function formatRupiah(amount: number) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+// Indonesian mobile number -> 62xxxxxxxxxx (no plus, no leading zero) for wa.me links
+export function toWhatsAppNumber(wa: string) {
+  const digits = wa.replace(/\D/g, "");
+  if (digits.startsWith("0")) return "62" + digits.slice(1);
+  if (digits.startsWith("62")) return digits;
+  return "62" + digits;
+}
+
+export function waItemMessage(sellerName: string, itemName: string, price: number) {
+  return `Halo kak ${sellerName}, saya mahasiswa Unsoed tertarik dengan barang preloved "${itemName}" seharga ${formatRupiah(
+    price
+  )} yang dipasang di UnLoved. Apakah masih tersedia untuk COD di sekitar kampus?`;
+}
