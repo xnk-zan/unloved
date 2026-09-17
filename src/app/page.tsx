@@ -6,7 +6,7 @@ import CatalogFeed from "@/components/catalog-feed";
 import FilterSheet from "@/components/filter-sheet";
 import PullToRefresh from "@/components/pull-to-refresh";
 import { Item } from "@/lib/types";
-import { catalogQuery, PAGE_SIZE } from "@/lib/catalog-query";
+import { catalogQuery, parseCatalogFilters, PAGE_SIZE } from "@/lib/catalog-query";
 
 export const revalidate = 60;
 
@@ -14,10 +14,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default async function KatalogPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
-  const kategori = typeof sp.kategori === "string" ? sp.kategori : "";
-  const q = typeof sp.q === "string" ? sp.q : "";
-  const sort = typeof sp.sort === "string" ? sp.sort : "terbaru";
-  const filters = { kategori, q, sort };
+  const filters = parseCatalogFilters(sp);
 
   const supabase = await createClient();
   const { data: items, count, error } = await catalogQuery(supabase, filters, 0, PAGE_SIZE - 1);
@@ -41,7 +38,10 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
         </div>
         <div className="hidden sm:flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <CategoryTabs />
-          <SortSelect />
+          <div className="flex items-center gap-2">
+            <FilterSheet />
+            <SortSelect />
+          </div>
         </div>
       </div>
 
