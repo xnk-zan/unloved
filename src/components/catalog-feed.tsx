@@ -30,33 +30,53 @@ export default function CatalogFeed({
   const [items, setItems] = useState<Item[]>(initialItems);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // Belt-and-suspenders against a wrong `total`: an empty page means there is
+  // nothing left to fetch regardless of what the count said.
+  const [exhausted, setExhausted] = useState(false);
   const sentinel = useRef<HTMLDivElement | null>(null);
-  const restored = useRef(false);
 
   const key = cacheKey(filters);
-  const done = items.length >= total;
+  const done = items.length >= total || exhausted;
 
-  // Going back to a feed that has loaded five pages and landing at the top is
-  // the single most annoying thing about infinite scroll, so the loaded items
-  // and the scroll offset travel together in sessionStorage.
+  // A category/sort/filter change reaches this component as new props on the
+  // SAME instance — CategoryTabs and FilterSheet both do a client-side
+  // router.push, and Next does not remount the tree just because searchParams
+  // changed. Without this, `items` stayed pinned to whatever was on screen
+  // before the change: the URL would update but the grid would not, until a
+  // scroll happened to trigger loadMore and append the new filter's results
+  // after the stale old ones.
+  //
+  // Keyed on the filter combination rather than on every `initialItems`
+  // change, so an ISR revalidation resending the same first page does not
+  // wipe out pages the user has already scrolled to load, and going back to
+  // an already-visited filter restores its saved scroll position exactly
+  // like landing on it fresh from a link would.
+  const restoredKey = useRef<string | null>(null);
   useEffect(() => {
-    if (restored.current) return;
-    restored.current = true;
+    if (restoredKey.current === key) return;
+    restoredKey.current = key;
+    setExhausted(false);
+    setError("");
+
     try {
       const raw = sessionStorage.getItem(key);
-      if (!raw) return;
-      const cached = JSON.parse(raw) as Cached;
-      if (cached.items.length > initialItems.length) {
-        // Cannot run during render: sessionStorage does not exist on the server,
-        // and seeding state from it would desync the hydrated markup.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setItems(cached.items);
-        requestAnimationFrame(() => window.scrollTo(0, cached.scrollY));
+      if (raw) {
+        const cached = JSON.parse(raw) as Cached;
+        if (cached.items.length > initialItems.length) {
+          // Cannot run during render: sessionStorage does not exist on the
+          // server, and seeding state from it would desync hydrated markup.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setItems(cached.items);
+          requestAnimationFrame(() => window.scrollTo(0, cached.scrollY));
+          return;
+        }
       }
     } catch {
       // a corrupt or full sessionStorage just means no restore
     }
-  }, [key, initialItems.length]);
+
+    setItems(initialItems);
+  }, [key, initialItems]);
 
   useEffect(() => {
     function save() {
@@ -93,6 +113,7 @@ export default function CatalogFeed({
     }
 
     const next = (data as Item[]) ?? [];
+    if (next.length === 0) setExhausted(true);
     // Filters can change under a slow request; drop anything already shown.
     setItems((prev) => {
       const seen = new Set(prev.map((i) => i.id));
