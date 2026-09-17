@@ -98,7 +98,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   const supabase = await createClient();
   const [
     { data: items, error },
-    { count: soldCount },
+    { data: soldItems },
     { data: sectionRows },
     { data: reviewRows },
     { data: viewer },
@@ -109,11 +109,15 @@ export default async function TokoPage({ params }: { params: Params }) {
       .eq("user_id", shop.id)
       .eq("status", "tersedia")
       .order("created_at", { ascending: false }),
+    // Fetched in full rather than counted: a sold listing is the shop's track
+    // record, and hiding it behind a number throws that away.
     supabase
       .from("items")
-      .select("id", { count: "exact", head: true })
+      .select("*, profiles(id, nama, email_verified_at)")
       .eq("user_id", shop.id)
-      .eq("status", "terjual"),
+      .eq("status", "terjual")
+      .order("created_at", { ascending: false })
+      .limit(24),
     supabase
       .from("shop_sections")
       .select("id, user_id, nama, position")
@@ -138,6 +142,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   // cannot read. Every listing carries the seller's number, so the newest one is
   // the only source a visitor's browser can reach.
   const contactWa = visibleItems[0]?.wa ?? null;
+  const sold = (soldItems as Item[]) ?? [];
 
   const accentTheme = accentSurface(shop.accent, shop.accent_hex);
   const sections = (sectionRows as ShopSection[]) ?? [];
@@ -294,7 +299,7 @@ export default async function TokoPage({ params }: { params: Params }) {
             </div>
             <div className="flex gap-1.5">
               <dt className="text-text-secondary">Terjual</dt>
-              <dd className="font-semibold text-text-primary">{soldCount ?? 0}</dd>
+              <dd className="font-semibold text-text-primary">{sold.length}</dd>
             </div>
             <div className="flex gap-1.5">
               <dt className="text-text-secondary">Bergabung</dt>
@@ -413,6 +418,19 @@ export default async function TokoPage({ params }: { params: Params }) {
             </div>
           );
         })}
+
+      {sold.length > 0 && (
+        /* Kept out of the shelves above rather than mixed in: a buyer scanning
+           the grid should not have to read a badge to tell what is still for
+           sale. Capped at the most recent two dozen — this is a track record,
+           not a second catalogue. */
+        <section className="mb-8">
+          <h2 className="font-heading text-xl font-semibold text-text-primary mb-4">
+            Barang Terjual
+          </h2>
+          <ItemGrid items={sold} />
+        </section>
+      )}
 
       <ShopReviews
         reviews={(reviewRows as Review[]) ?? []}

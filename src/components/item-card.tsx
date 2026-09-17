@@ -21,6 +21,7 @@ export default function ItemCard({ item }: { item: Item }) {
   const [copied, setCopied] = useState(false);
   const sellerName = sellerLabel(item.profiles);
   const status = shopStatus(item.profiles ?? {});
+  const sold = item.status === "terjual";
 
   // contextmenu is what a long press already fires on Android and iOS, so the
   // platform does the timing; a hand-rolled timer would fight it.
@@ -65,7 +66,9 @@ export default function ItemCard({ item }: { item: Item }) {
             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
             placeholder="blur"
             blurDataURL={BLUR}
-            className="object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+            className={`object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100 ${
+              sold ? "opacity-55" : ""
+            }`}
           />
           <span className="absolute top-2.5 left-2.5 bg-secondary/90 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur-sm">
             {item.kategori}
@@ -74,7 +77,14 @@ export default function ItemCard({ item }: { item: Item }) {
             {item.kondisi}
           </span>
           <span className="absolute top-2.5 right-2.5">
-            <ShopStatusBadge status={status} onPhoto />
+            {/* A sold item's opening hours are beside the point. */}
+            {sold ? (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-surface/90 backdrop-blur-sm text-text-secondary">
+                Terjual
+              </span>
+            ) : (
+              <ShopStatusBadge status={status} onPhoto />
+            )}
           </span>
         </div>
         <div className="p-3 flex flex-col gap-1">
@@ -101,17 +111,19 @@ export default function ItemCard({ item }: { item: Item }) {
             Lihat detail barang
           </Link>
 
-          <a
-            href={`https://wa.me/${toWhatsAppNumber(item.wa)}?text=${encodeURIComponent(
-              waItemMessage(sellerName, item.nama_barang, item.harga)
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMenuOpen(false)}
-            className="pressable w-full text-left px-4 py-3 rounded-btn bg-whatsapp text-whatsapp-ink text-sm font-semibold min-h-[44px] flex items-center"
-          >
-            Chat penjual via WhatsApp
-          </a>
+          {!sold && (
+            <a
+              href={`https://wa.me/${toWhatsAppNumber(item.wa)}?text=${encodeURIComponent(
+                waItemMessage(sellerName, item.nama_barang, item.harga)
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="pressable w-full text-left px-4 py-3 rounded-btn bg-whatsapp text-whatsapp-ink text-sm font-semibold min-h-[44px] flex items-center"
+            >
+              Chat penjual via WhatsApp
+            </a>
+          )}
 
           <button
             type="button"
