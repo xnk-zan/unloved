@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { formatTanggal, sellerLabel } from "@/lib/format";
-import { formatHours, isOnVacation, isOpenNow } from "@/lib/shop-hours";
+import { formatHours, isOnVacation, shopStatus } from "@/lib/shop-hours";
 import { partitionShopItems } from "@/lib/shop-layout";
 import ItemCard from "@/components/item-card";
 import VerifiedBadge from "@/components/verified-badge";
 import ShareButton from "@/components/share-button";
+import ShopStatusBadge from "@/components/shop-status-badge";
+import WhatsAppButton from "@/components/whatsapp-button";
 import ShopViewPing from "@/components/shop-view-ping";
 import ShopReviews from "@/components/shop-reviews";
 import {
@@ -129,8 +131,13 @@ export default async function TokoPage({ params }: { params: Params }) {
   const onVacation = isOnVacation(shop.vacation_until);
   const visibleItems = (items as Item[]) ?? [];
   const activeCount = visibleItems.length;
-  const openNow = isOpenNow(shop.opening_hours);
+  const status = shopStatus(shop);
   const schedule = formatHours(shop.opening_hours);
+
+  // profiles has no phone number — it moved to auth metadata, which other users
+  // cannot read. Every listing carries the seller's number, so the newest one is
+  // the only source a visitor's browser can reach.
+  const contactWa = visibleItems[0]?.wa ?? null;
 
   const accentTheme = accentSurface(shop.accent, shop.accent_hex);
   const sections = (sectionRows as ShopSection[]) ?? [];
@@ -191,19 +198,7 @@ export default async function TokoPage({ params }: { params: Params }) {
               {title}
             </h1>
             {shop.email_verified_at && <VerifiedBadge size="md" />}
-            {!onVacation && openNow !== null && (
-              <span
-                className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
-                  openNow ? "bg-success/15 text-success" : "bg-border/50 text-text-secondary"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`w-1.5 h-1.5 rounded-full ${openNow ? "bg-success" : "bg-text-secondary"}`}
-                />
-                {openNow ? "Buka sekarang" : "Sedang tutup"}
-              </span>
-            )}
+            <ShopStatusBadge status={status} />
           </div>
 
           {shop.shop_name && <p className="text-text-secondary text-sm mt-0.5">oleh {shop.nama}</p>}
@@ -342,6 +337,21 @@ export default async function TokoPage({ params }: { params: Params }) {
                 <ExternalChip href={shop.tokopedia_url}>Tokopedia</ExternalChip>
               )}
               {shop.linktree_url && <ExternalChip href={shop.linktree_url}>Linktree</ExternalChip>}
+            </div>
+          )}
+
+          {contactWa && (
+            /* A buyer often just wants to ask something before committing to one
+               listing, and the item pages are the only other way to reach the
+               seller. Stays live when the shop is shut — the badge above already
+               says so, and a message sent tonight is answered in the morning. */
+            <div className="mt-4 max-w-xs">
+              <WhatsAppButton
+                wa={contactWa}
+                sellerName={title}
+                sellerId={shop.id}
+                label="Hubungi Penjual"
+              />
             </div>
           )}
 

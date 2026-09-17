@@ -20,7 +20,7 @@ export default async function CariPage({ searchParams }: { searchParams: SearchP
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("items")
-      .select("*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until)")
+      .select("*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until, opening_hours)")
       .eq("status", "tersedia")
       .ilike("nama_barang", `%${q}%`)
       .order("created_at", { ascending: false })

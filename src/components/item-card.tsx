@@ -7,8 +7,9 @@ import { Item } from "@/lib/types";
 import { formatRupiah, sellerLabel, toWhatsAppNumber, waItemMessage } from "@/lib/format";
 import VerifiedBadge from "@/components/verified-badge";
 import BottomSheet from "@/components/bottom-sheet";
+import ShopStatusBadge from "@/components/shop-status-badge";
 import { tapFeedback } from "@/lib/haptics";
-import { isOnVacation } from "@/lib/shop-hours";
+import { shopStatus } from "@/lib/shop-hours";
 
 // A warm 1px placeholder: photos are remote, so next/image cannot generate one
 // at build time, and an empty box popping into an image is what causes the jolt.
@@ -19,7 +20,7 @@ export default function ItemCard({ item }: { item: Item }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const sellerName = sellerLabel(item.profiles);
-  const onVacation = isOnVacation(item.profiles?.vacation_until);
+  const status = shopStatus(item.profiles ?? {});
 
   // contextmenu is what a long press already fires on Android and iOS, so the
   // platform does the timing; a hand-rolled timer would fight it.
@@ -72,12 +73,9 @@ export default function ItemCard({ item }: { item: Item }) {
           <span className="absolute bottom-2.5 left-2.5 bg-surface/85 backdrop-blur-sm text-text-secondary px-2 py-0.5 rounded-md text-xs">
             {item.kondisi}
           </span>
-          {onVacation && (
-            <span className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-surface/90 backdrop-blur-sm text-warning px-2 py-0.5 rounded-full text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true" />
-              Libur
-            </span>
-          )}
+          <span className="absolute top-2.5 right-2.5">
+            <ShopStatusBadge status={status} onPhoto />
+          </span>
         </div>
         <div className="p-3 flex flex-col gap-1">
           <h3 className="font-heading text-base font-medium leading-snug line-clamp-2 group-hover:text-primary-dark transition-colors">

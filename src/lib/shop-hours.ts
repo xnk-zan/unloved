@@ -83,3 +83,35 @@ export function formatHours(hours: OpeningHours | null | undefined) {
     range: `${hours[d.id]![0]} - ${hours[d.id]![1]}`,
   }));
 }
+
+export type ShopStatus = "buka" | "tutup" | "libur" | "tidak-diatur";
+
+/**
+ * The single answer to "can I reach this seller right now", derived from the
+ * schedule rather than stored. A stored flag goes stale — a seller who marks
+ * the shop closed tonight and forgets leaves it dark all week — while a
+ * schedule cannot.
+ *
+ * "tidak-diatur" is not a failure state. Most sellers here are students with
+ * one jacket to sell, not shops with opening hours, and calling them closed
+ * because they left the schedule blank would be wrong. Callers render nothing
+ * for it.
+ */
+export function shopStatus(shop: {
+  opening_hours?: OpeningHours | null;
+  vacation_until?: string | null;
+}): ShopStatus {
+  if (isOnVacation(shop.vacation_until)) return "libur";
+
+  const open = isOpenNow(shop.opening_hours);
+  if (open === null) return "tidak-diatur";
+  return open ? "buka" : "tutup";
+}
+
+/** Today's range in WIB, or null when the seller does not open today. */
+export function hoursToday(hours: OpeningHours | null | undefined): [string, string] | null {
+  if (!hours) return null;
+
+  const { day } = jakartaNow();
+  return (day && hours[day]) || null;
+}
