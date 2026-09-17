@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Item } from "@/lib/types";
 import { formatRupiah, formatTanggal, sellerLabel } from "@/lib/format";
-import { isOnVacation } from "@/lib/shop-hours";
+import { hoursToday, shopStatus } from "@/lib/shop-hours";
 import WhatsAppButton from "@/components/whatsapp-button";
 import ReportModal from "@/components/report-modal";
 import PhotoGallery from "@/components/photo-gallery";
+import ShopStatusBadge from "@/components/shop-status-badge";
 import VerifiedBadge from "@/components/verified-badge";
 
 type Params = Promise<{ id: string }>;
@@ -17,7 +18,7 @@ async function getItem(id: string) {
   const { data } = await supabase
     .from("items")
     .select(
-      "*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at, vacation_until)"
+      "*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at, vacation_until, opening_hours)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -52,7 +53,8 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
   if (!item) notFound();
 
   const sellerName = sellerLabel(item.profiles);
-  const onVacation = isOnVacation(item.profiles?.vacation_until);
+  const status = shopStatus(item.profiles ?? {});
+  const todayHours = hoursToday(item.profiles?.opening_hours);
 
   return (
     <div
@@ -92,6 +94,7 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
                 {sellerName}
               </Link>
               {item.profiles.email_verified_at && <VerifiedBadge />}
+              <ShopStatusBadge status={status} />
             </span>
           )}
         </div>
@@ -100,15 +103,34 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
           <p className="text-text-primary leading-relaxed whitespace-pre-wrap">{item.deskripsi}</p>
         )}
 
-        {/* The seller still reads WhatsApp on holiday, so the button stays live —
-            the note sets the expectation instead of blocking the only CTA. */}
-        {item.status === "tersedia" && onVacation && (
+        {/* The seller still reads WhatsApp when the shop is shut, so the button
+            stays live — the note sets expectations instead of blocking the only
+            route to a deal. Nothing is shown for a seller who never set hours. */}
+        {item.status === "tersedia" && status === "libur" && (
           <p
             role="status"
             className="bg-warning/10 border border-warning/40 text-warning rounded-btn p-3 text-sm"
           >
             {sellerName} sedang libur sampai {formatTanggal(item.profiles!.vacation_until!)}. Pesanmu
             tetap bisa dikirim, balasannya menyusul setelah penjual kembali.
+          </p>
+        )}
+
+        {item.status === "tersedia" && status === "tutup" && (
+          <p
+            role="status"
+            className="bg-border/30 border border-border text-text-secondary rounded-btn p-3 text-sm"
+          >
+            {todayHours
+              ? `${sellerName} sedang tutup. Hari ini buka ${todayHours[0]} - ${todayHours[1]}.`
+              : `${sellerName} sedang tutup hari ini.`}{" "}
+            Pesanmu tetap bisa dikirim sekarang.
+          </p>
+        )}
+
+        {item.status === "tersedia" && status === "buka" && todayHours && (
+          <p className="text-text-secondary text-sm">
+            Buka hari ini {todayHours[0]} - {todayHours[1]}.
           </p>
         )}
 

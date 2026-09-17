@@ -51,3 +51,8 @@ export function sellerLabel(
 ) {
   return profile?.shop_name?.trim() || profile?.nama?.trim() || "Penjual";
 }
+
+/** Opening line for someone contacting a shop rather than asking about one item. */
+export function waShopMessage(sellerName: string) {
+  return `Halo kak ${sellerName}, saya mahasiswa Unsoed. Saya mau tanya soal barang yang dipajang di toko UnLoved kamu.`;
+}

@@ -25,7 +25,7 @@ export function catalogQuery(
   let query = supabase
     .from("items")
     .select(
-      "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until)",
+      "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until, opening_hours)",
       { count: "exact" }
     )
     .eq("status", "tersedia");

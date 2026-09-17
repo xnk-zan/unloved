@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import CategoryTabs from "@/components/category-tabs";
 import SortSelect from "@/components/sort-select";
@@ -76,6 +77,12 @@ function EmptyState() {
       <p className="text-text-secondary max-w-sm mt-1">
         Coba lihat kategori lain, atau jadilah mahasiswa pertama yang menjual barang ini di UnLoved!
       </p>
+      <Link
+        href="/jual"
+        className="mt-6 inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-semibold px-5 py-3 rounded-btn transition-colors min-h-[44px]"
+      >
+        Jual Barang
+      </Link>
     </div>
   );
 }
