@@ -9,6 +9,8 @@ import WhatsAppButton from "@/components/whatsapp-button";
 import ReportModal from "@/components/report-modal";
 import PhotoGallery from "@/components/photo-gallery";
 import ShopStatusBadge from "@/components/shop-status-badge";
+import SellerScoreBadge from "@/components/seller-score-badge";
+import { sellerScore } from "@/lib/seller-score";
 import VerifiedBadge from "@/components/verified-badge";
 
 type Params = Promise<{ id: string }>;
@@ -59,6 +61,15 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
   // they live, so asking per listing would be friction that buys nothing.
   const lokasi = [item.profiles?.kecamatan, item.profiles?.kabupaten].filter(Boolean).join(", ");
 
+  // Fetched here rather than inside getItem, which generateMetadata also calls
+  // and which would otherwise run this query twice per request.
+  const sellerId = item.profiles?.id;
+  const supabase = await createClient();
+  const { data: ratingRows } = sellerId
+    ? await supabase.from("reviews").select("rating").eq("seller_id", sellerId)
+    : { data: null };
+  const score = sellerScore(((ratingRows as { rating: number }[] | null) ?? []).map((r) => r.rating));
+
   return (
     <div
       className={`max-w-[1000px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8 grid md:grid-cols-2 gap-8 ${
@@ -98,6 +109,7 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
               </Link>
               {item.profiles.email_verified_at && <VerifiedBadge />}
               <ShopStatusBadge status={status} />
+              <SellerScoreBadge score={score} quiet />
             </span>
           )}
         </div>

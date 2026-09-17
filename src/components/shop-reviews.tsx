@@ -2,35 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Stars from "@/components/stars";
+import SellerScoreBadge from "@/components/seller-score-badge";
+import { sellerScore } from "@/lib/seller-score";
 import { createClient } from "@/lib/supabase/client";
 import { formatTanggal } from "@/lib/format";
 import { AuthAlert } from "@/components/auth-ui";
 import type { Review } from "@/lib/types";
 
-function Stars({ rating }: { rating: number }) {
-  return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} dari 5 bintang`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <svg
-          key={n}
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          fill={n <= rating ? "currentColor" : "none"}
-          stroke="currentColor"
-          strokeWidth="1.6"
-          className={n <= rating ? "text-primary-dark" : "text-text-secondary"}
-        >
-          <path
-            d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9L12 3.5z"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ))}
-    </span>
-  );
-}
 
 export default function ShopReviews({
   reviews,
@@ -69,7 +48,7 @@ export default function ShopReviews({
 
   if (reviews.length === 0) return null;
 
-  const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+  const score = sellerScore(reviews.map((r) => r.rating));
 
   async function saveReply(id: string) {
     setBusy(true);
@@ -92,10 +71,7 @@ export default function ShopReviews({
     <section className="mb-8">
       <div className="flex items-center gap-3 mb-4 flex-wrap">
         <h2 className="font-heading text-xl font-semibold text-text-primary">Ulasan Pembeli</h2>
-        <span className="inline-flex items-center gap-2 text-sm text-text-secondary">
-          <Stars rating={Math.round(average)} />
-          {average.toFixed(1)} dari {reviews.length} ulasan
-        </span>
+        <SellerScoreBadge score={score} />
       </div>
 
       <ul className="flex flex-col gap-3">

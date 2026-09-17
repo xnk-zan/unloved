@@ -9,6 +9,8 @@ import ItemCard from "@/components/item-card";
 import VerifiedBadge from "@/components/verified-badge";
 import ShareButton from "@/components/share-button";
 import ShopStatusBadge from "@/components/shop-status-badge";
+import SellerScoreBadge from "@/components/seller-score-badge";
+import { sellerScore } from "@/lib/seller-score";
 import WhatsAppButton from "@/components/whatsapp-button";
 import ShopViewPing from "@/components/shop-view-ping";
 import ShopReviews from "@/components/shop-reviews";
@@ -148,6 +150,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   const contactWa = visibleItems[0]?.wa ?? null;
   const sold = (soldItems as Item[]) ?? [];
   const lokasi = [shop.kecamatan, shop.kabupaten].filter(Boolean).join(", ");
+  const score = sellerScore(((reviewRows as Review[]) ?? []).map((r) => r.rating));
 
   const accentTheme = accentSurface(shop.accent, shop.accent_hex);
   const sections = (sectionRows as ShopSection[]) ?? [];
@@ -212,6 +215,10 @@ export default async function TokoPage({ params }: { params: Params }) {
           </div>
 
           {shop.shop_name && <p className="text-text-secondary text-sm mt-0.5">oleh {shop.nama}</p>}
+
+          <div className="mt-2">
+            <SellerScoreBadge score={score} />
+          </div>
 
           {onVacation && (
             <p
