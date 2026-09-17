@@ -18,6 +18,9 @@ export default function Footer() {
           <Link href="/jual" className="hover:text-text-primary transition-colors">
             Jual Barang
           </Link>
+          <Link href="/dicari" className="hover:text-text-primary transition-colors">
+            Barang Dicari
+          </Link>
           <Link href="/syarat-dan-ketentuan" className="hover:text-text-primary transition-colors">
             Syarat &amp; Ketentuan
           </Link>

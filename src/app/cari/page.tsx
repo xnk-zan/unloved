@@ -42,6 +42,7 @@ export default async function CariPage({ searchParams }: { searchParams: SearchP
           "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until, opening_hours)"
         )
         .eq("status", "tersedia")
+        .eq("kind", "jual")
         .or(itemSearchFilter(q))
         .order("created_at", { ascending: false })
         .limit(40),
@@ -86,6 +87,12 @@ export default async function CariPage({ searchParams }: { searchParams: SearchP
           <p className="text-text-secondary mt-1">
             Belum ada barang atau toko bernama &ldquo;{q}&rdquo;. Coba kata lain yang lebih umum.
           </p>
+          <Link
+            href="/dicari/baru"
+            className="mt-6 inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-semibold px-5 py-3 rounded-btn transition-colors min-h-[44px]"
+          >
+            Pasang Permintaan
+          </Link>
         </div>
       ) : (
         <>

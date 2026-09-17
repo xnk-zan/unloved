@@ -2,6 +2,9 @@ export type Kategori = "Fashion" | "Buku" | "Elektronik" | "Karya PMW" | "Lainny
 export type Kondisi = "Baru" | "Seperti Baru" | "Bekas Layak Pakai";
 export type ItemStatus = "tersedia" | "terjual" | "disembunyikan";
 
+/** A listing points one of two ways: something offered, or something wanted. */
+export type ItemKind = "jual" | "cari";
+
 import type { OpeningHours } from "@/lib/shop-hours";
 import { isValidHex, readableInk } from "@/lib/contrast";
 
@@ -134,6 +137,8 @@ export type Item = {
   foto_urls: string[];
   wa: string;
   status: ItemStatus;
+  kind: ItemKind;
+  deadline: string | null;
   tags: string[] | null;
   section_id: string | null;
   featured_rank: number | null;
