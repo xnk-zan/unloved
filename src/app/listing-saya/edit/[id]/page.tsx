@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import TagPicker from "@/components/tag-picker";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -18,6 +19,7 @@ export default function EditListingPage() {
   const [form, setForm] = useState<ItemFormInput | null>(null);
   const [existingPhotos, setExistingPhotos] = useState<string[]>([]);
   const [newPhotos, setNewPhotos] = useState<PickedPhoto[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
   const [errors, setErrors] = useState<ReturnType<typeof validateItemForm>>({});
   const [photoError, setPhotoError] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
@@ -41,6 +43,7 @@ export default function EditListingPage() {
         deskripsi: row.deskripsi ?? "",
         wa: row.wa,
       });
+      setTags(row.tags ?? []);
     }
     load();
   }, [params.id, supabase]);
@@ -99,6 +102,7 @@ export default function EditListingPage() {
         kondisi: form.kondisi,
         deskripsi: form.deskripsi.trim() || null,
         foto_urls: [...existingPhotos, ...uploadedUrls],
+        tags: tags.length > 0 ? tags : null,
         wa: form.wa.trim(),
       })
       .eq("id", item.id);
@@ -219,6 +223,8 @@ export default function EditListingPage() {
             className="border border-border rounded-btn px-3.5 py-3 text-sm min-h-[44px]"
           />
         </Field>
+
+        <TagPicker value={tags} onChange={setTags} />
 
         <Field label="Deskripsi & titik janjian COD" error={errors.deskripsi}>
           <textarea

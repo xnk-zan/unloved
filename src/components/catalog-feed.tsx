@@ -8,8 +8,13 @@ import type { Item } from "@/lib/types";
 
 type Cached = { items: Item[]; scrollY: number };
 
+// Built from every field rather than a hand-listed few, so adding a filter
+// cannot silently share a cached page with a different result set.
 function cacheKey(filters: CatalogFilters) {
-  return `catalog:${filters.kategori ?? ""}:${filters.q ?? ""}:${filters.sort ?? ""}`;
+  const entries = Object.entries(filters)
+    .filter(([, value]) => value !== undefined && value !== "")
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `catalog:${JSON.stringify(entries)}`;
 }
 
 export default function CatalogFeed({

@@ -7,8 +7,9 @@ import { Item } from "@/lib/types";
 import { formatRupiah, sellerLabel, toWhatsAppNumber, waItemMessage } from "@/lib/format";
 import VerifiedBadge from "@/components/verified-badge";
 import BottomSheet from "@/components/bottom-sheet";
+import ShopStatusBadge from "@/components/shop-status-badge";
 import { tapFeedback } from "@/lib/haptics";
-import { isOnVacation } from "@/lib/shop-hours";
+import { shopStatus } from "@/lib/shop-hours";
 
 // A warm 1px placeholder: photos are remote, so next/image cannot generate one
 // at build time, and an empty box popping into an image is what causes the jolt.
@@ -19,7 +20,8 @@ export default function ItemCard({ item }: { item: Item }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const sellerName = sellerLabel(item.profiles);
-  const onVacation = isOnVacation(item.profiles?.vacation_until);
+  const status = shopStatus(item.profiles ?? {});
+  const sold = item.status === "terjual";
 
   // contextmenu is what a long press already fires on Android and iOS, so the
   // platform does the timing; a hand-rolled timer would fight it.
@@ -64,7 +66,9 @@ export default function ItemCard({ item }: { item: Item }) {
             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
             placeholder="blur"
             blurDataURL={BLUR}
-            className="object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+            className={`object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100 ${
+              sold ? "opacity-55" : ""
+            }`}
           />
           <span className="absolute top-2.5 left-2.5 bg-secondary/90 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur-sm">
             {item.kategori}
@@ -72,12 +76,16 @@ export default function ItemCard({ item }: { item: Item }) {
           <span className="absolute bottom-2.5 left-2.5 bg-surface/85 backdrop-blur-sm text-text-secondary px-2 py-0.5 rounded-md text-xs">
             {item.kondisi}
           </span>
-          {onVacation && (
-            <span className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-surface/90 backdrop-blur-sm text-warning px-2 py-0.5 rounded-full text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true" />
-              Libur
-            </span>
-          )}
+          <span className="absolute top-2.5 right-2.5">
+            {/* A sold item's opening hours are beside the point. */}
+            {sold ? (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-surface/90 backdrop-blur-sm text-text-secondary">
+                Terjual
+              </span>
+            ) : (
+              <ShopStatusBadge status={status} onPhoto />
+            )}
+          </span>
         </div>
         <div className="p-3 flex flex-col gap-1">
           <h3 className="font-heading text-base font-medium leading-snug line-clamp-2 group-hover:text-primary-dark transition-colors">
@@ -103,17 +111,19 @@ export default function ItemCard({ item }: { item: Item }) {
             Lihat detail barang
           </Link>
 
-          <a
-            href={`https://wa.me/${toWhatsAppNumber(item.wa)}?text=${encodeURIComponent(
-              waItemMessage(sellerName, item.nama_barang, item.harga)
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMenuOpen(false)}
-            className="pressable w-full text-left px-4 py-3 rounded-btn bg-whatsapp text-whatsapp-ink text-sm font-semibold min-h-[44px] flex items-center"
-          >
-            Chat penjual via WhatsApp
-          </a>
+          {!sold && (
+            <a
+              href={`https://wa.me/${toWhatsAppNumber(item.wa)}?text=${encodeURIComponent(
+                waItemMessage(sellerName, item.nama_barang, item.harga)
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="pressable w-full text-left px-4 py-3 rounded-btn bg-whatsapp text-whatsapp-ink text-sm font-semibold min-h-[44px] flex items-center"
+            >
+              Chat penjual via WhatsApp
+            </a>
+          )}
 
           <button
             type="button"

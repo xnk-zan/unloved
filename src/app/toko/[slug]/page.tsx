@@ -3,11 +3,15 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { formatTanggal, sellerLabel } from "@/lib/format";
-import { formatHours, isOnVacation, isOpenNow } from "@/lib/shop-hours";
+import { formatHours, isOnVacation, shopStatus } from "@/lib/shop-hours";
 import { partitionShopItems } from "@/lib/shop-layout";
 import ItemCard from "@/components/item-card";
 import VerifiedBadge from "@/components/verified-badge";
 import ShareButton from "@/components/share-button";
+import ShopStatusBadge from "@/components/shop-status-badge";
+import SellerScoreBadge from "@/components/seller-score-badge";
+import { sellerScore } from "@/lib/seller-score";
+import WhatsAppButton from "@/components/whatsapp-button";
 import ShopViewPing from "@/components/shop-view-ping";
 import ShopReviews from "@/components/shop-reviews";
 import {
@@ -43,6 +47,10 @@ type Shop = Pick<
   | "linktree_url"
   | "instagram"
   | "cod_area"
+  | "kabupaten"
+  | "kecamatan"
+  | "fakultas"
+  | "jurusan"
   | "announcement"
   | "section_order"
   | "has_physical_shop"
@@ -59,7 +67,7 @@ async function getShop(slug: string) {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, accent_hex, about, payment_methods, shopee_url, tokopedia_url, tiktok_username, linktree_url, instagram, cod_area, announcement, section_order, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
+      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, accent_hex, about, payment_methods, shopee_url, tokopedia_url, tiktok_username, linktree_url, instagram, cod_area, kabupaten, kecamatan, fakultas, jurusan, announcement, section_order, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -96,7 +104,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   const supabase = await createClient();
   const [
     { data: items, error },
-    { count: soldCount },
+    { data: soldItems },
     { data: sectionRows },
     { data: reviewRows },
     { data: viewer },
@@ -106,12 +114,18 @@ export default async function TokoPage({ params }: { params: Params }) {
       .select("*, profiles(id, nama, email_verified_at)")
       .eq("user_id", shop.id)
       .eq("status", "tersedia")
+      .eq("kind", "jual")
       .order("created_at", { ascending: false }),
+    // Fetched in full rather than counted: a sold listing is the shop's track
+    // record, and hiding it behind a number throws that away.
     supabase
       .from("items")
-      .select("id", { count: "exact", head: true })
+      .select("*, profiles(id, nama, email_verified_at)")
       .eq("user_id", shop.id)
-      .eq("status", "terjual"),
+      .eq("status", "terjual")
+      .eq("kind", "jual")
+      .order("created_at", { ascending: false })
+      .limit(24),
     supabase
       .from("shop_sections")
       .select("id, user_id, nama, position")
@@ -129,8 +143,16 @@ export default async function TokoPage({ params }: { params: Params }) {
   const onVacation = isOnVacation(shop.vacation_until);
   const visibleItems = (items as Item[]) ?? [];
   const activeCount = visibleItems.length;
-  const openNow = isOpenNow(shop.opening_hours);
+  const status = shopStatus(shop);
   const schedule = formatHours(shop.opening_hours);
+
+  // profiles has no phone number — it moved to auth metadata, which other users
+  // cannot read. Every listing carries the seller's number, so the newest one is
+  // the only source a visitor's browser can reach.
+  const contactWa = visibleItems[0]?.wa ?? null;
+  const sold = (soldItems as Item[]) ?? [];
+  const lokasi = [shop.kecamatan, shop.kabupaten].filter(Boolean).join(", ");
+  const score = sellerScore(((reviewRows as Review[]) ?? []).map((r) => r.rating));
 
   const accentTheme = accentSurface(shop.accent, shop.accent_hex);
   const sections = (sectionRows as ShopSection[]) ?? [];
@@ -191,22 +213,14 @@ export default async function TokoPage({ params }: { params: Params }) {
               {title}
             </h1>
             {shop.email_verified_at && <VerifiedBadge size="md" />}
-            {!onVacation && openNow !== null && (
-              <span
-                className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
-                  openNow ? "bg-success/15 text-success" : "bg-border/50 text-text-secondary"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`w-1.5 h-1.5 rounded-full ${openNow ? "bg-success" : "bg-text-secondary"}`}
-                />
-                {openNow ? "Buka sekarang" : "Sedang tutup"}
-              </span>
-            )}
+            <ShopStatusBadge status={status} />
           </div>
 
           {shop.shop_name && <p className="text-text-secondary text-sm mt-0.5">oleh {shop.nama}</p>}
+
+          <div className="mt-2">
+            <SellerScoreBadge score={score} />
+          </div>
 
           {onVacation && (
             <p
@@ -299,7 +313,7 @@ export default async function TokoPage({ params }: { params: Params }) {
             </div>
             <div className="flex gap-1.5">
               <dt className="text-text-secondary">Terjual</dt>
-              <dd className="font-semibold text-text-primary">{soldCount ?? 0}</dd>
+              <dd className="font-semibold text-text-primary">{sold.length}</dd>
             </div>
             <div className="flex gap-1.5">
               <dt className="text-text-secondary">Bergabung</dt>
@@ -308,12 +322,33 @@ export default async function TokoPage({ params }: { params: Params }) {
           </dl>
 
           {(shop.cod_area ||
+            lokasi ||
+            shop.fakultas ||
             shop.instagram ||
             shop.tiktok_username ||
             shop.shopee_url ||
             shop.tokopedia_url ||
             shop.linktree_url) && (
             <div className="mt-3 flex flex-wrap gap-2">
+              {lokasi && (
+                <span className="inline-flex items-center gap-1.5 text-sm text-text-secondary bg-border/30 px-3 py-1.5 rounded-full">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    />
+                    <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+                  </svg>
+                  {lokasi}
+                </span>
+              )}
+              {shop.fakultas && (
+                <span className="inline-flex items-center text-sm text-text-secondary bg-border/30 px-3 py-1.5 rounded-full">
+                  {shop.fakultas}
+                  {shop.jurusan ? ` · ${shop.jurusan}` : ""}
+                </span>
+              )}
               {shop.cod_area && (
                 <span className="inline-flex items-center gap-1.5 text-sm text-text-secondary bg-border/30 px-3 py-1.5 rounded-full">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -342,6 +377,21 @@ export default async function TokoPage({ params }: { params: Params }) {
                 <ExternalChip href={shop.tokopedia_url}>Tokopedia</ExternalChip>
               )}
               {shop.linktree_url && <ExternalChip href={shop.linktree_url}>Linktree</ExternalChip>}
+            </div>
+          )}
+
+          {contactWa && (
+            /* A buyer often just wants to ask something before committing to one
+               listing, and the item pages are the only other way to reach the
+               seller. Stays live when the shop is shut — the badge above already
+               says so, and a message sent tonight is answered in the morning. */
+            <div className="mt-4 max-w-xs">
+              <WhatsAppButton
+                wa={contactWa}
+                sellerName={title}
+                sellerId={shop.id}
+                label="Hubungi Penjual"
+              />
             </div>
           )}
 
@@ -403,6 +453,19 @@ export default async function TokoPage({ params }: { params: Params }) {
             </div>
           );
         })}
+
+      {sold.length > 0 && (
+        /* Kept out of the shelves above rather than mixed in: a buyer scanning
+           the grid should not have to read a badge to tell what is still for
+           sale. Capped at the most recent two dozen — this is a track record,
+           not a second catalogue. */
+        <section className="mb-8">
+          <h2 className="font-heading text-xl font-semibold text-text-primary mb-4">
+            Barang Terjual
+          </h2>
+          <ItemGrid items={sold} />
+        </section>
+      )}
 
       <ShopReviews
         reviews={(reviewRows as Review[]) ?? []}

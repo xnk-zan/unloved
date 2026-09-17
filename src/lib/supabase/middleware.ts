@@ -1,7 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_PREFIXES = ["/jual", "/listing-saya", "/admin", "/profil", "/pengaturan"];
+// Matched with startsWith, so "/dicari/baru" guards posting a request while
+// "/dicari" itself stays open to visitors, same as the catalogue.
+const PROTECTED_PREFIXES = [
+  "/jual",
+  "/dicari/baru",
+  "/listing-saya",
+  "/admin",
+  "/profil",
+  "/pengaturan",
+];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
