@@ -135,7 +135,9 @@ export type Item = {
   created_at: string;
   profiles?:
     | (Pick<Profile, "id" | "nama" | "email_verified_at"> &
-        Partial<Pick<Profile, "slug" | "shop_name" | "wa_template">>)
+        Partial<
+          Pick<Profile, "slug" | "shop_name" | "wa_template" | "vacation_until" | "opening_hours">
+        >)
     | null;
 };
 

@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { formatRupiah, formatTanggal } from "@/lib/format";
+import { formatRupiah, formatTanggal, sellerLabel } from "@/lib/format";
 import { jakartaDaysAgo } from "@/lib/shop-hours";
 import VerifiedBadge from "@/components/verified-badge";
 import SignOutButton from "@/components/sign-out-button";
@@ -98,7 +98,7 @@ export default async function TokoSayaPage() {
         }[]
       | null) ?? []
   ).filter((p) => !reviewedSaleIds.has(p.id));
-  const title = me.shop_name?.trim() || me.nama;
+  const title = sellerLabel(me);
   // the project has moved domains once already, so read it rather than hardcode it
   const host = (await headers()).get("host") ?? "unloved.cloud";
 
@@ -196,7 +196,7 @@ export default async function TokoSayaPage() {
                   saleId={p.id}
                   sellerId={p.seller_id}
                   itemName={p.items?.nama_barang ?? "Barang"}
-                  shopName={p.profiles?.shop_name?.trim() || p.profiles?.nama || "Penjual"}
+                  shopName={sellerLabel(p.profiles)}
                 />
               </li>
             ))}

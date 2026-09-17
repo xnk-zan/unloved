@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { jakartaToday } from "@/lib/shop-hours";
 import SearchBar from "@/components/search-bar";
 import ItemCard from "@/components/item-card";
 import type { Item } from "@/lib/types";
@@ -21,11 +20,8 @@ export default async function CariPage({ searchParams }: { searchParams: SearchP
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("items")
-      .select("*, profiles!inner(id, nama, email_verified_at, vacation_until)")
+      .select("*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until)")
       .eq("status", "tersedia")
-      .or(`vacation_until.is.null,vacation_until.lt.${jakartaToday()}`, {
-        referencedTable: "profiles",
-      })
       .ilike("nama_barang", `%${q}%`)
       .order("created_at", { ascending: false })
       .limit(40);
