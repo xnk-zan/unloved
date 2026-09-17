@@ -16,6 +16,16 @@ const STATUS_LABEL: Record<ItemStatus, { text: string; tone: string }> = {
   disembunyikan: { text: "Disembunyikan", tone: "bg-warning/20 text-warning" },
 };
 
+// Same status column and same two values as a sell listing — "terjual" isn't
+// reused as new data, only relabelled — but "Terjual" read backwards for a
+// request ("SOLD" on something you were trying to buy), so a request gets its
+// own wording for the two states its own toggle can actually reach.
+const WTB_STATUS_LABEL: Record<ItemStatus, { text: string; tone: string }> = {
+  tersedia: { text: "Masih Dicari", tone: "bg-success/20 text-success" },
+  terjual: { text: "Sudah Dapat", tone: "bg-border/50 text-text-secondary" },
+  disembunyikan: STATUS_LABEL.disembunyikan,
+};
+
 const MAX_FEATURED = 3;
 
 export default function ListingSayaPage() {
@@ -171,6 +181,19 @@ export default function ListingSayaPage() {
       .eq("id", item.id);
     if (error) {
       toast(`Gagal mengubah barang unggulan: ${error.message}`, "error");
+      load();
+    }
+  }
+
+  // Mirrors a sell listing's status without inventing a WTB-only status
+  // column: a request only ever toggles between the two states a poster can
+  // reach themselves. "Disembunyikan" (admin-only) is left alone here.
+  async function toggleWtbStatus(item: Item) {
+    const next: ItemStatus = item.status === "tersedia" ? "terjual" : "tersedia";
+    setItems((prev) => prev?.map((it) => (it.id === item.id ? { ...it, status: next } : it)) ?? null);
+    const { error } = await supabase.from("items").update({ status: next }).eq("id", item.id);
+    if (error) {
+      toast(`Gagal memperbarui status: ${error.message}`, "error");
       load();
     }
   }
@@ -381,10 +404,10 @@ export default function ListingSayaPage() {
                       </p>
                       <span
                         className={`inline-block text-xs px-2 py-0.5 rounded-full mt-1 ${
-                          STATUS_LABEL[item.status].tone
+                          WTB_STATUS_LABEL[item.status].tone
                         }`}
                       >
-                        {STATUS_LABEL[item.status].text}
+                        {WTB_STATUS_LABEL[item.status].text}
                       </span>
                     </div>
                     <div className="flex flex-col gap-2 shrink-0">
@@ -394,6 +417,14 @@ export default function ListingSayaPage() {
                       >
                         Edit
                       </Link>
+                      {item.status !== "disembunyikan" && (
+                        <button
+                          onClick={() => toggleWtbStatus(item)}
+                          className="text-xs font-semibold bg-secondary/60 px-3 py-2 rounded-btn min-h-[44px]"
+                        >
+                          {item.status === "tersedia" ? "Sudah Dapat" : "Cari Lagi"}
+                        </button>
+                      )}
                       <button
                         onClick={() => remove(item.id)}
                         className="text-xs font-semibold text-warning border border-warning/40 px-3 py-2 rounded-btn min-h-[44px]"

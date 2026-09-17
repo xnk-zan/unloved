@@ -30,11 +30,24 @@ export default function EditPermintaanPage() {
 
   useEffect(() => {
     async function load() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setLoadError("Sesi login berakhir, silakan masuk kembali.");
+        return;
+      }
+
+      // Scoped to the current user rather than left to RLS alone: an open
+      // request is public to read by design (/dicari needs that), so without
+      // this filter the form would load for anyone who opened this URL, not
+      // just the person who posted it.
       const { data, error } = await supabase
         .from("items")
         .select("*")
         .eq("id", params.id)
         .eq("kind", "cari")
+        .eq("user_id", user.id)
         .maybeSingle();
       if (error || !data) {
         setLoadError("Permintaan tidak ditemukan atau kamu tidak punya akses.");
@@ -70,22 +83,43 @@ export default function EditPermintaanPage() {
     if (Object.keys(fieldErrors).length > 0 || pastDeadline) return;
 
     setStatus("submitting");
-    const { error } = await supabase
-      .from("items")
-      .update({
-        nama_barang: form.nama_barang.trim(),
-        kategori: form.kategori,
-        harga: Number(form.harga),
-        kondisi: form.kondisi,
-        deskripsi: form.deskripsi.trim() || null,
-        deadline: deadline || null,
-        wa: form.wa.trim(),
-      })
-      .eq("id", params.id);
-
-    if (error) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
       setStatus("error");
-      setSubmitError(`Gagal menyimpan perubahan: ${error.message}`);
+      setSubmitError("Sesi login berakhir, silakan masuk kembali.");
+      return;
+    }
+
+    const { error, count } = await supabase
+      .from("items")
+      .update(
+        {
+          nama_barang: form.nama_barang.trim(),
+          kategori: form.kategori,
+          harga: Number(form.harga),
+          kondisi: form.kondisi,
+          deskripsi: form.deskripsi.trim() || null,
+          deadline: deadline || null,
+          wa: form.wa.trim(),
+        },
+        { count: "exact" }
+      )
+      .eq("id", params.id)
+      .eq("user_id", user.id);
+
+    // RLS silently matches zero rows rather than erroring when it blocks a
+    // write, so "no error" alone is not "saved" — the load-time filter above
+    // already keeps a stranger out, this is the same check for the gap
+    // between opening the form and submitting it (deleted meanwhile, etc.).
+    if (error || !count) {
+      setStatus("error");
+      setSubmitError(
+        error
+          ? `Gagal menyimpan perubahan: ${error.message}`
+          : "Permintaan ini sudah tidak bisa diakses — mungkin sudah dihapus."
+      );
       return;
     }
 

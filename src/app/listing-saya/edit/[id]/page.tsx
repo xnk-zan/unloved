@@ -27,14 +27,27 @@ export default function EditListingPage() {
 
   useEffect(() => {
     async function load() {
-      // A want-to-buy post has its own edit page at /dicari/edit/[id] — this
-      // form is shaped for a sell listing (photos, tags) and would otherwise
-      // be a dead end for one (no photos to satisfy the "at least 1" check).
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setLoadError("Sesi login berakhir, silakan masuk kembali.");
+        return;
+      }
+
+      // Scoped to the current user rather than left to RLS alone: a tersedia
+      // listing is public to read by design (the catalogue needs that), so
+      // without this filter the form would load — and look editable — for
+      // anyone who opened this URL, not just its owner. A want-to-buy post
+      // has its own edit page at /dicari/edit/[id] — this form is shaped for
+      // a sell listing (photos, tags) and would otherwise be a dead end for
+      // one (no photos to satisfy the "at least 1" check).
       const { data, error } = await supabase
         .from("items")
         .select("*")
         .eq("id", params.id)
         .eq("kind", "jual")
+        .eq("user_id", user.id)
         .maybeSingle();
       if (error || !data) {
         setLoadError("Barang tidak ditemukan atau kamu tidak punya akses.");
@@ -101,22 +114,35 @@ export default function EditListingPage() {
       uploadedUrls.push(publicUrl);
     }
 
-    const { error: updateError } = await supabase
+    const { error: updateError, count } = await supabase
       .from("items")
-      .update({
-        nama_barang: form.nama_barang.trim(),
-        kategori: form.kategori,
-        harga: Number(form.harga),
-        kondisi: form.kondisi,
-        deskripsi: form.deskripsi.trim() || null,
-        foto_urls: [...existingPhotos, ...uploadedUrls],
-        tags: tags.length > 0 ? tags : null,
-        wa: form.wa.trim(),
-      })
-      .eq("id", item.id);
+      .update(
+        {
+          nama_barang: form.nama_barang.trim(),
+          kategori: form.kategori,
+          harga: Number(form.harga),
+          kondisi: form.kondisi,
+          deskripsi: form.deskripsi.trim() || null,
+          foto_urls: [...existingPhotos, ...uploadedUrls],
+          tags: tags.length > 0 ? tags : null,
+          wa: form.wa.trim(),
+        },
+        { count: "exact" }
+      )
+      .eq("id", item.id)
+      .eq("user_id", user.id);
 
-    if (updateError) {
-      setSubmitError("Gagal menyimpan perubahan: " + updateError.message);
+    // RLS silently matches zero rows rather than erroring when it blocks a
+    // write, so "no error" alone is not "saved" — the load-time filter above
+    // already keeps a stranger out, this is the same check for the case that
+    // filter cannot cover: the listing was deleted or changed hands in the
+    // gap between opening this form and submitting it.
+    if (updateError || !count) {
+      setSubmitError(
+        updateError
+          ? "Gagal menyimpan perubahan: " + updateError.message
+          : "Barang ini sudah tidak bisa diakses — mungkin sudah dihapus."
+      );
       setStatus("error");
       return;
     }
