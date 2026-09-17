@@ -33,8 +33,18 @@ export default async function AdminPage() {
     { data: reports },
     { data: users },
   ] = await Promise.all([
-    supabase.from("items").select("id", { count: "exact", head: true }).eq("status", "tersedia"),
-    supabase.from("items").select("id", { count: "exact", head: true }).eq("status", "terjual"),
+    // Counts are the sell-side marketplace only; want-to-buy posts are a
+    // separate concept and the item list below still shows both for moderation.
+    supabase
+      .from("items")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "tersedia")
+      .eq("kind", "jual"),
+    supabase
+      .from("items")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "terjual")
+      .eq("kind", "jual"),
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "baru"),
     supabase.from("items").select("*").order("created_at", { ascending: false }).limit(50),
     supabase

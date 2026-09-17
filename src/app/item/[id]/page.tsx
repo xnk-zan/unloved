@@ -23,6 +23,10 @@ async function getItem(id: string) {
       "*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)"
     )
     .eq("id", id)
+    // A want-to-buy post has no seller-listing page of its own; it lives on
+    // /dicari instead, so this route 404s for one rather than rendering it
+    // backwards (as something for sale, with a buy-this WhatsApp draft).
+    .eq("kind", "jual")
     .maybeSingle();
   return data as Item | null;
 }

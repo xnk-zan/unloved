@@ -33,19 +33,24 @@ export default function ListingSayaPage() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
-    const [{ data, error }, { data: sectionRows }, { data: buyerRows }] = await Promise.all([
-      supabase
-        .from("items")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("shop_sections")
-        .select("id, user_id, nama, position")
-        .eq("user_id", user.id)
-        .order("position"),
-      supabase.from("profiles").select("id, nama").neq("id", user.id).order("nama"),
-    ]);
+    const [{ data, error }, { data: sectionRows }, { data: buyerRows }] =
+      await Promise.all([
+        supabase
+          .from("items")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("shop_sections")
+          .select("id, user_id, nama, position")
+          .eq("user_id", user.id)
+          .order("position"),
+        supabase
+          .from("profiles")
+          .select("id, nama")
+          .neq("id", user.id)
+          .order("nama"),
+      ]);
     if (error) setError(error.message);
     else setItems(data as Item[]);
     setSections((sectionRows as ShopSection[]) ?? []);
@@ -80,7 +85,7 @@ export default function ListingSayaPage() {
       setError(
         statusError.code === "42501"
           ? "Akun kamu sedang dibekukan, jadi listing tidak bisa diubah."
-          : `Gagal menandai terjual: ${statusError.message}`
+          : `Gagal menandai terjual: ${statusError.message}`,
       );
       return;
     }
@@ -90,7 +95,8 @@ export default function ListingSayaPage() {
       item_id: item.id,
       seller_id: user.id,
       buyer_id: buyerId || null,
-      final_price: Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null,
+      final_price:
+        Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null,
     });
 
     setSaving(false);
@@ -100,18 +106,28 @@ export default function ListingSayaPage() {
       // the listing is already sold; only the record behind it failed
       toast(
         `Ditandai terjual, tapi catatan penjualannya gagal disimpan: ${saleError.message}`,
-        "error"
+        "error",
       );
     } else {
-      toast(buyerId ? "Terjual. Pembeli bisa menulis ulasan." : "Ditandai terjual.");
+      toast(
+        buyerId ? "Terjual. Pembeli bisa menulis ulasan." : "Ditandai terjual.",
+      );
     }
     load();
   }
 
   async function setSection(id: string, sectionId: string | null) {
     setError("");
-    setItems((prev) => prev?.map((it) => (it.id === id ? { ...it, section_id: sectionId } : it)) ?? null);
-    const { error } = await supabase.from("items").update({ section_id: sectionId }).eq("id", id);
+    setItems(
+      (prev) =>
+        prev?.map((it) =>
+          it.id === id ? { ...it, section_id: sectionId } : it,
+        ) ?? null,
+    );
+    const { error } = await supabase
+      .from("items")
+      .update({ section_id: sectionId })
+      .eq("id", id);
     if (error) {
       toast(`Gagal mengubah etalase: ${error.message}`, "error");
       load();
@@ -121,7 +137,9 @@ export default function ListingSayaPage() {
   async function toggleFeatured(item: Item) {
     setError("");
     const taken = new Set(
-      (items ?? []).filter((i) => i.featured_rank !== null).map((i) => i.featured_rank)
+      (items ?? [])
+        .filter((i) => i.featured_rank !== null)
+        .map((i) => i.featured_rank),
     );
 
     let rank: number | null = null;
@@ -133,13 +151,24 @@ export default function ListingSayaPage() {
         }
       }
       if (rank === null) {
-        toast(`Maksimal ${MAX_FEATURED} barang unggulan. Lepas salah satu dulu.`, "error");
+        toast(
+          `Maksimal ${MAX_FEATURED} barang unggulan. Lepas salah satu dulu.`,
+          "error",
+        );
         return;
       }
     }
 
-    setItems((prev) => prev?.map((it) => (it.id === item.id ? { ...it, featured_rank: rank } : it)) ?? null);
-    const { error } = await supabase.from("items").update({ featured_rank: rank }).eq("id", item.id);
+    setItems(
+      (prev) =>
+        prev?.map((it) =>
+          it.id === item.id ? { ...it, featured_rank: rank } : it,
+        ) ?? null,
+    );
+    const { error } = await supabase
+      .from("items")
+      .update({ featured_rank: rank })
+      .eq("id", item.id);
     if (error) {
       toast(`Gagal mengubah barang unggulan: ${error.message}`, "error");
       load();
@@ -157,8 +186,13 @@ export default function ListingSayaPage() {
     }
   }
 
-  const active = items?.filter((i) => i.status === "tersedia") ?? [];
-  const sold = items?.filter((i) => i.status === "terjual") ?? [];
+  // A want-to-buy post is not inventory: it never sells, was never featured,
+  // and never belongs on a shop shelf, so it is split out of every sell-side
+  // stat and the "mark sold" flow entirely, not just hidden.
+  const sellItems = items?.filter((i) => i.kind !== "cari") ?? [];
+  const wtbItems = items?.filter((i) => i.kind === "cari") ?? [];
+  const active = sellItems.filter((i) => i.status === "tersedia");
+  const sold = sellItems.filter((i) => i.status === "terjual");
 
   return (
     <div className="max-w-4xl mx-auto w-full px-4 md:px-6 lg:px-10 py-8">
@@ -184,7 +218,9 @@ export default function ListingSayaPage() {
         </div>
       ) : items.length === 0 ? (
         <div className="text-center py-16">
-          <p className="text-text-secondary mb-4">Kamu belum punya listing. Yuk mulai jual barang!</p>
+          <p className="text-text-secondary mb-4">
+            Kamu belum punya listing. Yuk mulai jual barang!
+          </p>
           <Link
             href="/jual"
             className="inline-flex bg-primary hover:bg-primary-hover text-on-primary font-semibold px-5 py-3 rounded-btn"
@@ -194,111 +230,182 @@ export default function ListingSayaPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-3 mb-8">
-            <Stat label="Total" value={items.length} />
-            <Stat label="Aktif" value={active.length} />
-            <Stat label="Terjual" value={sold.length} />
-          </div>
+          {sellItems.length > 0 && (
+            <>
+              <div className="grid grid-cols-3 gap-3 mb-8">
+                <Stat label="Total" value={sellItems.length} />
+                <Stat label="Aktif" value={active.length} />
+                <Stat label="Terjual" value={sold.length} />
+              </div>
 
-          <p className="text-sm text-secondary mb-4">
-            Kamu telah menghemat estimasi ~{(sold.length * 2.4).toFixed(1)} kg jejak karbon limbah
-            Purwokerto 🌱
-          </p>
+              <p className="text-sm text-secondary mb-4">
+                Kamu telah menghemat estimasi ~{(sold.length * 2.4).toFixed(1)}{" "}
+                kg jejak karbon limbah Purwokerto 🌱
+              </p>
+            </>
+          )}
 
-          <div className="flex flex-col gap-3">
-            {items.map((item) => (
-              <SwipeRow
-                key={item.id}
-                actions={[
-                  ...(item.status === "tersedia"
-                    ? [{ label: "Terjual", onAction: () => setSellingItem(item) }]
-                    : []),
-                  { label: "Hapus", onAction: () => remove(item.id), tone: "danger" as const },
-                ]}
-              >
-              <div
-                className="flex items-center gap-4 bg-surface border border-border rounded-card p-3"
-              >
-                <div className="relative w-16 h-16 rounded-btn overflow-hidden shrink-0 bg-border/20">
-                  <Image src={item.foto_urls[0]} alt={item.nama_barang} fill className="object-cover" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium truncate">{item.nama_barang}</p>
-                  <p className="text-sm text-primary-dark font-semibold">{formatRupiah(item.harga)}</p>
-                  <span
-                    className={`inline-block text-xs px-2 py-0.5 rounded-full mt-1 ${
-                      STATUS_LABEL[item.status].tone
-                    }`}
-                  >
-                    {STATUS_LABEL[item.status].text}
-                  </span>
-                  {item.featured_rank !== null && (
-                    <span className="inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1 bg-primary/40 text-on-primary font-semibold">
-                      Unggulan
-                    </span>
-                  )}
-                  {item.status === "disembunyikan" && (
-                    <p className="text-xs text-text-secondary mt-1">
-                      Disembunyikan admin karena laporan. Hubungi pengelola UnLoved.
-                    </p>
-                  )}
-                  {item.status === "tersedia" && (
-                    <div className="flex items-center gap-2 mt-2 flex-wrap">
-                      <label htmlFor={`sec-${item.id}`} className="sr-only">
-                        Etalase untuk {item.nama_barang}
-                      </label>
-                      <select
-                        id={`sec-${item.id}`}
-                        value={item.section_id ?? ""}
-                        onChange={(e) => setSection(item.id, e.target.value || null)}
-                        disabled={sections.length === 0}
-                        className="border border-border rounded-btn px-2 py-1.5 text-xs bg-surface text-text-primary min-h-[44px] max-w-[9rem]"
+          {sellItems.length > 0 && (
+            <div className="flex flex-col gap-3">
+              {sellItems.map((item) => (
+                <SwipeRow
+                  key={item.id}
+                  actions={[
+                    ...(item.status === "tersedia"
+                      ? [
+                          {
+                            label: "Terjual",
+                            onAction: () => setSellingItem(item),
+                          },
+                        ]
+                      : []),
+                    {
+                      label: "Hapus",
+                      onAction: () => remove(item.id),
+                      tone: "danger" as const,
+                    },
+                  ]}
+                >
+                  <div className="flex items-center gap-4 bg-surface border border-border rounded-card p-3">
+                    <div className="relative w-16 h-16 rounded-btn overflow-hidden shrink-0 bg-border/20">
+                      <Image
+                        src={item.foto_urls[0]}
+                        alt={item.nama_barang}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">{item.nama_barang}</p>
+                      <p className="text-sm text-primary-dark font-semibold">
+                        {formatRupiah(item.harga)}
+                      </p>
+                      <span
+                        className={`inline-block text-xs px-2 py-0.5 rounded-full mt-1 ${
+                          STATUS_LABEL[item.status].tone
+                        }`}
                       >
-                        <option value="">
-                          {sections.length === 0 ? "Belum ada etalase" : "Tanpa etalase"}
-                        </option>
-                        {sections.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.nama}
-                          </option>
-                        ))}
-                      </select>
+                        {STATUS_LABEL[item.status].text}
+                      </span>
+                      {item.featured_rank !== null && (
+                        <span className="inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1 bg-primary/40 text-on-primary font-semibold">
+                          Unggulan
+                        </span>
+                      )}
+                      {item.status === "disembunyikan" && (
+                        <p className="text-xs text-text-secondary mt-1">
+                          Disembunyikan admin karena laporan. Hubungi pengelola
+                          UnLoved.
+                        </p>
+                      )}
+                      {item.status === "tersedia" && (
+                        <div className="flex items-center gap-2 mt-2 flex-wrap">
+                          <label htmlFor={`sec-${item.id}`} className="sr-only">
+                            Etalase untuk {item.nama_barang}
+                          </label>
+                          <select
+                            id={`sec-${item.id}`}
+                            value={item.section_id ?? ""}
+                            onChange={(e) =>
+                              setSection(item.id, e.target.value || null)
+                            }
+                            disabled={sections.length === 0}
+                            className="border border-border rounded-btn px-2 py-1.5 text-xs bg-surface text-text-primary min-h-[44px] max-w-[9rem]"
+                          >
+                            <option value="">
+                              {sections.length === 0
+                                ? "Belum ada etalase"
+                                : "Tanpa etalase"}
+                            </option>
+                            {sections.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.nama}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => toggleFeatured(item)}
+                            className="text-xs font-semibold border border-border px-3 py-2 rounded-btn min-h-[44px] hover:bg-border/30 transition-colors"
+                          >
+                            {item.featured_rank !== null
+                              ? "Lepas unggulan"
+                              : "Jadikan unggulan"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-col gap-2 shrink-0">
+                      <Link
+                        href={`/listing-saya/edit/${item.id}`}
+                        className="text-xs font-semibold bg-border/40 px-3 py-2 rounded-btn min-h-[44px] flex items-center justify-center"
+                      >
+                        Edit
+                      </Link>
+                      {item.status === "tersedia" && (
+                        <button
+                          onClick={() => setSellingItem(item)}
+                          className="text-xs font-semibold bg-secondary/60 px-3 py-2 rounded-btn min-h-[44px]"
+                        >
+                          Tandai Terjual
+                        </button>
+                      )}
                       <button
-                        type="button"
-                        onClick={() => toggleFeatured(item)}
-                        className="text-xs font-semibold border border-border px-3 py-2 rounded-btn min-h-[44px] hover:bg-border/30 transition-colors"
+                        onClick={() => remove(item.id)}
+                        className="text-xs font-semibold text-warning border border-warning/40 px-3 py-2 rounded-btn min-h-[44px]"
                       >
-                        {item.featured_rank !== null ? "Lepas unggulan" : "Jadikan unggulan"}
+                        Hapus
                       </button>
                     </div>
-                  )}
-                </div>
-                <div className="flex flex-col gap-2 shrink-0">
-                  <Link
-                    href={`/listing-saya/edit/${item.id}`}
-                    className="text-xs font-semibold bg-border/40 px-3 py-2 rounded-btn min-h-[44px] flex items-center justify-center"
+                  </div>
+                </SwipeRow>
+              ))}
+            </div>
+          )}
+
+          {wtbItems.length > 0 && (
+            <div className="mt-8">
+              <h2 className="font-heading text-lg font-semibold mb-3">
+                Permintaan Saya
+              </h2>
+              <div className="flex flex-col gap-3">
+                {wtbItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-4 bg-surface border border-border rounded-card p-3"
                   >
-                    Edit
-                  </Link>
-                  {item.status === "tersedia" && (
-                    <button
-                      onClick={() => setSellingItem(item)}
-                      className="text-xs font-semibold bg-secondary/60 px-3 py-2 rounded-btn min-h-[44px]"
-                    >
-                      Tandai Terjual
-                    </button>
-                  )}
-                  <button
-                    onClick={() => remove(item.id)}
-                    className="text-xs font-semibold text-warning border border-warning/40 px-3 py-2 rounded-btn min-h-[44px]"
-                  >
-                    Hapus
-                  </button>
-                </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">{item.nama_barang}</p>
+                      <p className="text-sm text-primary-dark font-semibold">
+                        Budget {formatRupiah(item.harga)}
+                      </p>
+                      <span
+                        className={`inline-block text-xs px-2 py-0.5 rounded-full mt-1 ${
+                          STATUS_LABEL[item.status].tone
+                        }`}
+                      >
+                        {STATUS_LABEL[item.status].text}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-2 shrink-0">
+                      <Link
+                        href={`/dicari/edit/${item.id}`}
+                        className="text-xs font-semibold bg-border/40 px-3 py-2 rounded-btn min-h-[44px] flex items-center justify-center"
+                      >
+                        Edit
+                      </Link>
+                      <button
+                        onClick={() => remove(item.id)}
+                        className="text-xs font-semibold text-warning border border-warning/40 px-3 py-2 rounded-btn min-h-[44px]"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
-              </SwipeRow>
-            ))}
-          </div>
+            </div>
+          )}
         </>
       )}
     </div>
@@ -326,7 +433,10 @@ function SoldDialog({
       <div>
         <p className="text-sm text-text-secondary mb-4">{item.nama_barang}</p>
 
-        <label htmlFor="buyer" className="text-sm text-text-secondary block mb-1">
+        <label
+          htmlFor="buyer"
+          className="text-sm text-text-secondary block mb-1"
+        >
           Pembeli
         </label>
         <select
@@ -343,10 +453,14 @@ function SoldDialog({
           ))}
         </select>
         <p className="text-xs text-text-secondary mb-4">
-          Kalau kamu pilih pembelinya, dia boleh menulis satu ulasan untuk tokomu.
+          Kalau kamu pilih pembelinya, dia boleh menulis satu ulasan untuk
+          tokomu.
         </p>
 
-        <label htmlFor="final-price" className="text-sm text-text-secondary block mb-1">
+        <label
+          htmlFor="final-price"
+          className="text-sm text-text-secondary block mb-1"
+        >
           Harga deal sebenarnya
         </label>
         <input

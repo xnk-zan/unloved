@@ -111,7 +111,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   ] = await Promise.all([
     supabase
       .from("items")
-      .select("*, profiles(id, nama, email_verified_at)")
+      .select("*, profiles(id, nama, email_verified_at, vacation_until, opening_hours)")
       .eq("user_id", shop.id)
       .eq("status", "tersedia")
       .eq("kind", "jual")
@@ -120,7 +120,7 @@ export default async function TokoPage({ params }: { params: Params }) {
     // record, and hiding it behind a number throws that away.
     supabase
       .from("items")
-      .select("*, profiles(id, nama, email_verified_at)")
+      .select("*, profiles(id, nama, email_verified_at, vacation_until, opening_hours)")
       .eq("user_id", shop.id)
       .eq("status", "terjual")
       .eq("kind", "jual")

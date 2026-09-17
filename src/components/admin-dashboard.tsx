@@ -147,11 +147,25 @@ export default function AdminDashboard({
           {items.map((item) => (
             <Row key={item.id}>
               <div className="min-w-0">
-                <Link href={`/item/${item.id}`} className="font-medium truncate block hover:underline">
-                  {item.nama_barang}
-                </Link>
+                {item.kind === "cari" ? (
+                  // No standalone page exists for a want-to-buy post — it only
+                  // ever renders inline on /dicari — so this stays plain text
+                  // rather than linking somewhere that 404s.
+                  <p className="font-medium truncate">{item.nama_barang}</p>
+                ) : (
+                  <Link href={`/item/${item.id}`} className="font-medium truncate block hover:underline">
+                    {item.nama_barang}
+                  </Link>
+                )}
                 <p className="text-sm text-primary-dark font-semibold">{formatRupiah(item.harga)}</p>
-                <StatusPill status={item.status} />
+                <div className="flex items-center gap-1.5">
+                  <StatusPill status={item.status} />
+                  {item.kind === "cari" && (
+                    <span className="inline-block text-xs px-2 py-0.5 rounded-full bg-accent/40 text-text-primary font-medium">
+                      Dicari
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
                 {item.status === "disembunyikan" ? (

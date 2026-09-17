@@ -54,7 +54,7 @@ export default async function TokoSayaPage() {
       )
       .eq("id", user.id)
       .single(),
-    supabase.from("items").select("id, harga, status").eq("user_id", user.id),
+    supabase.from("items").select("id, harga, status").eq("user_id", user.id).eq("kind", "jual"),
     supabase.from("shop_events").select("kind, day").eq("profile_id", user.id),
     supabase.from("sales").select("id, item_id, final_price").eq("seller_id", user.id),
     supabase

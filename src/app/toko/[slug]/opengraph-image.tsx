@@ -39,6 +39,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         .select("id", { count: "exact", head: true })
         .eq("user_id", shop.id)
         .eq("status", "tersedia")
+        .eq("kind", "jual")
     : { count: 0 };
 
   return new ImageResponse(

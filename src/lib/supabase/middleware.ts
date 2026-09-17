@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED_PREFIXES = [
   "/jual",
   "/dicari/baru",
+  "/dicari/edit",
   "/listing-saya",
   "/admin",
   "/profil",
