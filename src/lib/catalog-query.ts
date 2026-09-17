@@ -1,5 +1,4 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { jakartaToday } from "@/lib/shop-hours";
 
 export const PAGE_SIZE = 20;
 
@@ -20,14 +19,16 @@ export function catalogQuery(
   from: number,
   to: number
 ) {
-  // !inner so the vacation filter drops the item, not just the embedded profile
+  // A holidaying seller is flagged on the card, not filtered out: hiding the
+  // items breaks every listing link already shared in a WhatsApp group.
+  // !inner stays so the card can count on an embedded profile being there.
   let query = supabase
     .from("items")
-    .select("*, profiles!inner(id, nama, email_verified_at, vacation_until)", { count: "exact" })
-    .eq("status", "tersedia")
-    .or(`vacation_until.is.null,vacation_until.lt.${jakartaToday()}`, {
-      referencedTable: "profiles",
-    });
+    .select(
+      "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until)",
+      { count: "exact" }
+    )
+    .eq("status", "tersedia");
 
   if (filters.kategori) query = query.eq("kategori", filters.kategori);
   if (filters.q) query = query.ilike("nama_barang", `%${filters.q}%`);

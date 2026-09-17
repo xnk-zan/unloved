@@ -39,3 +39,15 @@ export function waItemMessage(
     price
   )} yang dipasang di UnLoved. Apakah masih tersedia untuk COD di sekitar kampus?`;
 }
+
+/**
+ * The one place that decides what a seller is called. A shop name is a display
+ * choice, so it wins where it is set — but the catalogue card, the detail page
+ * and the WhatsApp draft all have to agree, or the same seller appears under two
+ * names and the buyer thinks they clicked the wrong listing.
+ */
+export function sellerLabel(
+  profile: { nama?: string | null; shop_name?: string | null } | null | undefined
+) {
+  return profile?.shop_name?.trim() || profile?.nama?.trim() || "Penjual";
+}

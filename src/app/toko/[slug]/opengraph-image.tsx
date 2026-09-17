@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
 import { readableInk, isValidHex } from "@/lib/contrast";
+import { sellerLabel } from "@/lib/format";
 
 export const alt = "Toko di UnLoved";
 export const size = { width: 1200, height: 630 };
@@ -25,7 +26,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     .eq("slug", slug)
     .maybeSingle();
 
-  const title = shop?.shop_name?.trim() || shop?.nama || "UnLoved";
+  const title = shop ? sellerLabel(shop) : "UnLoved";
   const tint =
     shop?.accent_hex && isValidHex(shop.accent_hex)
       ? shop.accent_hex

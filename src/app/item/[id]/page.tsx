@@ -3,7 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Item } from "@/lib/types";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatTanggal, sellerLabel } from "@/lib/format";
+import { isOnVacation } from "@/lib/shop-hours";
 import WhatsAppButton from "@/components/whatsapp-button";
 import ReportModal from "@/components/report-modal";
 import PhotoGallery from "@/components/photo-gallery";
@@ -15,7 +16,9 @@ async function getItem(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("items")
-    .select("*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at)")
+    .select(
+      "*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at, vacation_until)"
+    )
     .eq("id", id)
     .maybeSingle();
   return data as Item | null;
@@ -48,7 +51,8 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
   const item = await getItem(id);
   if (!item) notFound();
 
-  const sellerName = item.profiles?.shop_name?.trim() || item.profiles?.nama || "Penjual";
+  const sellerName = sellerLabel(item.profiles);
+  const onVacation = isOnVacation(item.profiles?.vacation_until);
 
   return (
     <div
@@ -85,7 +89,7 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
                 href={`/toko/${item.profiles.slug}`}
                 className="text-primary-dark font-medium underline underline-offset-4"
               >
-                {item.profiles.shop_name?.trim() || item.profiles.nama}
+                {sellerName}
               </Link>
               {item.profiles.email_verified_at && <VerifiedBadge />}
             </span>
@@ -94,6 +98,18 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
 
         {item.deskripsi && (
           <p className="text-text-primary leading-relaxed whitespace-pre-wrap">{item.deskripsi}</p>
+        )}
+
+        {/* The seller still reads WhatsApp on holiday, so the button stays live —
+            the note sets the expectation instead of blocking the only CTA. */}
+        {item.status === "tersedia" && onVacation && (
+          <p
+            role="status"
+            className="bg-warning/10 border border-warning/40 text-warning rounded-btn p-3 text-sm"
+          >
+            {sellerName} sedang libur sampai {formatTanggal(item.profiles!.vacation_until!)}. Pesanmu
+            tetap bisa dikirim, balasannya menyusul setelah penjual kembali.
+          </p>
         )}
 
         {item.status === "tersedia" ? (

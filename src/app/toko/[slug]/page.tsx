@@ -2,7 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { formatTanggal } from "@/lib/format";
+import { formatTanggal, sellerLabel } from "@/lib/format";
 import { formatHours, isOnVacation, isOpenNow } from "@/lib/shop-hours";
 import { partitionShopItems } from "@/lib/shop-layout";
 import ItemCard from "@/components/item-card";
@@ -67,7 +67,7 @@ async function getShop(slug: string) {
 }
 
 function shopTitle(shop: Shop) {
-  return shop.shop_name?.trim() || shop.nama;
+  return sellerLabel(shop);
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -127,7 +127,7 @@ export default async function TokoPage({ params }: { params: Params }) {
 
   const title = shopTitle(shop);
   const onVacation = isOnVacation(shop.vacation_until);
-  const visibleItems = onVacation ? [] : ((items as Item[]) ?? []);
+  const visibleItems = (items as Item[]) ?? [];
   const activeCount = visibleItems.length;
   const openNow = isOpenNow(shop.opening_hours);
   const schedule = formatHours(shop.opening_hours);
@@ -214,7 +214,7 @@ export default async function TokoPage({ params }: { params: Params }) {
               className="mt-3 bg-warning/10 border border-warning/40 text-warning rounded-btn p-3 text-sm"
             >
               Toko ini sedang libur sampai {formatTanggal(shop.vacation_until!)}. Barangnya
-              disembunyikan dulu dan akan muncul lagi setelah penjual kembali.
+              tetap bisa dilihat, dan pesan WhatsApp akan dibalas setelah penjual kembali.
             </p>
           )}
 
@@ -428,13 +428,9 @@ export default async function TokoPage({ params }: { params: Params }) {
               />
             </svg>
           </div>
-          <h3 className="font-heading text-xl">
-            {onVacation ? "Toko sedang libur" : "Rak toko masih kosong"}
-          </h3>
+          <h3 className="font-heading text-xl">Rak toko masih kosong</h3>
           <p className="text-text-secondary max-w-sm mt-1">
-            {onVacation
-              ? `${title} akan kembali berjualan setelah ${formatTanggal(shop.vacation_until!)}.`
-              : `${title} belum memajang barang, atau semuanya sudah terjual.`}
+            {title} belum memajang barang, atau semuanya sudah terjual.
           </p>
         </div>
       ) : null}

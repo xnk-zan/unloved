@@ -42,6 +42,7 @@
 }
 
 :root {
+  color-scheme: light;
   --bg: #fffbf8;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -91,6 +92,7 @@
    dark-set OS. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --bg: #14120f;
     --surface: #1e1b17;
     --surface-raised: #272320;
@@ -120,6 +122,10 @@
 }
 
 :root[data-theme="dark"] {
+  /* Native controls (option lists, date/time pickers, checkboxes, spinners,
+     scrollbars) are painted by the browser, not by these tokens. Without this
+     they stay light on a dark page. */
+  color-scheme: dark;
   --bg: #14120f;
   --surface: #1e1b17;
   --surface-raised: #272320;

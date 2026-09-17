@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const authInputClass =
   "w-full border border-border rounded-btn px-3.5 py-3 text-sm bg-surface text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-[44px]";
@@ -34,7 +34,10 @@ type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string;
 };
 
-export function AuthField({ id, label, hint, error, ...inputProps }: AuthFieldProps) {
+export function AuthField({ id, label, hint, error, type, ...inputProps }: AuthFieldProps) {
+  const [revealed, setRevealed] = useState(false);
+  const isPassword = type === "password";
+
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
     .filter(Boolean)
     .join(" ");
@@ -44,13 +47,28 @@ export function AuthField({ id, label, hint, error, ...inputProps }: AuthFieldPr
       <label htmlFor={id} className="text-sm text-text-secondary">
         {label}
       </label>
-      <input
-        id={id}
-        className={authInputClass}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        {...inputProps}
-      />
+      <div className={isPassword ? "relative" : undefined}>
+        <input
+          id={id}
+          type={isPassword && revealed ? "text" : type}
+          className={isPassword ? `${authInputClass} pr-12` : authInputClass}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy || undefined}
+          {...inputProps}
+        />
+        {isPassword && (
+          /* The label carries the state, so no aria-pressed: announcing both
+             "ditekan" and "sembunyikan" says the same thing twice. */
+          <button
+            type="button"
+            onClick={() => setRevealed((shown) => !shown)}
+            aria-label={revealed ? "Sembunyikan password" : "Tampilkan password"}
+            className="absolute right-0 top-0 h-full w-11 flex items-center justify-center text-text-secondary"
+          >
+            <PasswordEye revealed={revealed} />
+          </button>
+        )}
+      </div>
       {hint && (
         <p id={`${id}-hint`} className="text-xs text-text-secondary">
           {hint}
@@ -62,6 +80,36 @@ export function AuthField({ id, label, hint, error, ...inputProps }: AuthFieldPr
         </p>
       )}
     </div>
+  );
+}
+
+function PasswordEye({ revealed }: { revealed: boolean }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {revealed ? (
+        <>
+          <path d="M3 3l18 18" />
+          <path d="M10.6 10.6a3 3 0 0 0 4.24 4.24" />
+          <path d="M9.9 5.2A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.22 4.04" />
+          <path d="M6.24 6.24A17.3 17.3 0 0 0 2 12s3.6 7 10 7a9.9 9.9 0 0 0 4.02-.83" />
+        </>
+      ) : (
+        <>
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
+    </svg>
   );
 }
 
