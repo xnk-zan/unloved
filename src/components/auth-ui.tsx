@@ -113,6 +113,50 @@ function PasswordEye({ revealed }: { revealed: boolean }) {
   );
 }
 
+/**
+ * A native select, matching AuthField's shape. The option list is painted by the
+ * browser, so it follows the theme through `color-scheme` in globals.css rather
+ * than through classes here.
+ */
+export function SelectField<T extends string>({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  labels,
+  placeholder,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly T[];
+  labels?: Record<T, string>;
+  placeholder: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm text-text-secondary">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={authInputClass}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {labels ? `${option} — ${labels[option]}` : option}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function AuthAlert({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="text-warning text-sm">

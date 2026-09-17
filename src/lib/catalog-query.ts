@@ -5,6 +5,9 @@ export const PAGE_SIZE = 20;
 export type CatalogFilters = {
   kategori?: string;
   kondisi?: string;
+  tag?: string;
+  kabupaten?: string;
+  fakultas?: string;
   hargaMin?: number;
   hargaMax?: number;
   q?: string;
@@ -26,7 +29,12 @@ export function ilikeOrValue(term: string) {
   return `"${pattern.replace(/[\\"]/g, (ch) => `\\${ch}`)}"`;
 }
 
-/** The or() filter matching a search term against an item's name and description. */
+/**
+ * The or() filter matching a search term against an item's name and
+ * description. Tags are deliberately not searched as text: they are a closed
+ * list, so a tag is reached by tapping it, which sets an exact `tag` filter
+ * rather than a substring match that would let "Tas" hit "Alat Tulis".
+ */
 export function itemSearchFilter(term: string) {
   const value = ilikeOrValue(term);
   return `nama_barang.ilike.${value},deskripsi.ilike.${value}`;
@@ -55,13 +63,17 @@ export function catalogQuery(
   let query = supabase
     .from("items")
     .select(
-      "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until, opening_hours)",
+      "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)",
       { count: "exact" }
     )
     .eq("status", "tersedia");
 
   if (filters.kategori) query = query.eq("kategori", filters.kategori);
   if (filters.kondisi) query = query.eq("kondisi", filters.kondisi);
+  if (filters.tag) query = query.contains("tags", [filters.tag]);
+  // Location and faculty live on the seller, so these filter the embedded row.
+  if (filters.kabupaten) query = query.eq("profiles.kabupaten", filters.kabupaten);
+  if (filters.fakultas) query = query.eq("profiles.fakultas", filters.fakultas);
   if (filters.hargaMin !== undefined) query = query.gte("harga", filters.hargaMin);
   if (filters.hargaMax !== undefined) query = query.lte("harga", filters.hargaMax);
   if (filters.q) query = query.or(itemSearchFilter(filters.q));
@@ -88,6 +100,9 @@ export function parseCatalogFilters(sp: {
   return {
     kategori: str("kategori"),
     kondisi: str("kondisi"),
+    tag: str("tag"),
+    kabupaten: str("kabupaten"),
+    fakultas: str("fakultas"),
     hargaMin: num("hargaMin"),
     hargaMax: num("hargaMax"),
     q: str("q"),

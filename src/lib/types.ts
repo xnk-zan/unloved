@@ -72,6 +72,10 @@ export type Profile = {
   shop_address: string | null;
   opening_hours: OpeningHours | null;
   vacation_until: string | null;
+  kabupaten: Kabupaten | null;
+  kecamatan: string | null;
+  fakultas: Fakultas | null;
+  jurusan: string | null;
   email_verified_at: string | null;
   is_suspended: boolean;
   is_admin: boolean;
@@ -130,13 +134,25 @@ export type Item = {
   foto_urls: string[];
   wa: string;
   status: ItemStatus;
+  tags: string[] | null;
   section_id: string | null;
   featured_rank: number | null;
   created_at: string;
   profiles?:
     | (Pick<Profile, "id" | "nama" | "email_verified_at"> &
         Partial<
-          Pick<Profile, "slug" | "shop_name" | "wa_template" | "vacation_until" | "opening_hours">
+          Pick<
+            Profile,
+            | "slug"
+            | "shop_name"
+            | "wa_template"
+            | "vacation_until"
+            | "opening_hours"
+            | "kabupaten"
+            | "kecamatan"
+            | "fakultas"
+            | "jurusan"
+          >
         >)
     | null;
 };
@@ -154,3 +170,90 @@ export type Report = {
 
 export const KATEGORI_LIST: Kategori[] = ["Fashion", "Buku", "Elektronik", "Karya PMW", "Lainnya"];
 export const KONDISI_LIST: Kondisi[] = ["Baru", "Seperti Baru", "Bekas Layak Pakai"];
+
+/**
+ * Closed lists, mirrored by CHECK constraints in
+ * 20260917090000_location_faculty_tags.sql. Changing one means changing both —
+ * free text would give "purwokerto", "Purwokerto Utara" and "pwt" as three
+ * separate filter options and make the facet useless.
+ */
+export const KABUPATEN_LIST = [
+  "Banyumas",
+  "Purbalingga",
+  "Banjarnegara",
+  "Cilacap",
+  "Kebumen",
+  "Purworejo",
+  "Wonosobo",
+  "Brebes",
+  "Tegal",
+  "Pemalang",
+  "Lainnya",
+] as const;
+
+export type Kabupaten = (typeof KABUPATEN_LIST)[number];
+
+// Written the way students say them out loud, not the way the rectorate does.
+export const FAKULTAS_LIST = [
+  "FEB",
+  "FH",
+  "FISIP",
+  "FKIP",
+  "FT",
+  "FMIPA",
+  "Faperta",
+  "Fapet",
+  "FPIK",
+  "FIB",
+  "FK",
+  "FIKes",
+  "Biologi",
+  "Pascasarjana",
+] as const;
+
+export type Fakultas = (typeof FAKULTAS_LIST)[number];
+
+export const FAKULTAS_LABEL: Record<Fakultas, string> = {
+  FEB: "Ekonomi & Bisnis",
+  FH: "Hukum",
+  FISIP: "Ilmu Sosial & Ilmu Politik",
+  FKIP: "Keguruan & Ilmu Pendidikan",
+  FT: "Teknik",
+  FMIPA: "MIPA",
+  Faperta: "Pertanian",
+  Fapet: "Peternakan",
+  FPIK: "Perikanan & Ilmu Kelautan",
+  FIB: "Ilmu Budaya",
+  FK: "Kedokteran",
+  FIKes: "Ilmu-ilmu Kesehatan",
+  Biologi: "Biologi",
+  Pascasarjana: "Pascasarjana",
+};
+
+export const MAX_TAGS = 5;
+
+/**
+ * Grouped only so the picker is scannable — an item may carry any tag from any
+ * group, because the five categories do not line up with how people describe
+ * what they are selling.
+ */
+export const TAG_GROUPS = [
+  { label: "Fashion", tags: ["Baju", "Celana", "Jaket", "Sepatu", "Tas", "Hijab", "Aksesori"] },
+  { label: "Elektronik", tags: ["HP", "Laptop", "Charger", "Kabel", "Aksesori Elektronik"] },
+  {
+    label: "Akademik",
+    tags: [
+      "Buku Kuliah",
+      "Modul",
+      "Alat Tulis",
+      "Alat Praktikum",
+      "Jas Lab",
+      "Perlengkapan Kuliah",
+      "Kalkulator",
+    ],
+  },
+  { label: "Kos", tags: ["Peralatan Kos", "Furnitur", "Peralatan Dapur", "Dekorasi"] },
+  { label: "Lainnya", tags: ["Hobi", "Olahraga", "Kendaraan", "Makanan", "Jasa"] },
+] as const;
+
+export const TAG_LIST: string[] = TAG_GROUPS.flatMap((group) => [...group.tags]);

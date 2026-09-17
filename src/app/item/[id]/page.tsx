@@ -18,7 +18,7 @@ async function getItem(id: string) {
   const { data } = await supabase
     .from("items")
     .select(
-      "*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at, vacation_until, opening_hours)"
+      "*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -55,6 +55,9 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
   const sellerName = sellerLabel(item.profiles);
   const status = shopStatus(item.profiles ?? {});
   const todayHours = hoursToday(item.profiles?.opening_hours);
+  // The seller's location stands in for the item's: a student sells from where
+  // they live, so asking per listing would be friction that buys nothing.
+  const lokasi = [item.profiles?.kecamatan, item.profiles?.kabupaten].filter(Boolean).join(", ");
 
   return (
     <div
@@ -98,6 +101,48 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
             </span>
           )}
         </div>
+
+        {(lokasi || item.profiles?.fakultas) && (
+          <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-text-secondary">
+            {lokasi && (
+              <span className="flex items-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="12" cy="10" r="2.4" stroke="currentColor" strokeWidth="1.7" />
+                </svg>
+                {lokasi}
+              </span>
+            )}
+            {item.profiles?.fakultas && (
+              <span>
+                {item.profiles.fakultas}
+                {item.profiles.jurusan ? ` · ${item.profiles.jurusan}` : ""}
+              </span>
+            )}
+          </div>
+        )}
+
+        {item.tags && item.tags.length > 0 && (
+          /* Each tag is a way back into the catalogue, which is the only reason
+             tags earn their place here. */
+          <ul className="flex flex-wrap gap-2">
+            {item.tags.map((tag) => (
+              <li key={tag}>
+                <Link
+                  href={`/?tag=${encodeURIComponent(tag)}`}
+                  className="pressable inline-flex items-center min-h-[36px] px-3 rounded-full border border-border bg-surface text-xs font-medium text-text-secondary hover:text-primary-dark hover:border-primary-dark transition-colors"
+                >
+                  {tag}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {item.deskripsi && (
           <p className="text-text-primary leading-relaxed whitespace-pre-wrap">{item.deskripsi}</p>
