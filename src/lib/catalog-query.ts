@@ -66,7 +66,10 @@ export function catalogQuery(
       "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)",
       { count: "exact" }
     )
-    .eq("status", "tersedia");
+    .eq("status", "tersedia")
+    // Want-to-buy posts live in the same table pointing the other way; the
+    // catalogue is the sell side of the marketplace.
+    .eq("kind", "jual");
 
   if (filters.kategori) query = query.eq("kategori", filters.kategori);
   if (filters.kondisi) query = query.eq("kondisi", filters.kondisi);

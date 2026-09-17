@@ -56,3 +56,8 @@ export function sellerLabel(
 export function waShopMessage(sellerName: string) {
   return `Halo kak ${sellerName}, saya mahasiswa Unsoed. Saya mau tanya soal barang yang dipajang di toko UnLoved kamu.`;
 }
+
+/** Opening line for a seller answering someone's want-to-buy post. */
+export function waOfferMessage(requesterName: string, itemName: string) {
+  return `Halo kak ${requesterName}, saya lihat kamu lagi cari "${itemName}" di UnLoved. Kebetulan saya punya, boleh dibahas?`;
+}

@@ -114,6 +114,7 @@ export default async function TokoPage({ params }: { params: Params }) {
       .select("*, profiles(id, nama, email_verified_at)")
       .eq("user_id", shop.id)
       .eq("status", "tersedia")
+      .eq("kind", "jual")
       .order("created_at", { ascending: false }),
     // Fetched in full rather than counted: a sold listing is the shop's track
     // record, and hiding it behind a number throws that away.
@@ -122,6 +123,7 @@ export default async function TokoPage({ params }: { params: Params }) {
       .select("*, profiles(id, nama, email_verified_at)")
       .eq("user_id", shop.id)
       .eq("status", "terjual")
+      .eq("kind", "jual")
       .order("created_at", { ascending: false })
       .limit(24),
     supabase
