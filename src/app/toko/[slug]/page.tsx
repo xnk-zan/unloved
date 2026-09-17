@@ -45,6 +45,10 @@ type Shop = Pick<
   | "linktree_url"
   | "instagram"
   | "cod_area"
+  | "kabupaten"
+  | "kecamatan"
+  | "fakultas"
+  | "jurusan"
   | "announcement"
   | "section_order"
   | "has_physical_shop"
@@ -61,7 +65,7 @@ async function getShop(slug: string) {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, accent_hex, about, payment_methods, shopee_url, tokopedia_url, tiktok_username, linktree_url, instagram, cod_area, announcement, section_order, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
+      "id, nama, slug, shop_name, bio, avatar_url, banner_url, accent, accent_hex, about, payment_methods, shopee_url, tokopedia_url, tiktok_username, linktree_url, instagram, cod_area, kabupaten, kecamatan, fakultas, jurusan, announcement, section_order, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, email_verified_at, created_at"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -143,6 +147,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   // the only source a visitor's browser can reach.
   const contactWa = visibleItems[0]?.wa ?? null;
   const sold = (soldItems as Item[]) ?? [];
+  const lokasi = [shop.kecamatan, shop.kabupaten].filter(Boolean).join(", ");
 
   const accentTheme = accentSurface(shop.accent, shop.accent_hex);
   const sections = (sectionRows as ShopSection[]) ?? [];
@@ -308,12 +313,33 @@ export default async function TokoPage({ params }: { params: Params }) {
           </dl>
 
           {(shop.cod_area ||
+            lokasi ||
+            shop.fakultas ||
             shop.instagram ||
             shop.tiktok_username ||
             shop.shopee_url ||
             shop.tokopedia_url ||
             shop.linktree_url) && (
             <div className="mt-3 flex flex-wrap gap-2">
+              {lokasi && (
+                <span className="inline-flex items-center gap-1.5 text-sm text-text-secondary bg-border/30 px-3 py-1.5 rounded-full">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    />
+                    <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+                  </svg>
+                  {lokasi}
+                </span>
+              )}
+              {shop.fakultas && (
+                <span className="inline-flex items-center text-sm text-text-secondary bg-border/30 px-3 py-1.5 rounded-full">
+                  {shop.fakultas}
+                  {shop.jurusan ? ` · ${shop.jurusan}` : ""}
+                </span>
+              )}
               {shop.cod_area && (
                 <span className="inline-flex items-center gap-1.5 text-sm text-text-secondary bg-border/30 px-3 py-1.5 rounded-full">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">

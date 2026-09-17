@@ -4,13 +4,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { MAPS_URL_REGEX } from "@/lib/validation";
-import { AuthField, AuthAlert, authButtonClass } from "@/components/auth-ui";
+import { AuthField, AuthAlert, SelectField, authButtonClass } from "@/components/auth-ui";
 import { DAYS, type DayId, type OpeningHours } from "@/lib/shop-hours";
-import type { Profile } from "@/lib/types";
+import { FAKULTAS_LABEL, FAKULTAS_LIST, KABUPATEN_LIST, type Profile } from "@/lib/types";
 
 export type ShopPresence = Pick<
   Profile,
-  "has_physical_shop" | "maps_url" | "shop_address" | "opening_hours" | "vacation_until"
+  | "has_physical_shop"
+  | "maps_url"
+  | "shop_address"
+  | "opening_hours"
+  | "vacation_until"
+  | "kabupaten"
+  | "kecamatan"
+  | "fakultas"
+  | "jurusan"
 >;
 
 const DEFAULT_RANGE: [string, string] = ["09:00", "17:00"];
@@ -25,6 +33,10 @@ export default function ShopPresenceForm({
   const router = useRouter();
   const supabase = createClient();
 
+  const [kabupaten, setKabupaten] = useState<string>(initial.kabupaten ?? "");
+  const [kecamatan, setKecamatan] = useState(initial.kecamatan ?? "");
+  const [fakultas, setFakultas] = useState<string>(initial.fakultas ?? "");
+  const [jurusan, setJurusan] = useState(initial.jurusan ?? "");
   const [hasShop, setHasShop] = useState(initial.has_physical_shop);
   const [mapsUrl, setMapsUrl] = useState(initial.maps_url ?? "");
   const [address, setAddress] = useState(initial.shop_address ?? "");
@@ -63,6 +75,8 @@ export default function ShopPresenceForm({
       next.mapsUrl = "Harus tautan Google Maps (google.com/maps atau maps.app.goo.gl)";
     }
     if (address.length > 120) next.address = "Maksimal 120 karakter";
+    if (kecamatan.trim().length > 60) next.kecamatan = "Maksimal 60 karakter";
+    if (jurusan.trim().length > 60) next.jurusan = "Maksimal 60 karakter";
 
     setErrors(next);
     if (Object.keys(next).length > 0) return;
@@ -76,6 +90,10 @@ export default function ShopPresenceForm({
         shop_address: hasShop && address.trim() ? address.trim() : null,
         opening_hours: Object.keys(hours).length > 0 ? hours : null,
         vacation_until: vacationUntil || null,
+        kabupaten: kabupaten || null,
+        kecamatan: kecamatan.trim() || null,
+        fakultas: fakultas || null,
+        jurusan: jurusan.trim() || null,
       })
       .eq("id", userId);
     setBusy(false);
@@ -91,12 +109,58 @@ export default function ShopPresenceForm({
 
   return (
     <section className="bg-surface border border-border rounded-card p-5 shadow-soft">
-      <h2 className="font-heading text-lg font-semibold text-text-primary">Toko Offline & Jadwal</h2>
+      <h2 className="font-heading text-lg font-semibold text-text-primary">
+        Lokasi, Toko Offline & Jadwal
+      </h2>
       <p className="text-text-secondary text-sm mt-0.5 mb-4">
-        Isi ini kalau kamu punya tempat jualan yang bisa didatangi, dan atur kapan kamu melayani.
+        Lokasi bantu pembeli tahu COD-nya masuk akal atau nggak. Sisanya isi kalau kamu punya tempat
+        jualan yang bisa didatangi.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+        <fieldset className="grid sm:grid-cols-2 gap-3">
+          <legend className="text-sm text-text-secondary mb-2">Lokasi kamu</legend>
+          <SelectField
+            id="kabupaten"
+            label="Kabupaten/Kota"
+            value={kabupaten}
+            onChange={setKabupaten}
+            options={KABUPATEN_LIST}
+            placeholder="Pilih kabupaten/kota"
+          />
+          <AuthField
+            id="kecamatan"
+            label="Kecamatan (opsional)"
+            value={kecamatan}
+            onChange={(e) => setKecamatan(e.target.value)}
+            placeholder="Purwokerto Utara"
+            maxLength={60}
+            error={errors.kecamatan}
+          />
+        </fieldset>
+
+        <fieldset className="grid sm:grid-cols-2 gap-3">
+          <legend className="text-sm text-text-secondary mb-2">Kampus</legend>
+          <SelectField
+            id="fakultas"
+            label="Fakultas"
+            value={fakultas}
+            onChange={setFakultas}
+            options={FAKULTAS_LIST}
+            labels={FAKULTAS_LABEL}
+            placeholder="Pilih fakultas"
+          />
+          <AuthField
+            id="jurusan"
+            label="Jurusan (opsional)"
+            value={jurusan}
+            onChange={(e) => setJurusan(e.target.value)}
+            placeholder="Teknik Sipil"
+            maxLength={60}
+            error={errors.jurusan}
+          />
+        </fieldset>
+
         <div className="flex flex-col gap-3">
           <label className="flex items-start gap-3 text-sm min-h-[44px] cursor-pointer">
             <input

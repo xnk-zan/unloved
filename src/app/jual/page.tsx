@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import TagPicker from "@/components/tag-picker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -23,6 +24,7 @@ export default function JualBarangPage() {
   const supabase = createClient();
   const [form, setForm] = useState<ItemFormInput>(initialForm);
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
   const [errors, setErrors] = useState<ReturnType<typeof validateItemForm>>({});
   const [photoError, setPhotoError] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
@@ -93,6 +95,7 @@ export default function JualBarangPage() {
         kondisi: form.kondisi,
         deskripsi: form.deskripsi.trim() || null,
         foto_urls: fotoUrls,
+        tags: tags.length > 0 ? tags : null,
         wa: form.wa.trim(),
       })
       .select("id")
@@ -180,6 +183,8 @@ export default function JualBarangPage() {
               className="border border-border rounded-btn px-3.5 py-3 text-sm min-h-[44px]"
             />
           </Field>
+
+          <TagPicker value={tags} onChange={setTags} />
 
           <Field label="Deskripsi & titik janjian COD" error={errors.deskripsi}>
             <textarea

@@ -24,7 +24,7 @@ export default async function PengaturanPage() {
     supabase
       .from("profiles")
       .select(
-        "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, accent_hex, about, wa_template, payment_methods, shopee_url, tokopedia_url, tiktok_username, linktree_url, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, announcement, section_order"
+        "nama, email_verified_at, slug, shop_name, bio, avatar_url, banner_url, accent, accent_hex, about, wa_template, payment_methods, shopee_url, tokopedia_url, tiktok_username, linktree_url, instagram, cod_area, has_physical_shop, maps_url, shop_address, opening_hours, vacation_until, kabupaten, kecamatan, fakultas, jurusan, announcement, section_order"
       )
       .eq("id", user.id)
       .single(),
@@ -90,6 +90,10 @@ export default async function PengaturanPage() {
               shop_address: profile.shop_address,
               opening_hours: profile.opening_hours,
               vacation_until: profile.vacation_until,
+              kabupaten: profile.kabupaten,
+              kecamatan: profile.kecamatan,
+              fakultas: profile.fakultas,
+              jurusan: profile.jurusan,
             }}
           />
           <SettingsForm

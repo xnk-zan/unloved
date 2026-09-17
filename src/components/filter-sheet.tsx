@@ -4,7 +4,13 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import BottomSheet from "@/components/bottom-sheet";
 import { tapFeedback } from "@/lib/haptics";
-import { KATEGORI_LIST, KONDISI_LIST } from "@/lib/types";
+import {
+  FAKULTAS_LIST,
+  KABUPATEN_LIST,
+  KATEGORI_LIST,
+  KONDISI_LIST,
+  TAG_GROUPS,
+} from "@/lib/types";
 
 const SORTS = [
   { value: "terbaru", label: "Terbaru" },
@@ -15,6 +21,9 @@ const SORTS = [
 type Draft = {
   kategori: string;
   kondisi: string;
+  tag: string;
+  kabupaten: string;
+  fakultas: string;
   hargaMin: string;
   hargaMax: string;
   sort: string;
@@ -24,6 +33,9 @@ function readDraft(params: URLSearchParams): Draft {
   return {
     kategori: params.get("kategori") ?? "",
     kondisi: params.get("kondisi") ?? "",
+    tag: params.get("tag") ?? "",
+    kabupaten: params.get("kabupaten") ?? "",
+    fakultas: params.get("fakultas") ?? "",
     hargaMin: params.get("hargaMin") ?? "",
     hargaMax: params.get("hargaMax") ?? "",
     sort: params.get("sort") ?? "terbaru",
@@ -34,6 +46,9 @@ function countActive(draft: Draft) {
   return (
     (draft.kategori ? 1 : 0) +
     (draft.kondisi ? 1 : 0) +
+    (draft.tag ? 1 : 0) +
+    (draft.kabupaten ? 1 : 0) +
+    (draft.fakultas ? 1 : 0) +
     (draft.hargaMin || draft.hargaMax ? 1 : 0) +
     (draft.sort !== "terbaru" ? 1 : 0)
   );
@@ -66,6 +81,9 @@ export default function FilterSheet() {
 
     set("kategori", next.kategori);
     set("kondisi", next.kondisi);
+    set("tag", next.tag);
+    set("kabupaten", next.kabupaten);
+    set("fakultas", next.fakultas);
     set("hargaMin", next.hargaMin);
     set("hargaMax", next.hargaMax);
     set("sort", next.sort, "terbaru");
@@ -78,6 +96,9 @@ export default function FilterSheet() {
   const emptyDraft: Draft = {
     kategori: "",
     kondisi: "",
+    tag: "",
+    kabupaten: "",
+    fakultas: "",
     hargaMin: "",
     hargaMax: "",
     sort: "terbaru",
@@ -146,6 +167,63 @@ export default function FilterSheet() {
                 label={kon}
                 active={draft.kondisi === kon}
                 onClick={() => setDraft({ ...draft, kondisi: kon })}
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="mb-5">
+          <legend className="text-sm text-text-secondary mb-2">Lokasi penjual</legend>
+          <div className="flex flex-wrap gap-2">
+            <FilterChip
+              label="Semua"
+              active={draft.kabupaten === ""}
+              onClick={() => setDraft({ ...draft, kabupaten: "" })}
+            />
+            {KABUPATEN_LIST.map((kab) => (
+              <FilterChip
+                key={kab}
+                label={kab}
+                active={draft.kabupaten === kab}
+                onClick={() => setDraft({ ...draft, kabupaten: kab })}
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="mb-5">
+          <legend className="text-sm text-text-secondary mb-2">Fakultas penjual</legend>
+          <div className="flex flex-wrap gap-2">
+            <FilterChip
+              label="Semua"
+              active={draft.fakultas === ""}
+              onClick={() => setDraft({ ...draft, fakultas: "" })}
+            />
+            {FAKULTAS_LIST.map((fak) => (
+              <FilterChip
+                key={fak}
+                label={fak}
+                active={draft.fakultas === fak}
+                onClick={() => setDraft({ ...draft, fakultas: fak })}
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="mb-5">
+          <legend className="text-sm text-text-secondary mb-2">Tag</legend>
+          <div className="flex flex-wrap gap-2">
+            <FilterChip
+              label="Semua"
+              active={draft.tag === ""}
+              onClick={() => setDraft({ ...draft, tag: "" })}
+            />
+            {TAG_GROUPS.flatMap((group) => group.tags).map((tag) => (
+              <FilterChip
+                key={tag}
+                label={tag}
+                active={draft.tag === tag}
+                onClick={() => setDraft({ ...draft, tag })}
               />
             ))}
           </div>
