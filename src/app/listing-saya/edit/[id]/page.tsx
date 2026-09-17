@@ -27,7 +27,15 @@ export default function EditListingPage() {
 
   useEffect(() => {
     async function load() {
-      const { data, error } = await supabase.from("items").select("*").eq("id", params.id).maybeSingle();
+      // A want-to-buy post has its own edit page at /dicari/edit/[id] — this
+      // form is shaped for a sell listing (photos, tags) and would otherwise
+      // be a dead end for one (no photos to satisfy the "at least 1" check).
+      const { data, error } = await supabase
+        .from("items")
+        .select("*")
+        .eq("id", params.id)
+        .eq("kind", "jual")
+        .maybeSingle();
       if (error || !data) {
         setLoadError("Barang tidak ditemukan atau kamu tidak punya akses.");
         return;
