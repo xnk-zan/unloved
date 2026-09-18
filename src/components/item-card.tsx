@@ -32,7 +32,7 @@ export default function ItemCard({ item }: { item: Item }) {
   }
 
   async function share() {
-    const url = `${window.location.origin}/item/${item.id}`;
+    const url = `${window.location.origin}/u/${item.short_code}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: item.nama_barang, url });
@@ -54,7 +54,7 @@ export default function ItemCard({ item }: { item: Item }) {
   return (
     <>
       <Link
-        href={`/item/${item.id}`}
+        href={`/u/${item.short_code}`}
         onContextMenu={openMenu}
         className="group flex flex-col bg-surface rounded-card overflow-hidden border border-border shadow-soft transition-[box-shadow,transform] duration-[260ms] ease-[var(--ease-standard)] hover:shadow-lift hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 [-webkit-touch-callout:none]"
       >
@@ -104,7 +104,7 @@ export default function ItemCard({ item }: { item: Item }) {
       <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title={item.nama_barang}>
         <div className="flex flex-col gap-2">
           <Link
-            href={`/item/${item.id}`}
+            href={`/u/${item.short_code}`}
             onClick={() => setMenuOpen(false)}
             className="pressable w-full text-left px-4 py-3 rounded-btn border border-border text-sm font-medium text-text-primary min-h-[44px] flex items-center"
           >

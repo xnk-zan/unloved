@@ -98,7 +98,7 @@ export default function JualBarangPage() {
         tags: tags.length > 0 ? tags : null,
         wa: form.wa.trim(),
       })
-      .select("id")
+      .select("short_code")
       .single();
 
     if (insertError || !inserted) {
@@ -111,7 +111,7 @@ export default function JualBarangPage() {
       return;
     }
 
-    router.push(`/item/${inserted.id}`);
+    router.push(`/u/${inserted.short_code}`);
     router.refresh();
   }
 

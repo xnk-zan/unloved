@@ -9,14 +9,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ data: items }, { data: shops }] = await Promise.all([
     supabase
       .from("items")
-      .select("id, kind, status, created_at")
+      .select("short_code, kind, status, created_at")
       .eq("status", "tersedia")
       .eq("kind", "jual"),
     supabase.from("profiles").select("slug, created_at").eq("is_suspended", false),
   ]);
 
   const itemEntries: MetadataRoute.Sitemap = (items ?? []).map((item) => ({
-    url: `${BASE_URL}/item/${item.id}`,
+    url: `${BASE_URL}/u/${item.short_code}`,
     lastModified: item.created_at,
     changeFrequency: "weekly",
     priority: 0.7,

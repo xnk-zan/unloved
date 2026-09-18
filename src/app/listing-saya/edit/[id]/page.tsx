@@ -147,7 +147,7 @@ export default function EditListingPage() {
       return;
     }
 
-    router.push(`/item/${item.id}`);
+    router.push(`/u/${item.short_code}`);
     router.refresh();
   }
 

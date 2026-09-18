@@ -5,10 +5,12 @@ import { useState } from "react";
 export default function ShareButton({
   path,
   title,
+  kind = "Toko",
   className = "",
 }: {
   path: string;
   title: string;
+  kind?: string;
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -30,7 +32,7 @@ export default function ShareButton({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Salin tautan toko ini:", url);
+      window.prompt(`Salin tautan ${kind.toLowerCase()} ini:`, url);
     }
   }
 
@@ -52,7 +54,7 @@ export default function ShareButton({
           strokeLinejoin="round"
         />
       </svg>
-      {copied ? "Tautan disalin" : "Bagikan Toko"}
+      {copied ? "Tautan disalin" : `Bagikan ${kind}`}
     </button>
   );
 }

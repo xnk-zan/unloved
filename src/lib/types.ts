@@ -128,6 +128,7 @@ export const ACCENT_BG: Record<Accent, string> = {
 
 export type Item = {
   id: string;
+  short_code: string;
   user_id: string;
   nama_barang: string;
   kategori: Kategori;

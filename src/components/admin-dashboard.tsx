@@ -153,7 +153,7 @@ export default function AdminDashboard({
                   // rather than linking somewhere that 404s.
                   <p className="font-medium truncate">{item.nama_barang}</p>
                 ) : (
-                  <Link href={`/item/${item.id}`} className="font-medium truncate block hover:underline">
+                  <Link href={`/u/${item.short_code}`} className="font-medium truncate block hover:underline">
                     {item.nama_barang}
                   </Link>
                 )}
