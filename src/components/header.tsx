@@ -37,7 +37,7 @@ export default async function Header() {
           {/* The tab bar owns these on mobile; repeating them just crowds the header. */}
           <Link
             href="/jual"
-            className="hidden sm:inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors duration-200"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors duration-200 min-h-[44px]"
           >
             + Jual Barang
           </Link>
@@ -45,7 +45,7 @@ export default async function Header() {
             <>
               <Link
                 href="/listing-saya"
-                className="hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors"
+                className="hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors min-h-[44px]"
               >
                 Listing Saya
               </Link>
@@ -60,7 +60,7 @@ export default async function Header() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center px-3 py-2.5 rounded-btn text-sm font-medium text-text-primary hover:bg-border/30 transition-colors"
+              className="inline-flex items-center px-3 py-2.5 rounded-btn text-sm font-medium text-text-primary hover:bg-border/30 transition-colors min-h-[44px]"
             >
               Masuk
             </Link>

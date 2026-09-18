@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import CategoryTabs from "@/components/category-tabs";
 import SortSelect from "@/components/sort-select";
@@ -9,6 +10,8 @@ import { Item } from "@/lib/types";
 import { catalogQuery, parseCatalogFilters, PAGE_SIZE } from "@/lib/catalog-query";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 

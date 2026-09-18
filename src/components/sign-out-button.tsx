@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
 export default function SignOutButton({
-  className = "hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-warning hover:bg-border/30 transition-colors",
+  className = "hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-warning hover:bg-border/30 transition-colors min-h-[44px]",
 }: {
   className?: string;
 }) {

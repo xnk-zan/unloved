@@ -122,7 +122,12 @@ export default function JualBarangPage() {
       <div>
         <h1 className="font-heading text-2xl font-semibold mb-6">Jual Barang Preloved</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <PhotoPicker photos={photos} onChange={setPhotos} error={photoError} />
+          <PhotoPicker
+            photos={photos}
+            onChange={setPhotos}
+            error={photoError}
+            itemName={form.nama_barang}
+          />
 
           <Field label="Nama Barang" error={errors.nama_barang}>
             <input
@@ -244,7 +249,11 @@ export default function JualBarangPage() {
           <div className="relative w-full aspect-[4/5] bg-border/20">
             {photos[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photos[0].preview} alt="" className="w-full h-full object-cover" />
+              <img
+                src={photos[0].preview}
+                alt={form.nama_barang || "Preview barang"}
+                className="w-full h-full object-cover"
+              />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-text-secondary text-sm">
                 Belum ada foto

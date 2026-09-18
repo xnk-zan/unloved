@@ -181,7 +181,11 @@ export default function EditListingPage() {
               {existingPhotos.map((url, i) => (
                 <div key={url} className="relative w-16 h-16 rounded-btn overflow-hidden shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt="" className="w-full h-full object-cover" />
+                  <img
+                    src={url}
+                    alt={form?.nama_barang || `Foto ${i + 1}`}
+                    className="w-full h-full object-cover"
+                  />
                   <button
                     type="button"
                     onClick={() => removeExistingPhoto(i)}
@@ -195,7 +199,12 @@ export default function EditListingPage() {
             </div>
           )}
           {existingPhotos.length + newPhotos.length < 3 && (
-            <PhotoPicker photos={newPhotos} onChange={setNewPhotos} error={photoError} />
+            <PhotoPicker
+              photos={newPhotos}
+              onChange={setNewPhotos}
+              error={photoError}
+              itemName={form?.nama_barang}
+            />
           )}
         </div>
 

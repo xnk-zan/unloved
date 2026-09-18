@@ -23,7 +23,7 @@ export default function ReportModal({ itemId }: { itemId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs text-text-secondary hover:text-warning underline underline-offset-2"
+        className="inline-flex items-center min-h-[44px] text-xs text-text-secondary hover:text-warning underline underline-offset-2"
       >
         Laporkan Barang
       </button>

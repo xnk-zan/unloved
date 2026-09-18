@@ -84,12 +84,37 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
     : { data: null };
   const score = sellerScore(((ratingRows as { rating: number }[] | null) ?? []).map((r) => r.rating));
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: item.nama_barang,
+    description: item.deskripsi ?? undefined,
+    image: item.foto_urls,
+    offers: {
+      "@type": "Offer",
+      price: item.harga,
+      priceCurrency: "IDR",
+      availability:
+        item.status === "tersedia"
+          ? "https://schema.org/InStock"
+          : "https://schema.org/SoldOut",
+      url: `https://unloved.cloud/item/${item.id}`,
+      ...(item.profiles && {
+        seller: { "@type": "Organization", name: sellerName, url: `https://unloved.cloud/toko/${item.profiles.slug}` },
+      }),
+    },
+  };
+
   return (
     <div
       className={`max-w-[1000px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8 grid md:grid-cols-2 gap-8 ${
         item.status === "tersedia" ? "pb-28 sm:pb-8" : ""
       }`}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="relative">
         <PhotoGallery photos={item.foto_urls} alt={item.nama_barang} />
         {item.status === "terjual" && (

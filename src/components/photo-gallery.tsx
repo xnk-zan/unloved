@@ -10,6 +10,11 @@ export default function PhotoGallery({ photos, alt }: { photos: string[]; alt: s
   const [active, setActive] = useState(0);
   const [drag, setDrag] = useState(0);
   const startX = useRef<number | null>(null);
+  // Lazy initializer, not an effect: avoids a render where the swipe already
+  // animated once before the media query could be read.
+  const [reducedMotion] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   function go(next: number) {
     const clamped = Math.max(0, Math.min(photos.length - 1, next));
@@ -53,7 +58,8 @@ export default function PhotoGallery({ photos, alt }: { photos: string[]; alt: s
           className="flex h-full w-full"
           style={{
             transform: `translateX(calc(${-active * 100}% + ${drag}px))`,
-            transition: drag ? "none" : "transform var(--dur-base) var(--ease-standard)",
+            transition:
+              drag || reducedMotion ? "none" : "transform var(--dur-base) var(--ease-standard)",
           }}
         >
           {photos.map((photo, i) => (

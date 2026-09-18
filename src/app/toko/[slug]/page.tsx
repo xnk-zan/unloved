@@ -180,8 +180,34 @@ export default async function TokoPage({ params }: { params: Params }) {
 
   const { featured, grouped, ungrouped } = partitionShopItems(visibleItems, sections);
 
+  const sameAs = [
+    shop.instagram && `https://instagram.com/${shop.instagram}`,
+    shop.tiktok_username && `https://tiktok.com/@${shop.tiktok_username}`,
+    shop.shopee_url,
+    shop.tokopedia_url,
+    shop.linktree_url,
+  ].filter(Boolean);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": shop.has_physical_shop ? "LocalBusiness" : "Organization",
+    name: title,
+    description: shop.bio || undefined,
+    image: shop.avatar_url || undefined,
+    url: `https://unloved.cloud/toko/${shop.slug}`,
+    ...(sameAs.length > 0 && { sameAs }),
+    ...(shop.has_physical_shop &&
+      shop.shop_address && {
+        address: { "@type": "PostalAddress", streetAddress: shop.shop_address, addressLocality: shop.kabupaten },
+      }),
+  };
+
   return (
     <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <ShopViewPing shopId={shop.id} />
       <header className="bg-surface border border-border rounded-card overflow-hidden shadow-soft mb-8">
         <div

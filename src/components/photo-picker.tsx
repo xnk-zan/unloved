@@ -10,10 +10,12 @@ export default function PhotoPicker({
   photos,
   onChange,
   error,
+  itemName,
 }: {
   photos: PickedPhoto[];
   onChange: (photos: PickedPhoto[]) => void;
   error?: string;
+  itemName?: string;
 }) {
   async function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []).slice(0, MAX_PHOTOS - photos.length);
@@ -44,7 +46,11 @@ export default function PhotoPicker({
           {photos.map((p, i) => (
             <div key={p.preview} className="relative w-16 h-16 rounded-btn overflow-hidden shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.preview} alt="" className="w-full h-full object-cover" />
+              <img
+                src={p.preview}
+                alt={itemName || `Foto ${i + 1}`}
+                className="w-full h-full object-cover"
+              />
               <button
                 type="button"
                 onClick={() => removeAt(i)}
