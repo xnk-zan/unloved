@@ -1,11 +1,15 @@
 import Link from "next/link";
+import OtterMascot from "@/components/otter-mascot";
 
 export default function Footer() {
   return (
     <footer className="w-full bg-border/10 border-t border-border mt-16">
       <div className="max-w-[1200px] mx-auto px-4 md:px-6 lg:px-10 py-10 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
         <div>
-          <span className="font-heading text-lg font-semibold text-text-primary">UnLoved</span>
+          <div className="flex items-center justify-center md:justify-start gap-2">
+            <OtterMascot size={24} />
+            <span className="font-heading text-lg font-semibold text-text-primary">UnLoved</span>
+          </div>
           <p className="text-sm text-text-secondary mt-1 max-w-md">
             Katalog pajangan barang preloved &amp; karya PMW civitas akademika Unsoed. Transaksi
             langsung via WhatsApp, tanpa biaya admin.

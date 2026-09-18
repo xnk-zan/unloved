@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatRupiah, formatTanggal, sellerLabel, toWhatsAppNumber, waOfferMessage } from "@/lib/format";
 import { jakartaToday } from "@/lib/shop-hours";
 import VerifiedBadge from "@/components/verified-badge";
+import OtterMascot from "@/components/otter-mascot";
 import type { Item } from "@/lib/types";
 
 export const revalidate = 60;
@@ -59,16 +60,7 @@ export default async function DicariPage() {
         </p>
       ) : requests.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-full bg-border/30 flex items-center justify-center mb-4 text-text-secondary">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.35-4.35"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
+          <OtterMascot size={64} className="mb-4 opacity-70" />
           <h2 className="font-heading text-xl">Belum ada yang lagi nyari</h2>
           <p className="text-text-secondary max-w-sm mt-1">
             Kalau kamu butuh sesuatu dan nggak nemu di katalog, pasang permintaan — siapa tahu ada

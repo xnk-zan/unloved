@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OtterOgSvg } from "@/lib/otter-og";
 
 export const alt = "UnLoved — Marketplace Preloved & Karya Mahasiswa Unsoed";
 export const size = { width: 1200, height: 630 };
@@ -20,8 +21,17 @@ export default async function Image() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 30, letterSpacing: 4, opacity: 0.75 }}>
-          UNLOVED · MARKETPLACE MAHASISWA UNSOED
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <div style={{ display: "flex", fontSize: 30, letterSpacing: 4, opacity: 0.75 }}>
+            UNLOVED · MARKETPLACE MAHASISWA UNSOED
+          </div>
+          <OtterOgSvg size={110} />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>

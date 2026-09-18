@@ -14,6 +14,7 @@ import { sellerScore } from "@/lib/seller-score";
 import WhatsAppButton from "@/components/whatsapp-button";
 import ShopViewPing from "@/components/shop-view-ping";
 import ShopReviews from "@/components/shop-reviews";
+import OtterMascot from "@/components/otter-mascot";
 import {
   accentSurface,
   DEFAULT_SECTION_ORDER,
@@ -523,17 +524,7 @@ export default async function TokoPage({ params }: { params: Params }) {
         </div>
       ) : activeCount === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-full bg-border/30 flex items-center justify-center mb-4 text-text-secondary">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M4 8h16l-1.2 11a2 2 0 01-2 1.8H7.2a2 2 0 01-2-1.8L4 8zM9 8V6a3 3 0 016 0v2"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+          <OtterMascot size={64} className="mb-4 opacity-70" />
           <h3 className="font-heading text-xl">Rak toko masih kosong</h3>
           <p className="text-text-secondary max-w-sm mt-1">
             {title} belum memajang barang, atau semuanya sudah terjual.

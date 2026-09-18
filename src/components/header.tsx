@@ -4,6 +4,7 @@ import SearchBar from "@/components/search-bar";
 import SignOutButton from "@/components/sign-out-button";
 import ThemeToggle from "@/components/theme-toggle";
 import HeaderShell from "@/components/header-shell";
+import OtterMascot from "@/components/otter-mascot";
 
 export default async function Header() {
   const supabase = await createClient();
@@ -19,12 +20,15 @@ export default async function Header() {
         </p>
       </div>
       <div className="h-16 max-w-[1200px] mx-auto px-4 md:px-6 lg:px-10 flex items-center justify-between gap-4">
-        <Link href="/" className="flex flex-col shrink-0">
-          <span className="font-heading text-xl font-semibold text-text-primary leading-tight">
-            UnLoved
-          </span>
-          <span className="text-[11px] tracking-wider uppercase text-text-secondary">
-            Marketplace Mahasiswa
+        <Link href="/" className="flex items-center gap-2 shrink-0">
+          <OtterMascot size={36} />
+          <span className="flex flex-col">
+            <span className="font-heading text-xl font-semibold text-text-primary leading-tight">
+              UnLoved
+            </span>
+            <span className="text-[11px] tracking-wider uppercase text-text-secondary">
+              Marketplace Mahasiswa
+            </span>
           </span>
         </Link>
 

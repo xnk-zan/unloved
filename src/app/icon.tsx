@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OtterOgSvg } from "@/lib/otter-og";
 
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
@@ -14,13 +15,9 @@ export default function Icon() {
           alignItems: "center",
           justifyContent: "center",
           background: "#E8B4B8",
-          color: "#2D2A26",
-          fontSize: 340,
-          fontWeight: 700,
-          fontFamily: "serif",
         }}
       >
-        U
+        <OtterOgSvg size={400} />
       </div>
     ),
     size
