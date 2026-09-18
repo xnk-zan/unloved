@@ -7,6 +7,7 @@ import Footer from "@/components/footer";
 import BottomNav from "@/components/bottom-nav";
 import ToastProvider from "@/components/toast";
 import ServiceWorkerRegistrar from "@/components/sw-register";
+import JsonLd from "@/components/json-ld";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-background text-text-primary font-body">
+        <JsonLd />
         <ToastProvider>
           <Header />
           <main className="flex-1 w-full pt-20 pb-tabbar sm:pb-0">{children}</main>

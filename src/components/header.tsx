@@ -51,7 +51,7 @@ export default async function Header() {
                 href="/listing-saya"
                 className="hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors min-h-[44px]"
               >
-                Listing Saya
+                Pusat Penjual
               </Link>
               <Link
                 href="/profil"
