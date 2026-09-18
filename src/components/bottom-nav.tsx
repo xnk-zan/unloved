@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { tapFeedback } from "@/lib/haptics";
+import MoreSheet from "@/components/more-sheet";
 
 const TABS = [
   { href: "/", label: "Katalog", icon: HomeIcon },
@@ -13,6 +15,7 @@ const TABS = [
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   function handleTap(href: string, isActive: boolean, e: React.MouseEvent) {
     tapFeedback();
@@ -24,34 +27,53 @@ export default function BottomNav() {
   }
 
   return (
-    <nav
-      aria-label="Navigasi utama"
-      className="glass sm:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 pb-safe
-                 data-[platform=android]:border-t-2"
-    >
-      <ul className="flex items-stretch justify-around gap-2 px-2">
-        {TABS.map((tab) => {
-          const isActive =
-            tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
-          const Icon = tab.icon;
+    <>
+      <nav
+        aria-label="Navigasi utama"
+        className="glass sm:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 pb-safe
+                   data-[platform=android]:border-t-2"
+      >
+        <ul className="flex items-stretch justify-around gap-2 px-2">
+          {TABS.map((tab) => {
+            const isActive =
+              tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+            const Icon = tab.icon;
 
-          return (
-            <li key={tab.href} className="flex-1">
-              <Link
-                href={tab.href}
-                onClick={(e) => handleTap(tab.href, isActive, e)}
-                aria-current={isActive ? "page" : undefined}
-                className={`pressable flex flex-col items-center justify-center gap-0.5 min-h-[56px] rounded-btn
-                  ${isActive ? "text-primary-dark" : "text-text-secondary"}`}
-              >
-                <Icon active={isActive} />
-                <span className="text-[11px] font-medium leading-none">{tab.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+            return (
+              <li key={tab.href} className="flex-1">
+                <Link
+                  href={tab.href}
+                  onClick={(e) => handleTap(tab.href, isActive, e)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`pressable flex flex-col items-center justify-center gap-0.5 min-h-[56px] rounded-btn
+                    ${isActive ? "text-primary-dark" : "text-text-secondary"}`}
+                >
+                  <Icon active={isActive} />
+                  <span className="text-[11px] font-medium leading-none">{tab.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+          <li className="flex-1">
+            <button
+              type="button"
+              onClick={() => {
+                tapFeedback();
+                setMoreOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              className="pressable w-full flex flex-col items-center justify-center gap-0.5 min-h-[56px] rounded-btn text-text-secondary"
+            >
+              <MoreIcon />
+              <span className="text-[11px] font-medium leading-none">Lainnya</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
+    </>
   );
 }
 
@@ -100,6 +122,16 @@ function SellIcon({ active }: { active: boolean }) {
         fillOpacity={active ? 0.18 : 0}
       />
       <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" />
+    </svg>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+      <circle cx="5" cy="12" r="1.8" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+      <circle cx="19" cy="12" r="1.8" fill="currentColor" />
     </svg>
   );
 }
