@@ -38,14 +38,6 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
         </div>
       </div>
 
-      <p className="text-text-secondary text-sm max-w-2xl mb-6">
-        UnLoved itu barkas (bursa bekas) khusus civitas akademika Unsoed — tempat titip jual, jual
-        beli, atau bahkan konsinyasi barang preloved tanpa ribet. Cocok buat kamu yang lagi cari
-        barang second dengan harga bersahabat, atau mau thrift jaket, buku kuliah, sampai
-        elektronik bekas dari sesama mahasiswa. Semua transaksi deal langsung via WhatsApp, tanpa
-        biaya admin.
-      </p>
-
       <div className="pb-4">
         <div className="sm:hidden flex items-center gap-2">
           <FilterSheet />
