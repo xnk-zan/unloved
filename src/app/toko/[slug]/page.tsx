@@ -524,7 +524,7 @@ export default async function TokoPage({ params }: { params: Params }) {
         </div>
       ) : activeCount === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <OtterMascot size={64} className="mb-4 opacity-70" />
+          <OtterMascot pose="lying" size={96} className="mb-4" />
           <h3 className="font-heading text-xl">Rak toko masih kosong</h3>
           <p className="text-text-secondary max-w-sm mt-1">
             {title} belum memajang barang, atau semuanya sudah terjual.

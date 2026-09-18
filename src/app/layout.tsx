@@ -23,7 +23,7 @@ const jakarta = Plus_Jakarta_Sans({
 const SITE_URL = "https://unloved.cloud";
 const DEFAULT_TITLE = "UnLoved — Marketplace Preloved & Karya Mahasiswa Unsoed";
 const DEFAULT_DESCRIPTION =
-  "Katalog barang preloved & karya PMW civitas akademika Unsoed. Deal langsung via WhatsApp, tanpa biaya admin.";
+  "Barkas dan katalog jual beli barang preloved & karya PMW civitas akademika Unsoed. Titip jual, deal langsung via WhatsApp, tanpa biaya admin.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

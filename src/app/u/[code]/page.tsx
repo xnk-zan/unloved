@@ -90,6 +90,7 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
     "@type": "Product",
     name: item.nama_barang,
     description: item.deskripsi ?? undefined,
+    category: item.kategori,
     image: item.foto_urls,
     offers: {
       "@type": "Offer",

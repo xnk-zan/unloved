@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${BASE_URL}/cari`, changeFrequency: "daily", priority: 0.5 },
     { url: `${BASE_URL}/dicari`, changeFrequency: "daily", priority: 0.6 },
+    { url: `${BASE_URL}/tentang`, changeFrequency: "monthly", priority: 0.4 },
     ...itemEntries,
     ...shopEntries,
   ];

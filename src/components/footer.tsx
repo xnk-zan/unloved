@@ -19,6 +19,9 @@ export default function Footer() {
           <Link href="/" className="hover:text-text-primary transition-colors">
             Katalog
           </Link>
+          <Link href="/tentang" className="hover:text-text-primary transition-colors">
+            Tentang
+          </Link>
           <Link href="/jual" className="hover:text-text-primary transition-colors">
             Jual Barang
           </Link>

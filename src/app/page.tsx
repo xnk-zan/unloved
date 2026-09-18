@@ -8,6 +8,7 @@ import FilterSheet from "@/components/filter-sheet";
 import PullToRefresh from "@/components/pull-to-refresh";
 import { Item } from "@/lib/types";
 import { catalogQuery, parseCatalogFilters, PAGE_SIZE } from "@/lib/catalog-query";
+import OtterMascot from "@/components/otter-mascot";
 
 export const revalidate = 60;
 
@@ -24,15 +25,26 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8">
-      <div className="mb-6">
-        <h1 className="font-heading text-2xl md:text-3xl font-semibold text-text-primary">
-          Barang Preloved dari Mahasiswa Unsoed
-        </h1>
-        <p className="text-text-secondary mt-1 max-w-xl">
-          Siklus baik antar-angkatan — hemat biaya kuliah, dukung karya PMW, kampus bebas limbah
-          konsumtif.
-        </p>
+      <div className="mb-6 flex items-start gap-4">
+        <OtterMascot pose="wave" size={72} className="hidden sm:block shrink-0" />
+        <div>
+          <h1 className="font-heading text-2xl md:text-3xl font-semibold text-text-primary">
+            Barang Preloved dari Mahasiswa Unsoed
+          </h1>
+          <p className="text-text-secondary mt-1 max-w-xl">
+            Siklus baik antar-angkatan — hemat biaya kuliah, dukung karya PMW, kampus bebas limbah
+            konsumtif.
+          </p>
+        </div>
       </div>
+
+      <p className="text-text-secondary text-sm max-w-2xl mb-6">
+        UnLoved itu barkas (bursa bekas) khusus civitas akademika Unsoed — tempat titip jual, jual
+        beli, atau bahkan konsinyasi barang preloved tanpa ribet. Cocok buat kamu yang lagi cari
+        barang second dengan harga bersahabat, atau mau thrift jaket, buku kuliah, sampai
+        elektronik bekas dari sesama mahasiswa. Semua transaksi deal langsung via WhatsApp, tanpa
+        biaya admin.
+      </p>
 
       <div className="pb-4">
         <div className="sm:hidden flex items-center gap-2">

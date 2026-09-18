@@ -1,11 +1,16 @@
 import { ImageResponse } from "next/og";
-import { OtterOgSvg } from "@/lib/otter-og";
+import { readFileSync } from "fs";
+import { join } from "path";
 
 export const alt = "UnLoved — Marketplace Preloved & Karya Mahasiswa Unsoed";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function Image() {
+  const logoDataUrl = `data:image/png;base64,${readFileSync(
+    join(process.cwd(), "public/icon-512.png")
+  ).toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -31,7 +36,9 @@ export default async function Image() {
           <div style={{ display: "flex", fontSize: 30, letterSpacing: 4, opacity: 0.75 }}>
             UNLOVED · MARKETPLACE MAHASISWA UNSOED
           </div>
-          <OtterOgSvg size={110} />
+          {/* next/og's ImageResponse renders via Satori, not the DOM — next/image doesn't apply here. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoDataUrl} width={110} height={110} alt="" />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>

@@ -60,7 +60,7 @@ export default async function DicariPage() {
         </p>
       ) : requests.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <OtterMascot size={64} className="mb-4 opacity-70" />
+          <OtterMascot pose="megaphone" size={96} className="mb-4" />
           <h2 className="font-heading text-xl">Belum ada yang lagi nyari</h2>
           <p className="text-text-secondary max-w-sm mt-1">
             Kalau kamu butuh sesuatu dan nggak nemu di katalog, pasang permintaan — siapa tahu ada

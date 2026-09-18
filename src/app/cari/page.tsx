@@ -13,7 +13,8 @@ import VerifiedBadge from "@/components/verified-badge";
 import OtterMascot from "@/components/otter-mascot";
 import type { Item, Profile } from "@/lib/types";
 
-const DESCRIPTION = "Cari barang preloved atau toko mahasiswa Unsoed di katalog UnLoved.";
+const DESCRIPTION =
+  "Cari barang preloved, second, atau toko mahasiswa Unsoed di barkas UnLoved.";
 
 export const metadata: Metadata = {
   title: "Cari Barang",
@@ -92,7 +93,7 @@ export default async function CariPage({ searchParams }: { searchParams: SearchP
         </p>
       ) : nothingFound ? (
         <div className="text-center py-16">
-          <OtterMascot size={64} className="mx-auto mb-4 opacity-70" />
+          <OtterMascot pose="search" size={96} className="mx-auto mb-4" />
           <p className="font-heading text-xl">Tidak ada yang cocok</p>
           <p className="text-text-secondary mt-1">
             Belum ada barang atau toko bernama &ldquo;{q}&rdquo;. Coba kata lain yang lebih umum.
