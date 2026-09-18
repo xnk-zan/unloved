@@ -87,12 +87,29 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const description =
     shop.bio?.trim() ||
     `Lihat barang preloved & karya yang dijual ${shopTitle(shop)}, mahasiswa Unsoed, di UnLoved.`;
-  // The image comes from opengraph-image.tsx, which draws the shop name and
-  // stock count in the seller's own colour — a banner alone says less.
+  // The image itself comes from opengraph-image.tsx (Next picks it up by
+  // file convention), which draws the shop name and stock count in the
+  // seller's own colour — a banner alone says less. It's referenced here too
+  // so `images` isn't empty for crawlers that read the metadata object only.
+  const ogImage = `/toko/${slug}/opengraph-image`;
+
   return {
     title,
     description,
-    openGraph: { title, description, type: "profile" },
+    alternates: { canonical: `/toko/${slug}` },
+    openGraph: {
+      title,
+      description,
+      url: `/toko/${slug}`,
+      images: [{ url: ogImage, width: 1200, height: 630 }],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

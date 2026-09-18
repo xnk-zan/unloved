@@ -41,14 +41,24 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     item.deskripsi ?? ""
   }`.slice(0, 160);
 
+  const images = item.foto_urls?.length ? [{ url: item.foto_urls[0] }] : undefined;
+
   return {
     title,
     description,
+    alternates: { canonical: `/item/${item.id}` },
     openGraph: {
       title,
       description,
-      images: [{ url: item.foto_urls[0] }],
+      url: `/item/${item.id}`,
+      images,
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images,
     },
   };
 }

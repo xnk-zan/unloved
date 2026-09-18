@@ -12,7 +12,15 @@ import ShopStatusBadge from "@/components/shop-status-badge";
 import VerifiedBadge from "@/components/verified-badge";
 import type { Item, Profile } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Cari Barang" };
+const DESCRIPTION = "Cari barang preloved atau toko mahasiswa Unsoed di katalog UnLoved.";
+
+export const metadata: Metadata = {
+  title: "Cari Barang",
+  description: DESCRIPTION,
+  alternates: { canonical: "/cari" },
+  openGraph: { title: "Cari Barang", description: DESCRIPTION, url: "/cari", type: "website" },
+  twitter: { card: "summary_large_image", title: "Cari Barang", description: DESCRIPTION },
+};
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 

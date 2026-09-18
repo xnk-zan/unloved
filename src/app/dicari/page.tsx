@@ -8,10 +8,15 @@ import type { Item } from "@/lib/types";
 
 export const revalidate = 60;
 
+const DESCRIPTION =
+  "Mahasiswa Unsoed yang sedang mencari barang tertentu. Punya barangnya? Tawarkan langsung lewat WhatsApp.";
+
 export const metadata: Metadata = {
   title: "Barang Dicari",
-  description:
-    "Mahasiswa Unsoed yang sedang mencari barang tertentu. Punya barangnya? Tawarkan langsung lewat WhatsApp.",
+  description: DESCRIPTION,
+  alternates: { canonical: "/dicari" },
+  openGraph: { title: "Barang Dicari", description: DESCRIPTION, url: "/dicari", type: "website" },
+  twitter: { card: "summary_large_image", title: "Barang Dicari", description: DESCRIPTION },
 };
 
 export default async function DicariPage() {

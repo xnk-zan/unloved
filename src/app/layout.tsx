@@ -20,14 +20,32 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
+const SITE_URL = "https://unloved.cloud";
+const DEFAULT_TITLE = "UnLoved — Marketplace Preloved & Karya Mahasiswa Unsoed";
+const DEFAULT_DESCRIPTION =
+  "Katalog barang preloved & karya PMW civitas akademika Unsoed. Deal langsung via WhatsApp, tanpa biaya admin.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "UnLoved — Marketplace Preloved & Karya Mahasiswa Unsoed",
+    default: DEFAULT_TITLE,
     template: "%s | UnLoved",
   },
-  description:
-    "Katalog barang preloved & karya PMW civitas akademika Unsoed. Deal langsung via WhatsApp, tanpa biaya admin.",
+  description: DEFAULT_DESCRIPTION,
   appleWebApp: { capable: true, title: "UnLoved", statusBarStyle: "default" },
+  openGraph: {
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "UnLoved",
+    locale: "id_ID",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {
