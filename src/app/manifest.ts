@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "UnLoved — Marketplace Mahasiswa Unsoed",
+    name: "UnLoved - Unsoed Preloved",
     short_name: "UnLoved",
     description:
       "Katalog barang preloved & karya PMW civitas akademika Unsoed. Deal langsung via WhatsApp.",

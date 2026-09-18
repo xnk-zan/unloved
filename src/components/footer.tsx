@@ -9,6 +9,9 @@ export default function Footer() {
           <div className="flex items-center justify-center md:justify-start gap-2">
             <OtterMascot size={24} />
             <span className="font-heading text-lg font-semibold text-text-primary">UnLoved</span>
+            <span className="text-[11px] tracking-wider uppercase text-text-secondary">
+              Unsoed Preloved
+            </span>
           </div>
           <p className="text-sm text-text-secondary mt-1 max-w-md">
             Katalog pajangan barang preloved &amp; karya PMW civitas akademika Unsoed. Transaksi

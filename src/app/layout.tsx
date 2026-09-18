@@ -21,6 +21,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 const SITE_URL = "https://unloved.cloud";
+const BRAND_NAME = "UnLoved - Unsoed Preloved";
 const DEFAULT_TITLE = "UnLoved — Marketplace Preloved & Karya Mahasiswa Unsoed";
 const DEFAULT_DESCRIPTION =
   "Barkas dan katalog jual beli barang preloved & karya PMW civitas akademika Unsoed. Titip jual, deal langsung via WhatsApp, tanpa biaya admin.";
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: DEFAULT_TITLE,
-    template: "%s | UnLoved",
+    template: `%s | ${BRAND_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
   appleWebApp: { capable: true, title: "UnLoved", statusBarStyle: "default" },
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
-    siteName: "UnLoved",
+    siteName: BRAND_NAME,
     locale: "id_ID",
     type: "website",
   },

@@ -27,7 +27,7 @@ export default async function Header() {
               UnLoved
             </span>
             <span className="text-[11px] tracking-wider uppercase text-text-secondary">
-              Marketplace Mahasiswa
+              Unsoed Preloved
             </span>
           </span>
         </Link>
