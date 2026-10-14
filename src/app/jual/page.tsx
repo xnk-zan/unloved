@@ -118,7 +118,7 @@ export default function JualBarangPage() {
   const hargaNumber = Number(form.harga);
 
   return (
-    <div className="max-w-4xl mx-auto w-full px-4 md:px-6 lg:px-10 py-8 grid md:grid-cols-[1.2fr_1fr] gap-8">
+    <div className="max-w-6xl mx-auto w-full px-4 md:px-6 lg:px-10 py-8 grid md:grid-cols-[1.2fr_1fr] lg:grid-cols-[minmax(0,1fr)_380px] gap-8 lg:gap-14">
       <div>
         <h1 className="font-heading text-2xl font-semibold mb-6">Jual Barang Preloved</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -138,6 +138,7 @@ export default function JualBarangPage() {
             />
           </Field>
 
+          <div className="grid lg:grid-cols-2 gap-4">
           <Field label="Kategori" error={errors.kategori}>
             <select
               value={form.kategori}
@@ -153,16 +154,26 @@ export default function JualBarangPage() {
             </select>
           </Field>
 
+          </div>
+
           <Field label="Kondisi" error={errors.kondisi}>
-            <div className="flex flex-col gap-2">
+            <div role="radiogroup" className="flex flex-col lg:flex-row gap-2">
               {KONDISI_LIST.map((k) => (
-                <label key={k} className="flex items-center gap-2 text-sm min-h-[44px]">
+                <label
+                  key={k}
+                  className={`flex-1 flex items-center justify-center rounded-btn border text-sm font-medium min-h-[44px] px-3 cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-dark ${
+                    form.kondisi === k
+                      ? "bg-secondary border-primary-dark text-text-primary"
+                      : "bg-surface border-border text-text-secondary hover:border-text-secondary/50"
+                  }`}
+                >
                   <input
                     type="radio"
                     name="kondisi"
                     value={k}
                     checked={form.kondisi === k}
                     onChange={(e) => updateField("kondisi", e.target.value)}
+                    className="sr-only"
                   />
                   {k}
                 </label>
@@ -243,9 +254,9 @@ export default function JualBarangPage() {
         </form>
       </div>
 
-      <div>
+      <div className="lg:sticky lg:top-28 self-start">
         <h2 className="text-sm font-semibold text-text-secondary mb-2">Preview Kartu Katalog</h2>
-        <div className="bg-surface border border-border rounded-card overflow-hidden shadow-soft max-w-xs">
+        <div className="bg-surface border border-border rounded-card overflow-hidden shadow-soft max-w-xs lg:max-w-none">
           <div className="relative w-full aspect-[4/5] bg-border/20">
             {photos[0] ? (
               // eslint-disable-next-line @next/next/no-img-element

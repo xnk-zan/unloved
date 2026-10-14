@@ -8,7 +8,7 @@ import { Item, ItemStatus, ShopSection } from "@/lib/types";
 import BottomSheet from "@/components/bottom-sheet";
 import SwipeRow from "@/components/swipe-row";
 import { useToast } from "@/components/toast";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatTanggal } from "@/lib/format";
 
 const STATUS_LABEL: Record<ItemStatus, { text: string; tone: string }> = {
   tersedia: { text: "Tersedia", tone: "bg-success/20 text-success" },
@@ -218,7 +218,7 @@ export default function ListingSayaPage() {
   const sold = sellItems.filter((i) => i.status === "terjual");
 
   return (
-    <div className="max-w-4xl mx-auto w-full px-4 md:px-6 lg:px-10 py-8">
+    <div className="max-w-6xl mx-auto w-full px-4 md:px-6 lg:px-10 py-8">
       <h1 className="font-heading text-2xl font-semibold mb-2">Listing Saya</h1>
 
       {sellingItem && (
@@ -269,7 +269,18 @@ export default function ListingSayaPage() {
           )}
 
           {sellItems.length > 0 && (
-            <div className="flex flex-col gap-3">
+            <ListingTable
+              items={sellItems}
+              sections={sections}
+              onSetSection={setSection}
+              onToggleFeatured={toggleFeatured}
+              onSell={setSellingItem}
+              onRemove={remove}
+            />
+          )}
+
+          {sellItems.length > 0 && (
+            <div className="flex flex-col gap-3 lg:hidden">
               {sellItems.map((item) => (
                 <SwipeRow
                   key={item.id}
@@ -533,6 +544,157 @@ function Stat({ label, value }: { label: string; value: number }) {
     <div className="bg-surface border border-border rounded-card p-4 text-center">
       <p className="text-2xl font-heading font-semibold">{value}</p>
       <p className="text-xs text-text-secondary">{label}</p>
+    </div>
+  );
+}
+
+/** Desktop view of the same listings: scannable columns, actions on hover or focus. */
+function ListingTable({
+  items,
+  sections,
+  onSetSection,
+  onToggleFeatured,
+  onSell,
+  onRemove,
+}: {
+  items: Item[];
+  sections: ShopSection[];
+  onSetSection: (id: string, sectionId: string | null) => void;
+  onToggleFeatured: (item: Item) => void;
+  onSell: (item: Item) => void;
+  onRemove: (id: string) => void;
+}) {
+  const actionClass =
+    "text-xs font-semibold px-3 rounded-btn min-h-[36px] whitespace-nowrap transition-colors";
+
+  return (
+    <div className="hidden lg:block overflow-hidden rounded-card border border-border bg-surface">
+      <table className="w-full text-sm">
+        <caption className="sr-only">Daftar barang yang kamu jual</caption>
+        <thead>
+          <tr className="text-left text-xs uppercase tracking-wider text-text-secondary border-b border-border">
+            <th scope="col" className="py-3 pl-4 font-semibold">
+              Barang
+            </th>
+            <th scope="col" className="py-3 font-semibold">
+              Harga
+            </th>
+            <th scope="col" className="py-3 font-semibold">
+              Status
+            </th>
+            <th scope="col" className="py-3 font-semibold">
+              Etalase
+            </th>
+            <th scope="col" className="py-3 font-semibold">
+              Dibuat
+            </th>
+            <th scope="col" className="py-3 pr-4 text-right font-semibold">
+              Aksi
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr
+              key={item.id}
+              className="group border-b border-border last:border-b-0 hover:bg-border/20 focus-within:bg-border/20"
+            >
+              <td className="py-3 pl-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative w-12 h-12 rounded-btn overflow-hidden shrink-0 bg-border/20">
+                    <Image src={item.foto_urls[0]} alt="" fill sizes="48px" className="object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium truncate max-w-[18rem]">{item.nama_barang}</p>
+                    {item.featured_rank !== null && (
+                      <span className="inline-block text-xs px-2 py-0.5 rounded-full mt-0.5 bg-primary/40 text-on-primary font-semibold">
+                        Unggulan
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </td>
+              <td className="py-3 font-semibold text-primary-dark whitespace-nowrap">
+                {formatRupiah(item.harga)}
+              </td>
+              <td className="py-3">
+                <span
+                  className={`inline-block text-xs px-2 py-0.5 rounded-full ${
+                    STATUS_LABEL[item.status].tone
+                  }`}
+                >
+                  {STATUS_LABEL[item.status].text}
+                </span>
+              </td>
+              <td className="py-3">
+                {item.status === "tersedia" ? (
+                  <>
+                    <label htmlFor={`tbl-sec-${item.id}`} className="sr-only">
+                      Etalase untuk {item.nama_barang}
+                    </label>
+                    <select
+                      id={`tbl-sec-${item.id}`}
+                      value={item.section_id ?? ""}
+                      onChange={(e) => onSetSection(item.id, e.target.value || null)}
+                      disabled={sections.length === 0}
+                      className="border border-border rounded-btn px-2 py-1.5 text-xs bg-surface text-text-primary min-h-[36px] max-w-[10rem]"
+                    >
+                      <option value="">
+                        {sections.length === 0 ? "Belum ada etalase" : "Tanpa etalase"}
+                      </option>
+                      {sections.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                ) : (
+                  <span className="text-text-secondary">—</span>
+                )}
+              </td>
+              <td className="py-3 text-text-secondary whitespace-nowrap">
+                {formatTanggal(item.created_at)}
+              </td>
+              <td className="py-3 pr-4">
+                <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                  <Link
+                    href={`/listing-saya/edit/${item.id}`}
+                    className={`${actionClass} inline-flex items-center bg-border/40 hover:bg-border/70`}
+                  >
+                    Edit
+                  </Link>
+                  {item.status === "tersedia" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onToggleFeatured(item)}
+                        className={`${actionClass} border border-border hover:bg-border/30`}
+                      >
+                        {item.featured_rank !== null ? "Lepas unggulan" : "Unggulan"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSell(item)}
+                        className={`${actionClass} bg-secondary/60 hover:bg-secondary`}
+                      >
+                        Terjual
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onRemove(item.id)}
+                    className={`${actionClass} text-warning border border-warning/40 hover:bg-warning/10`}
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { compressImage } from "@/lib/compress-image";
 
 export type PickedPhoto = { file: File; preview: string };
@@ -17,9 +18,19 @@ export default function PhotoPicker({
   error?: string;
   itemName?: string;
 }) {
+  const [dragging, setDragging] = useState(false);
+
   async function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []).slice(0, MAX_PHOTOS - photos.length);
+    const files = Array.from(e.target.files ?? []);
     e.target.value = "";
+    await addFiles(files);
+  }
+
+  async function addFiles(picked: File[]) {
+    // Dropped files bypass the input's accept filter, so check the type here.
+    const files = picked
+      .filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type))
+      .slice(0, MAX_PHOTOS - photos.length);
     if (files.length === 0) return;
 
     const compressed = await Promise.all(files.map((f) => compressImage(f)));
@@ -64,14 +75,33 @@ export default function PhotoPicker({
         </div>
       )}
       {photos.length < MAX_PHOTOS && (
-        <input
-          id="foto"
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/webp"
-          onChange={handleFiles}
-          className="block w-full text-sm border border-border rounded-btn p-2.5 min-h-[44px]"
-        />
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            addFiles(Array.from(e.dataTransfer.files));
+          }}
+          className={`rounded-btn border border-dashed p-2.5 transition-colors ${
+            dragging ? "border-primary-dark bg-primary/20" : "border-border"
+          }`}
+        >
+          <input
+            id="foto"
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleFiles}
+            className="block w-full text-sm min-h-[44px]"
+          />
+          <p className="hidden lg:block text-xs text-text-secondary mt-1">
+            Atau seret foto ke sini.
+          </p>
+        </div>
       )}
       {error && <p className="text-warning text-sm mt-1">{error}</p>}
     </div>

@@ -36,7 +36,7 @@ export default async function PengaturanPage() {
   ]);
 
   return (
-    <div className="max-w-[720px] mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-6">
+    <div className="max-w-[820px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8 flex flex-col gap-6">
       <div>
         <h1 className="font-heading text-2xl md:text-3xl font-semibold text-text-primary">
           Pengaturan

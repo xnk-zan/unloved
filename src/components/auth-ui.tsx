@@ -1,3 +1,4 @@
+import OtterMascot from "@/components/otter-mascot";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const authInputClass =
@@ -18,11 +19,29 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <div className="max-w-sm mx-auto w-full px-4 py-12 sm:py-16">
-      <h1 className="font-heading text-2xl font-semibold text-center mb-1">{title}</h1>
-      {subtitle && <p className="text-text-secondary text-sm text-center mb-8">{subtitle}</p>}
-      {children}
-      {footer && <div className="mt-6 text-center text-sm text-text-secondary">{footer}</div>}
+    <div className="lg:grid lg:grid-cols-2 lg:min-h-[calc(100vh-10rem)]">
+      <aside
+        aria-hidden="true"
+        className="hidden lg:flex flex-col justify-center gap-8 bg-secondary/40 border-r border-border px-16 py-12"
+      >
+        <OtterMascot pose="wave" size={140} />
+        <div>
+          <p className="font-heading text-3xl font-semibold text-text-primary max-w-sm">
+            Barang bekas kakak tingkat, rezeki adik tingkat.
+          </p>
+          <ul className="mt-6 flex flex-col gap-3 text-text-primary/80">
+            <li>Khusus civitas akademika Unsoed</li>
+            <li>Deal langsung lewat WhatsApp</li>
+            <li>Tanpa biaya admin</li>
+          </ul>
+        </div>
+      </aside>
+      <div className="max-w-sm mx-auto w-full px-4 py-12 sm:py-16 lg:flex lg:flex-col lg:justify-center">
+        <h1 className="font-heading text-2xl font-semibold text-center mb-1">{title}</h1>
+        {subtitle && <p className="text-text-secondary text-sm text-center mb-8">{subtitle}</p>}
+        {children}
+        {footer && <div className="mt-6 text-center text-sm text-text-secondary">{footer}</div>}
+      </div>
     </div>
   );
 }
