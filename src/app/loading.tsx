@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8">
+    <div className="container-wide py-8">
       <div className="h-8 w-2/3 max-w-md skeleton rounded-btn mb-3" />
       <div className="h-5 w-1/2 max-w-sm skeleton rounded-btn mb-8" />
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">

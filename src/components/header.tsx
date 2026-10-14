@@ -1,16 +1,24 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import SearchBar from "@/components/search-bar";
-import SignOutButton from "@/components/sign-out-button";
 import ThemeToggle from "@/components/theme-toggle";
 import HeaderShell from "@/components/header-shell";
 import OtterMascot from "@/components/otter-mascot";
+import { AccountMenu, HeaderNav } from "@/components/header-parts";
 
 export default async function Header() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  const { data: profile } = user
+    ? await supabase
+        .from("profiles")
+        .select("nama, shop_name, slug, avatar_url")
+        .eq("id", user.id)
+        .maybeSingle()
+    : { data: null };
 
   return (
     <HeaderShell>
@@ -19,7 +27,7 @@ export default async function Header() {
           Platform kurasi barang preloved &amp; karya mahasiswa Unsoed • Khusus civitas akademika
         </p>
       </div>
-      <div className="h-16 max-w-[1200px] mx-auto px-4 md:px-6 lg:px-10 flex items-center justify-between gap-4">
+      <div className="h-16 container-wide flex items-center gap-4 lg:gap-6">
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <OtterMascot size={36} />
           <span className="flex flex-col">
@@ -32,35 +40,41 @@ export default async function Header() {
           </span>
         </Link>
 
-        <div className="hidden md:flex flex-1 max-w-md">
-          <SearchBar />
+        <HeaderNav />
+
+        <div className="hidden md:flex flex-1 justify-center">
+          <div className="w-full max-w-xl">
+            <SearchBar shortcut />
+          </div>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
+          {/* Between the tab bar (gone at sm) and the header search (from md)
+              there would otherwise be no way to search at all. */}
+          <Link
+            href="/cari"
+            aria-label="Cari barang"
+            className="hidden sm:inline-flex md:hidden items-center justify-center w-11 h-11 rounded-btn text-text-secondary hover:bg-border/40 transition-colors"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M16 16l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </Link>
           <ThemeToggle />
           {/* The tab bar owns these on mobile; repeating them just crowds the header. */}
           <Link
             href="/jual"
-            className="hidden sm:inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors duration-200 min-h-[44px]"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors duration-200 min-h-[44px] mx-1"
           >
             + Jual Barang
           </Link>
           {user ? (
-            <>
-              <Link
-                href="/listing-saya"
-                className="hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors min-h-[44px]"
-              >
-                Pusat Penjual
-              </Link>
-              <Link
-                href="/profil"
-                className="hidden sm:inline-flex items-center px-3 py-2.5 rounded-btn text-sm text-text-secondary hover:bg-border/30 transition-colors min-h-[44px]"
-              >
-                Profil
-              </Link>
-              <SignOutButton />
-            </>
+            <AccountMenu
+              name={profile?.shop_name || profile?.nama || user.email || "Akun"}
+              slug={profile?.slug ?? null}
+              avatarUrl={profile?.avatar_url ?? null}
+            />
           ) : (
             <Link
               href="/login"

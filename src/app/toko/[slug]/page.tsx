@@ -204,7 +204,7 @@ export default async function TokoPage({ params }: { params: Params }) {
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6">
+    <div className="container-wide py-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

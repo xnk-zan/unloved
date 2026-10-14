@@ -24,7 +24,7 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
   const { data: items, count, error } = await catalogQuery(supabase, filters, 0, PAGE_SIZE - 1);
 
   return (
-    <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8">
+    <div className="container-wide py-8">
       <div className="mb-6 flex items-start gap-4">
         <OtterMascot pose="wave" size={72} className="hidden sm:block shrink-0" />
         <div>

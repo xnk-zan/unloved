@@ -74,7 +74,7 @@ export default async function CariPage({ searchParams }: { searchParams: SearchP
   const nothingFound = items.length === 0 && shops.length === 0;
 
   return (
-    <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6">
+    <div className="container-wide py-6">
       <h1 className="font-heading text-2xl font-semibold text-text-primary mb-4">Cari Barang</h1>
 
       <div className="mb-6">

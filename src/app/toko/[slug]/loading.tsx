@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="max-w-[1200px] mx-auto w-full px-4 md:px-6 lg:px-10 py-6" aria-busy="true">
+    <div className="container-wide py-6" aria-busy="true">
       <div className="rounded-card overflow-hidden border border-border mb-8">
         <div className="w-full aspect-[3/1] skeleton" />
         <div className="px-5 pb-5">

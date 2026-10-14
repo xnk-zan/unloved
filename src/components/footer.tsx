@@ -1,47 +1,73 @@
 import Link from "next/link";
 import OtterMascot from "@/components/otter-mascot";
 
+const COLUMNS = [
+  {
+    title: "Jelajah",
+    links: [
+      { href: "/", label: "Katalog" },
+      { href: "/cari", label: "Cari barang & toko" },
+      { href: "/dicari", label: "Barang Dicari" },
+    ],
+  },
+  {
+    title: "Jual",
+    links: [
+      { href: "/jual", label: "Jual Barang" },
+      { href: "/listing-saya", label: "Listing Saya" },
+      { href: "/profil", label: "Toko Saya" },
+    ],
+  },
+  {
+    title: "Bantuan",
+    links: [
+      { href: "/tentang", label: "Tentang UnLoved" },
+      { href: "/install", label: "Install Aplikasi" },
+      { href: "/syarat-dan-ketentuan", label: "Syarat & Ketentuan" },
+    ],
+  },
+];
+
 export default function Footer() {
   return (
-    <footer className="hidden sm:block w-full bg-border/10 border-t border-border mt-16">
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 lg:px-10 py-10 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-        <div>
-          <div className="flex items-center justify-center md:justify-start gap-2">
-            <OtterMascot size={24} />
-            <span className="font-heading text-lg font-semibold text-text-primary">UnLoved</span>
-            <span className="text-[11px] tracking-wider uppercase text-text-secondary">
-              Unsoed Preloved
-            </span>
+    <footer className="hidden sm:block w-full bg-border/10 border-t border-border mt-20">
+      <div className="container-wide py-12 grid gap-10 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+        <div className="max-w-sm">
+          <div className="flex items-center gap-2">
+            <OtterMascot size={32} />
+            <span className="font-heading text-xl font-semibold text-text-primary">UnLoved</span>
           </div>
-          <p className="text-sm text-text-secondary mt-1 max-w-md">
+          <p className="text-sm text-text-secondary mt-3 leading-relaxed">
             Katalog pajangan barang preloved &amp; karya PMW civitas akademika Unsoed. Transaksi
             langsung via WhatsApp, tanpa biaya admin.
           </p>
         </div>
-        <div className="flex items-center gap-4 text-sm text-text-secondary">
-          <Link href="/" className="hover:text-text-primary transition-colors">
-            Katalog
-          </Link>
-          <Link href="/tentang" className="hover:text-text-primary transition-colors">
-            Tentang
-          </Link>
-          <Link href="/jual" className="hover:text-text-primary transition-colors">
-            Jual Barang
-          </Link>
-          <Link href="/dicari" className="hover:text-text-primary transition-colors">
-            Barang Dicari
-          </Link>
-          <Link href="/install" className="hover:text-text-primary transition-colors">
-            Install Aplikasi
-          </Link>
-          <Link href="/syarat-dan-ketentuan" className="hover:text-text-primary transition-colors">
-            Syarat &amp; Ketentuan
-          </Link>
-        </div>
+
+        {COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-3">
+              {column.title}
+            </p>
+            <ul className="flex flex-col">
+              {column.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center min-h-[36px] text-sm text-text-primary/80 hover:text-primary-dark transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <p className="text-center text-xs text-text-secondary pb-6">
-        © {new Date().getFullYear()} UnLoved • Inisiatif Mahasiswa Universitas Jenderal Soedirman
-      </p>
+      <div className="container-wide">
+        <p className="border-t border-border py-6 text-xs text-text-secondary">
+          © {new Date().getFullYear()} UnLoved • Inisiatif Mahasiswa Universitas Jenderal Soedirman
+        </p>
+      </div>
     </footer>
   );
 }
