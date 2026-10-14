@@ -7,6 +7,7 @@ import { Item } from "@/lib/types";
 import { formatRupiah, sellerLabel, toWhatsAppNumber, waItemMessage } from "@/lib/format";
 import VerifiedBadge from "@/components/verified-badge";
 import BottomSheet from "@/components/bottom-sheet";
+import DropdownMenu, { type MenuEntry } from "@/components/dropdown-menu";
 import ShopStatusBadge from "@/components/shop-status-badge";
 import { tapFeedback } from "@/lib/haptics";
 import { shopStatus } from "@/lib/shop-hours";
@@ -26,6 +27,9 @@ export default function ItemCard({ item }: { item: Item }) {
   // contextmenu is what a long press already fires on Android and iOS, so the
   // platform does the timing; a hand-rolled timer would fight it.
   function openMenu(e: React.MouseEvent) {
+    // A mouse keeps the browser's own right-click menu; desktop has the "⋯"
+    // button instead, so hijacking it would only take away "open in new tab".
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
     e.preventDefault();
     tapFeedback(12);
     setMenuOpen(true);
@@ -51,8 +55,32 @@ export default function ItemCard({ item }: { item: Item }) {
     }
   }
 
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/u/${item.short_code}`);
+    } catch {
+      window.prompt("Salin tautan barang ini:", `${window.location.origin}/u/${item.short_code}`);
+    }
+  }
+
+  const menuItems: MenuEntry[] = [
+    { label: "Lihat detail", href: `/u/${item.short_code}` },
+    ...(sold
+      ? []
+      : [
+          {
+            label: "Chat via WhatsApp",
+            href: `https://wa.me/${toWhatsAppNumber(item.wa)}?text=${encodeURIComponent(
+              waItemMessage(sellerName, item.nama_barang, item.harga)
+            )}`,
+            external: true,
+          },
+        ]),
+    { label: "Salin tautan", onSelect: copyLink },
+  ];
+
   return (
-    <>
+    <div className="relative group/card">
       <Link
         href={`/u/${item.short_code}`}
         onContextMenu={openMenu}
@@ -63,7 +91,7 @@ export default function ItemCard({ item }: { item: Item }) {
             src={item.foto_urls[0]}
             alt={item.nama_barang}
             fill
-            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 20vw"
             placeholder="blur"
             blurDataURL={BLUR}
             className={`object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100 ${
@@ -101,6 +129,22 @@ export default function ItemCard({ item }: { item: Item }) {
         </div>
       </Link>
 
+      {/* Sibling of the link, never inside it: a button nested in an anchor is
+          invalid and would navigate on every menu click. Pointer-only devices. */}
+      <DropdownMenu
+        label={`Aksi untuk ${item.nama_barang}`}
+        className="hidden [@media(hover:hover)]:block absolute top-12 right-2.5 z-10 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity"
+        triggerClassName="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface/90 backdrop-blur-sm text-text-primary shadow-soft hover:bg-surface"
+        trigger={
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.7" />
+            <circle cx="12" cy="12" r="1.7" />
+            <circle cx="19" cy="12" r="1.7" />
+          </svg>
+        }
+        items={menuItems}
+      />
+
       <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title={item.nama_barang}>
         <div className="flex flex-col gap-2">
           <Link
@@ -134,6 +178,6 @@ export default function ItemCard({ item }: { item: Item }) {
           </button>
         </div>
       </BottomSheet>
-    </>
+    </div>
   );
 }

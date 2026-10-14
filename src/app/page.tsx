@@ -1,6 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import FilterSidebar from "@/components/filter-sidebar";
+import ActiveFilters from "@/components/active-filters";
+import GuestHero, { HERO_COOKIE } from "@/components/guest-hero";
 import CategoryTabs from "@/components/category-tabs";
 import SortSelect from "@/components/sort-select";
 import CatalogFeed from "@/components/catalog-feed";
@@ -21,12 +25,19 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
   const filters = parseCatalogFilters(sp);
 
   const supabase = await createClient();
-  const { data: items, count, error } = await catalogQuery(supabase, filters, 0, PAGE_SIZE - 1);
+  const [{ data: items, count, error }, { data: auth }, cookieStore] = await Promise.all([
+    catalogQuery(supabase, filters, 0, PAGE_SIZE - 1),
+    supabase.auth.getUser(),
+    cookies(),
+  ]);
+  const showHero = !auth.user && cookieStore.get(HERO_COOKIE)?.value !== "1";
 
   return (
     <div className="container-wide py-8">
+      {showHero && <GuestHero />}
+
       <div className="mb-6 flex items-start gap-4">
-        <OtterMascot pose="wave" size={72} className="hidden sm:block shrink-0" />
+        <OtterMascot pose="wave" size={72} className="hidden sm:block lg:hidden shrink-0" />
         <div>
           <h1 className="font-heading text-2xl md:text-3xl font-semibold text-text-primary">
             Barang Preloved dari Mahasiswa Unsoed
@@ -38,31 +49,45 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
         </div>
       </div>
 
-      <div className="pb-4">
-        <div className="sm:hidden flex items-center gap-2">
-          <FilterSheet />
-          <PullToRefresh />
-        </div>
-        <div className="hidden sm:flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <CategoryTabs />
-          <div className="flex items-center gap-2">
-            <FilterSheet />
-            <SortSelect />
+      <div className="lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-10">
+        <FilterSidebar />
+
+        <div className="min-w-0">
+          <div className="pb-4">
+            <div className="sm:hidden flex items-center gap-2">
+              <FilterSheet />
+              <PullToRefresh />
+            </div>
+            <div className="hidden sm:flex lg:hidden flex-col gap-4">
+              <CategoryTabs />
+              <div className="flex items-center gap-2">
+                <FilterSheet />
+                <SortSelect />
+              </div>
+            </div>
+            <div className="hidden lg:flex items-center justify-between gap-4">
+              <p className="text-sm text-text-secondary" aria-live="polite">
+                {error ? "" : `${count ?? items?.length ?? 0} barang`}
+              </p>
+              <SortSelect />
+            </div>
+            <ActiveFilters />
           </div>
+
+          {error ? (
+            <ErrorState message="Gagal memuat katalog. Coba muat ulang halaman." />
+          ) : !items || items.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <CatalogFeed
+              initialItems={items as Item[]}
+              total={count ?? items.length}
+              filters={filters}
+              sidebar
+            />
+          )}
         </div>
       </div>
-
-      {error ? (
-        <ErrorState message="Gagal memuat katalog. Coba muat ulang halaman." />
-      ) : !items || items.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <CatalogFeed
-          initialItems={items as Item[]}
-          total={count ?? items.length}
-          filters={filters}
-        />
-      )}
     </div>
   );
 }

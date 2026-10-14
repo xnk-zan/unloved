@@ -21,10 +21,13 @@ export default function CatalogFeed({
   initialItems,
   total,
   filters,
+  sidebar = false,
 }: {
   initialItems: Item[];
   total: number;
   filters: CatalogFilters;
+  /** The sidebar takes a column's width, so the grid runs one column fewer. */
+  sidebar?: boolean;
 }) {
   const supabase = createClient();
   const [items, setItems] = useState<Item[]>(initialItems);
@@ -135,9 +138,13 @@ export default function CatalogFeed({
     return () => observer.disconnect();
   }, [loadMore, done]);
 
+  const gridClass = `grid grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6 ${
+    sidebar ? "lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" : "lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+  }`;
+
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+      <div className={gridClass}>
         {items.map((item) => (
           <ItemCard key={item.id} item={item} />
         ))}
@@ -147,7 +154,7 @@ export default function CatalogFeed({
 
       <div className="mt-8 flex flex-col items-center gap-3" aria-live="polite">
         {loading && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6 w-full">
+          <div className={`${gridClass} w-full`}>
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="aspect-[4/5] skeleton rounded-card" />
             ))}
