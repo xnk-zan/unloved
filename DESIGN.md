@@ -155,6 +155,20 @@ Halaman publik penjual di `/toko/[slug]` — alamat yang bisa dibagikan, bukan U
 
 **Dashboard "Toko Saya"** (`/profil`) memakai tata letak bento. Angka uang **wajib** dilabeli estimasi: dihitung dari harga pasang barang terjual, sementara nego di WhatsApp tidak tercatat sistem. Jangan pernah menyebutnya saldo.
 
+## 8b. Desktop (≥ 1024px)
+
+Mobile tetap acuan; desktop menambah, tidak mengganti. Semua pola sentuh (BottomSheet, SwipeRow, tab bar) tetap ada di bawah `lg`.
+
+- **Lebar**: `container-wide` (maks 1536px; padding 16/24/40/48px di base/md/lg/2xl) untuk header, footer, katalog, pencarian, toko. Halaman detail 1320px, form dan tabel penjual `max-w-6xl`.
+- **Header ≥lg**: logo · nav (Katalog, Dicari, Tentang, garis bawah `primary-dark` pada halaman aktif) · pencarian lebar dengan petunjuk `/` · tema · Jual Barang · menu akun (avatar → Toko Saya, Listing Saya, toko publik, Pengaturan, Keluar). Tombol `/` memfokuskan pencarian, Esc melepas fokus.
+- **Katalog**: sidebar filter sticky 264px yang langsung menerapkan pilihan (harga menunggu 600ms setelah berhenti mengetik); chip filter aktif bisa dihapus satu per satu. Di bawah `lg` tetap sheet dengan tombol Terapkan. Kolom grid: 3 / 4 / 5 pada lg / xl / 2xl dengan sidebar, satu lebih banyak tanpa sidebar.
+- **Kartu barang**: tombol "⋯" muncul saat hover/fokus (hanya perangkat `hover: hover`); klik-kanan mouse memakai menu bawaan browser, bottom sheet hanya untuk sentuhan.
+- **Dropdown menu** (`DropdownMenu`): pola menu-button WAI-ARIA, panah/Home/End/Esc, fokus kembali ke pemicu. Radius 12px, `shadow-lift`.
+- **Detail barang**: kolom info sticky, breadcrumb, baris "Barang lain dari penjual", galeri dengan panah, ← →, dan lightbox `<dialog>`.
+- **Penjual**: Listing Saya jadi tabel (aksi muncul saat hover/fokus baris); form jual dua kolom dengan preview kartu sticky, kondisi berupa segmented control, foto bisa di-drag.
+- **Auth**: dua kolom dengan panel maskot di kiri.
+- **Gerak**: transisi halaman hanya fade opasitas 260ms (`template.tsx`); sengaja tanpa transform agar bar `fixed` tidak terpengaruh.
+
 ## 9. Accessibility
 
 - Kontras teks minimal **4.5:1** (3:1 untuk ≥24px atau ≥18.66px bold). Ukur, jangan kira — empat kegagalan pernah lolos ke produksi justru karena tidak pernah dihitung.
