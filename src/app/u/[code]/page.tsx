@@ -13,6 +13,7 @@ import SellerScoreBadge from "@/components/seller-score-badge";
 import ShareButton from "@/components/share-button";
 import { sellerScore } from "@/lib/seller-score";
 import VerifiedBadge from "@/components/verified-badge";
+import ItemCard from "@/components/item-card";
 
 type Params = Promise<{ code: string }>;
 
@@ -85,6 +86,37 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
     : { data: null };
   const score = sellerScore(((ratingRows as { rating: number }[] | null) ?? []).map((r) => r.rating));
 
+  // A failed lookup just drops the row: it is a nicety, not the page's job.
+  const { data: moreRows } = sellerId
+    ? await supabase
+        .from("items")
+        .select(
+          "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)"
+        )
+        .eq("user_id", sellerId)
+        .eq("kind", "jual")
+        .eq("status", "tersedia")
+        .neq("id", item.id)
+        .order("created_at", { ascending: false })
+        .limit(6)
+    : { data: null };
+  const moreItems = (moreRows as Item[] | null) ?? [];
+
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Katalog", item: "https://unloved.cloud/" },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: item.kategori,
+        item: `https://unloved.cloud/?kategori=${encodeURIComponent(item.kategori)}`,
+      },
+      { "@type": "ListItem", position: 3, name: item.nama_barang },
+    ],
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -109,14 +141,38 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
 
   return (
     <div
-      className={`max-w-[1000px] mx-auto w-full px-4 md:px-6 lg:px-10 py-8 grid md:grid-cols-2 gap-8 ${
+      className={`container-wide max-w-[1320px] py-8 ${
         item.status === "tersedia" ? "pb-28 sm:pb-8" : ""
       }`}
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd]) }}
       />
+      <nav aria-label="Jejak halaman" className="hidden sm:block mb-6 text-sm text-text-secondary">
+        <ol className="flex items-center gap-2 min-w-0">
+          <li>
+            <Link href="/" className="hover:text-text-primary transition-colors">
+              Katalog
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link
+              href={`/?kategori=${encodeURIComponent(item.kategori)}`}
+              className="hover:text-text-primary transition-colors"
+            >
+              {item.kategori}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="truncate text-text-primary">
+            {item.nama_barang}
+          </li>
+        </ol>
+      </nav>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(360px,1fr)] gap-8 lg:gap-12">
       <div className="relative">
         <PhotoGallery photos={item.foto_urls} alt={item.nama_barang} />
         {item.status === "terjual" && (
@@ -126,7 +182,7 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-28 self-start">
         <div>
           <span className="inline-block bg-secondary/70 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2">
             {item.kategori}
@@ -254,6 +310,29 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
           <ReportModal itemId={item.id} />
         </div>
       </div>
+
+      </div>
+
+      {moreItems.length > 0 && item.profiles && (
+        <section aria-labelledby="more-heading" className="mt-16">
+          <div className="flex items-end justify-between gap-4 mb-5">
+            <h2 id="more-heading" className="font-heading text-xl md:text-2xl font-semibold">
+              Barang lain dari {sellerName}
+            </h2>
+            <Link
+              href={`/toko/${item.profiles.slug}`}
+              className="text-sm font-medium text-primary-dark underline underline-offset-4 whitespace-nowrap"
+            >
+              Lihat toko
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 lg:gap-6">
+            {moreItems.map((other) => (
+              <ItemCard key={other.id} item={other} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {item.status === "tersedia" && (
         <div className="sm:hidden fixed left-0 right-0 above-tabbar z-40 glass border-t border-border/60 px-4 py-3">
