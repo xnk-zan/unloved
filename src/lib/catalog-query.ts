@@ -118,6 +118,19 @@ export function openRequestsQuery(supabase: SupabaseClient, limit: number) {
   );
 }
 
+/**
+ * Shops whose name matches a search: a query like "UNSOED" or a seller's name
+ * finds nothing among item names alone.
+ */
+export function shopHitsQuery(supabase: SupabaseClient, term: string, limit: number) {
+  return supabase
+    .from("profiles")
+    .select("id, nama, slug, shop_name, avatar_url, email_verified_at, opening_hours, vacation_until")
+    .eq("is_suspended", false)
+    .or(shopSearchFilter(term))
+    .limit(limit);
+}
+
 /** Reads the catalogue filters out of a URL's search params. */
 export function parseCatalogFilters(sp: {
   [key: string]: string | string[] | undefined;

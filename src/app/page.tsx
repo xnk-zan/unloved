@@ -14,12 +14,14 @@ import ItemCard from "@/components/item-card";
 import RequestCard from "@/components/request-card";
 import RetryButton from "@/components/retry-button";
 import OtterMascot from "@/components/otter-mascot";
+import ShopHitRow, { type ShopHit } from "@/components/shop-hit-row";
 import { Item, KATEGORI_LIST, type Kategori } from "@/lib/types";
 import {
   catalogQuery,
   openRequestsQuery,
   parseCatalogFilters,
   recentlySoldQuery,
+  shopHitsQuery,
   PAGE_SIZE,
   type CatalogFilters,
 } from "@/lib/catalog-query";
@@ -53,7 +55,7 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
   // One query per category does double duty: its exact count feeds the rail,
   // its first rows fill that category's shelf. Shelves and their extra queries
   // only exist while browsing.
-  const [feed, perKategori, sold, requests] = await Promise.all([
+  const [feed, perKategori, sold, requests, shopHits] = await Promise.all([
     catalogQuery(supabase, filters, 0, PAGE_SIZE - 1),
     Promise.all(
       KATEGORI_LIST.map((kategori) =>
@@ -62,7 +64,9 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
     ),
     browsing ? recentlySoldQuery(supabase, SHELF_SIZE) : null,
     browsing ? openRequestsQuery(supabase, SHELF_SIZE) : null,
+    filters.q ? shopHitsQuery(supabase, filters.q, 6) : null,
   ]);
+  const shops = (shopHits?.data as ShopHit[] | null | undefined) ?? [];
 
   const { data: items, count, error } = feed;
   const counts = Object.fromEntries(
@@ -79,12 +83,16 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
         <OtterMascot pose="wave" size={72} className="hidden sm:block shrink-0" />
         <div>
           <h1 className="text-2xl md:text-[28px] font-semibold text-text-primary">
-            Barang Preloved dari Mahasiswa Unsoed
+            {filters.q ? `Hasil untuk “${filters.q}”` : "Barang Preloved dari Mahasiswa Unsoed"}
           </h1>
-          <p className="text-text-secondary mt-1 max-w-xl">
-            Siklus baik antar-angkatan — hemat biaya kuliah, dukung karya PMW, kampus bebas limbah
-            konsumtif.
-          </p>
+          {filters.q ? (
+            <p className="text-text-secondary mt-1">{error ? "" : `${resultCount} barang`}</p>
+          ) : (
+            <p className="text-text-secondary mt-1 max-w-xl">
+              Siklus baik antar-angkatan — hemat biaya kuliah, dukung karya PMW, kampus bebas
+              limbah konsumtif.
+            </p>
+          )}
         </div>
       </div>
 
@@ -124,6 +132,21 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
             </div>
             <ActiveFilters />
           </div>
+
+          {shops.length > 0 && (
+            <section aria-labelledby="shop-hits-heading" className="mb-8">
+              <h2 id="shop-hits-heading" className="text-lg font-semibold text-text-primary mb-3">
+                Toko ({shops.length})
+              </h2>
+              <ul className="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                {shops.map((shop) => (
+                  <li key={shop.id}>
+                    <ShopHitRow shop={shop} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {browsing && !error && (
             <div className="hidden lg:flex flex-col gap-12 mb-12">
@@ -183,7 +206,7 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
           {error ? (
             <ErrorState />
           ) : !items || items.length === 0 ? (
-            <EmptyState filtered={!browsing} />
+            <EmptyState filtered={!browsing} searched={Boolean(filters.q)} />
           ) : (
             <CatalogFeed
               initialItems={items as Item[]}
@@ -198,7 +221,7 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
   );
 }
 
-function EmptyState({ filtered }: { filtered: boolean }) {
+function EmptyState({ filtered, searched }: { filtered: boolean; searched: boolean }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <OtterMascot pose="search" size={160} className="mb-4" />
@@ -219,11 +242,12 @@ function EmptyState({ filtered }: { filtered: boolean }) {
             Atur ulang filter
           </Link>
         )}
+        {/* Nobody selling it yet: asking for it is the useful next step. */}
         <Link
-          href="/jual"
+          href={searched ? "/dicari/baru" : "/jual"}
           className="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold px-5 rounded-btn transition-colors min-h-[44px]"
         >
-          Jual Barang
+          {searched ? "Pasang Permintaan" : "Jual Barang"}
         </Link>
       </div>
     </div>
