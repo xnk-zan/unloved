@@ -9,6 +9,8 @@ import VerifiedBadge from "@/components/verified-badge";
 import BottomSheet from "@/components/bottom-sheet";
 import DropdownMenu, { type MenuEntry } from "@/components/dropdown-menu";
 import ShopStatusBadge from "@/components/shop-status-badge";
+import SaveButton from "@/components/save-button";
+import { useFavorites } from "@/components/favorites-provider";
 import { tapFeedback } from "@/lib/haptics";
 import { shopStatus } from "@/lib/shop-hours";
 
@@ -20,6 +22,10 @@ export default function ItemCard({ item }: { item: Item }) {
   const sold = item.status === "terjual";
   // Faculty first: buyers meet sellers on campus, so "FEB" says more than a regency.
   const place = item.profiles?.fakultas || item.profiles?.kabupaten;
+  const views = item.view_count ?? 0;
+  const soldBySeller = item.profiles?.sold_count ?? 0;
+  const favorites = useFavorites();
+  const saved = favorites.ids.has(item.id);
 
   // contextmenu is what a long press already fires on Android and iOS, so the
   // platform does the timing; a hand-rolled timer would fight it.
@@ -116,14 +122,30 @@ export default function ItemCard({ item }: { item: Item }) {
           <h3 className="mt-0.5 text-sm font-normal text-text-primary leading-snug line-clamp-2 min-h-[2.5em] group-hover:underline underline-offset-2 decoration-border">
             {item.nama_barang}
           </h3>
-          <p className="mt-2 text-xs text-text-secondary truncate" suppressHydrationWarning>
-            {place ? `${place} · ` : ""}
-            {timeAgo(item.created_at)}
+          <p className="mt-2 text-xs text-text-secondary flex items-center gap-1 min-w-0">
+            <span className="truncate" suppressHydrationWarning>
+              {place ? `${place} · ` : ""}
+              {timeAgo(item.created_at)}
+            </span>
+            {views > 0 && (
+              <span className="shrink-0 inline-flex items-center gap-0.5" title={`Dilihat ${views} kali`}>
+                <span aria-hidden="true">·</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span className="sr-only">Dilihat</span>
+                {views}
+              </span>
+            )}
           </p>
           {item.profiles && (
             <p className="mt-1 text-xs text-text-secondary flex items-center gap-1 min-w-0">
               <span className="truncate">{sellerName}</span>
               {item.profiles.email_verified_at && <VerifiedBadge />}
+              {soldBySeller > 0 && (
+                <span className="shrink-0 whitespace-nowrap">· Terjual {soldBySeller}</span>
+              )}
             </p>
           )}
         </div>
@@ -131,9 +153,15 @@ export default function ItemCard({ item }: { item: Item }) {
 
       {/* Sibling of the link, never inside it: a button nested in an anchor is
           invalid and would navigate on every menu click. Pointer-only devices. */}
+      <SaveButton
+        itemId={item.id}
+        itemName={item.nama_barang}
+        className="absolute top-0.5 right-0.5 z-10"
+      />
+
       <DropdownMenu
         label={`Aksi untuk ${item.nama_barang}`}
-        className="hidden [@media(hover:hover)]:block absolute top-2.5 right-2.5 z-10 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity"
+        className="hidden [@media(hover:hover)]:block absolute top-12 right-2.5 z-10 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity"
         triggerClassName="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface/90 backdrop-blur-sm text-text-primary shadow-soft hover:bg-surface"
         trigger={
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -168,6 +196,14 @@ export default function ItemCard({ item }: { item: Item }) {
               Chat penjual via WhatsApp
             </a>
           )}
+
+          <button
+            type="button"
+            onClick={() => favorites.toggle(item.id)}
+            className="pressable w-full text-left px-4 py-3 rounded-btn border border-border text-sm font-medium text-text-primary min-h-[44px] flex items-center"
+          >
+            {saved ? "Hapus dari simpanan" : "Simpan barang"}
+          </button>
 
           <button
             type="button"

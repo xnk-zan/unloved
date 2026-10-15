@@ -7,6 +7,7 @@ import CategoryIcon from "@/components/category-icon";
 import OtterMascot from "@/components/otter-mascot";
 import { buildCatalogHref, readDraft } from "@/components/filter-fields";
 import { KATEGORI_LIST, type Kategori } from "@/lib/types";
+import { useFavorites } from "@/components/favorites-provider";
 
 const rowClass =
   "flex items-center gap-3 min-h-10 px-3 rounded-btn text-sm transition-colors";
@@ -28,6 +29,7 @@ export default function CatalogRail({
   const searchParams = useSearchParams();
   const draft = readDraft(searchParams);
   const browsingAll = !draft.kategori;
+  const savedCount = useFavorites().ids.size;
 
   return (
     <aside
@@ -43,6 +45,13 @@ export default function CatalogRail({
           <CategoryIcon name="Semua" />
           <span className="flex-1">Jelajahi semua</span>
           <span className="text-xs tabular-nums text-text-secondary">{total}</span>
+        </Link>
+        <Link href="/disimpan" className={`${rowClass} ${idleClass}`}>
+          <CategoryIcon name="Disimpan" />
+          <span className="flex-1">Disimpan</span>
+          {savedCount > 0 && (
+            <span className="text-xs tabular-nums text-text-secondary">{savedCount}</span>
+          )}
         </Link>
         <Link href="/dicari" className={`${rowClass} ${idleClass}`}>
           <CategoryIcon name="Dicari" />

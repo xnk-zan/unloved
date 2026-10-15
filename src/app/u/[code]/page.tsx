@@ -23,7 +23,7 @@ async function getItem(code: string) {
   const { data } = await supabase
     .from("items")
     .select(
-      "*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)"
+      "*, profiles(id, nama, slug, shop_name, wa_template, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan, sold_count)"
     )
     .eq("short_code", code)
     // A want-to-buy post has no seller-listing page of its own; it lives on
@@ -196,7 +196,8 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
         </div>
 
         <div className="flex items-center flex-wrap gap-x-3 gap-y-2 text-sm text-text-secondary">
-          <span className="bg-border/30 px-2.5 py-1 rounded-md">{item.kondisi}</span>
+          <span className="bg-secondary px-2.5 py-1 rounded-md">{item.kondisi}</span>
+          {(item.view_count ?? 0) > 0 && <span>Dilihat {item.view_count} kali</span>}
           {item.profiles && (
             <span className="flex items-center gap-1.5">
               Penjual:{" "}
@@ -209,6 +210,9 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
               {item.profiles.email_verified_at && <VerifiedBadge />}
               <ShopStatusBadge status={status} />
               <SellerScoreBadge score={score} quiet />
+              {(item.profiles.sold_count ?? 0) > 0 && (
+                <span className="whitespace-nowrap">· Terjual {item.profiles.sold_count}</span>
+              )}
             </span>
           )}
         </div>

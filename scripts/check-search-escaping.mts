@@ -3,7 +3,7 @@
 // throw — it silently truncates the filter or turns a character the buyer typed
 // into a wildcard, so the failure mode is wrong results, not an error.
 import assert from "node:assert/strict";
-import { ilikeOrValue, itemSearchFilter, shopSearchFilter } from "../src/lib/catalog-query.ts";
+import { ilikeOrValue, shopSearchFilter } from "../src/lib/catalog-query.ts";
 
 // Plain text is wrapped and quoted, nothing else.
 assert.equal(ilikeOrValue("jaket"), '"%jaket%"');
@@ -27,11 +27,8 @@ assert.equal(ilikeOrValue('say "hi"'), '"%say \\"hi\\"%"');
 // Parentheses are reserved in the or() grammar and must survive quoting.
 assert.equal(ilikeOrValue("kaos (baru)"), '"%kaos (baru)%"');
 
-// Both helpers put the same escaped value on every column they search.
-assert.equal(
-  itemSearchFilter("buku, diktat"),
-  'nama_barang.ilike."%buku, diktat%",deskripsi.ilike."%buku, diktat%"'
-);
+// The shop helper puts the same escaped value on every column it searches.
+// (Item search runs through the search_items() RPC, which needs no escaping.)
 assert.equal(shopSearchFilter("XNK"), 'nama.ilike."%XNK%",shop_name.ilike."%XNK%"');
 
 /** Walks the string the way PostgREST does: a backslash escapes the next char. */

@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { itemSearchFilter, shopHitsQuery } from "@/lib/catalog-query";
+import { shopHitsQuery } from "@/lib/catalog-query";
 import { pushFront, readList, writeList, RECENT_SEARCHES_KEY } from "@/lib/local-list";
 import { sellerLabel } from "@/lib/format";
 import { KATEGORI_LIST, TAG_GROUPS } from "@/lib/types";
@@ -85,12 +85,13 @@ export default function SearchBar({
     const timer = setTimeout(async () => {
       const supabase = createClient();
       const [itemResult, shopResult] = await Promise.all([
+        // Same typo-tolerant matcher as the results page, so a suggestion never
+        // promises something the search then fails to find.
         supabase
-          .from("items")
+          .rpc("search_items", { term })
           .select("id, nama_barang, short_code")
           .eq("status", "tersedia")
           .eq("kind", "jual")
-          .or(itemSearchFilter(term))
           .order("created_at", { ascending: false })
           .limit(5),
         shopHitsQuery(supabase, term, 3),
@@ -99,7 +100,7 @@ export default function SearchBar({
       if (id !== requestId.current) return;
       // Suggestions are a shortcut; on failure the field still submits a full search.
       setRemote([
-        ...(itemResult.data ?? []).map((item) => ({
+        ...((itemResult.data ?? []) as { id: string; nama_barang: string; short_code: string }[]).map((item) => ({
           id: `item-${item.id}`,
           group: "Barang" as const,
           label: item.nama_barang,

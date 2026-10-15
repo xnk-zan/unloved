@@ -5,6 +5,7 @@ import BottomSheet from "@/components/bottom-sheet";
 import { tapFeedback } from "@/lib/haptics";
 
 const LINKS = [
+  { href: "/disimpan", label: "Disimpan" },
   { href: "/tentang", label: "Tentang UnLoved" },
   { href: "/dicari", label: "Barang Dicari" },
   { href: "/install", label: "Install Aplikasi" },

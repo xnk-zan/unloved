@@ -4,8 +4,8 @@
 // handful of shades anyone thought to try by eye.
 import assert from "node:assert/strict";
 
-const WARM_DARK = "#2D2A26";
-const WARM_LIGHT = "#F5F0EA";
+const WARM_DARK = "#18181B";
+const WARM_LIGHT = "#FAFAFA";
 const AA_NORMAL = 4.5;
 
 const channels = (hex) =>

@@ -6,6 +6,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import BottomNav from "@/components/bottom-nav";
 import ToastProvider from "@/components/toast";
+import FavoritesProvider from "@/components/favorites-provider";
 import ServiceWorkerRegistrar from "@/components/sw-register";
 import JsonLd from "@/components/json-ld";
 
@@ -73,10 +74,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background text-text-primary font-body">
         <JsonLd />
         <ToastProvider>
-          <Header />
-          <main className="flex-1 w-full pt-20 pb-tabbar sm:pb-0">{children}</main>
-          <Footer />
-          <BottomNav />
+          <FavoritesProvider>
+            <Header />
+            <main className="flex-1 w-full pt-20 pb-tabbar sm:pb-0">{children}</main>
+            <Footer />
+            <BottomNav />
+          </FavoritesProvider>
         </ToastProvider>
         <ServiceWorkerRegistrar />
         <Analytics />

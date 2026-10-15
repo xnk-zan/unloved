@@ -5,6 +5,7 @@ import ThemeToggle from "@/components/theme-toggle";
 import HeaderShell from "@/components/header-shell";
 import OtterMascot from "@/components/otter-mascot";
 import { AccountMenu, HeaderNav } from "@/components/header-parts";
+import SavedLink from "@/components/saved-link";
 
 export default async function Header() {
   const supabase = await createClient();
@@ -57,6 +58,7 @@ export default async function Header() {
             </svg>
           </Link>
           <ThemeToggle />
+          <SavedLink />
           {/* The tab bar owns these on mobile; repeating them just crowds the header. */}
           <Link
             href="/jual"

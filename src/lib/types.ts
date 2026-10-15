@@ -81,6 +81,8 @@ export type Profile = {
   jurusan: string | null;
   email_verified_at: string | null;
   is_suspended: boolean;
+  /** Listings marked terjual, kept current by a trigger; never client-writable. */
+  sold_count?: number;
   is_admin: boolean;
   created_at: string;
 };
@@ -144,6 +146,8 @@ export type Item = {
   section_id: string | null;
   featured_rank: number | null;
   created_at: string;
+  /** Unique visitors per day, counted by record_item_view(). */
+  view_count?: number;
   profiles?:
     | (Pick<Profile, "id" | "nama" | "email_verified_at"> &
         Partial<
@@ -158,6 +162,7 @@ export type Item = {
             | "kecamatan"
             | "fakultas"
             | "jurusan"
+            | "sold_count"
           >
         >)
     | null;

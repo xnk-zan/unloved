@@ -56,7 +56,7 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
   // One query per category does double duty: its exact count feeds the rail,
   // its first rows fill that category's shelf. Shelves and their extra queries
   // only exist while browsing.
-  const [feed, perKategori, sold, requests, shopHits] = await Promise.all([
+  const [feed, perKategori, sold, requests, popular, shopHits] = await Promise.all([
     catalogQuery(supabase, filters, 0, PAGE_SIZE - 1),
     Promise.all(
       KATEGORI_LIST.map((kategori) =>
@@ -65,9 +65,14 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
     ),
     browsing ? recentlySoldQuery(supabase, SHELF_SIZE) : null,
     browsing ? openRequestsQuery(supabase, SHELF_SIZE) : null,
+    browsing ? catalogQuery(supabase, { sort: "populer" }, 0, SHELF_SIZE - 1) : null,
     filters.q ? shopHitsQuery(supabase, filters.q, 6) : null,
   ]);
   const shops = (shopHits?.data as ShopHit[] | null | undefined) ?? [];
+  // Zero views is not "most viewed"; before anyone has looked, the shelf waits.
+  const popularItems = ((popular?.data as Item[] | null | undefined) ?? []).filter(
+    (item) => (item.view_count ?? 0) > 0
+  );
 
   const { data: items, count, error } = feed;
   const counts = Object.fromEntries(
@@ -152,6 +157,18 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
           {browsing && !error && (
             <div className="hidden lg:flex flex-col gap-12 mb-12">
               <RecentlyViewedRow />
+
+              {popularItems.length > 0 && (
+                <ItemRow
+                  title="Paling dilihat"
+                  icon={<OtterMascot pose="megaphone" size={40} />}
+                  href="/?sort=populer"
+                >
+                  {popularItems.map((item) => (
+                    <ItemCard key={item.id} item={item} />
+                  ))}
+                </ItemRow>
+              )}
 
               {requests?.data && requests.data.length > 0 && (
                 <ItemRow

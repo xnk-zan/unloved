@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { jakartaToday } from "@/lib/shop-hours";
+// Relative, not "@/": scripts/check-search-escaping.mts imports this file with plain node.
+import { jakartaToday } from "./shop-hours.ts";
 
 export const PAGE_SIZE = 20;
 
 /** Everything an ItemCard reads, embedded profile included. */
 export const ITEM_CARD_SELECT =
-  "*, profiles!inner(id, nama, shop_name, slug, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)";
+  "*, profiles!inner(id, nama, shop_name, slug, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan, sold_count)";
 
 export type CatalogFilters = {
   kategori?: string;
@@ -34,17 +35,6 @@ export function ilikeOrValue(term: string) {
   return `"${pattern.replace(/[\\"]/g, (ch) => `\\${ch}`)}"`;
 }
 
-/**
- * The or() filter matching a search term against an item's name and
- * description. Tags are deliberately not searched as text: they are a closed
- * list, so a tag is reached by tapping it, which sets an exact `tag` filter
- * rather than a substring match that would let "Tas" hit "Alat Tulis".
- */
-export function itemSearchFilter(term: string) {
-  const value = ilikeOrValue(term);
-  return `nama_barang.ilike.${value},deskripsi.ilike.${value}`;
-}
-
 /** The or() filter matching a search term against a seller's name and shop name. */
 export function shopSearchFilter(term: string) {
   const value = ilikeOrValue(term);
@@ -65,9 +55,13 @@ export function catalogQuery(
   // A holidaying seller is flagged on the card, not filtered out: hiding the
   // items breaks every listing link already shared in a WhatsApp group.
   // !inner stays so the card can count on an embedded profile being there.
-  let query = supabase
-    .from("items")
-    .select(ITEM_CARD_SELECT, { count: "exact" })
+  // A search runs through search_items(), which returns item rows, so the
+  // embed, filters and paging below apply to it unchanged.
+  let query = (
+    filters.q
+      ? supabase.rpc("search_items", { term: filters.q }, { count: "exact" }).select(ITEM_CARD_SELECT)
+      : supabase.from("items").select(ITEM_CARD_SELECT, { count: "exact" })
+  )
     .eq("status", "tersedia")
     // Want-to-buy posts live in the same table pointing the other way; the
     // catalogue is the sell side of the marketplace.
@@ -81,9 +75,8 @@ export function catalogQuery(
   if (filters.fakultas) query = query.eq("profiles.fakultas", filters.fakultas);
   if (filters.hargaMin !== undefined) query = query.gte("harga", filters.hargaMin);
   if (filters.hargaMax !== undefined) query = query.lte("harga", filters.hargaMax);
-  if (filters.q) query = query.or(itemSearchFilter(filters.q));
-
-  if (filters.sort === "harga-rendah") query = query.order("harga", { ascending: true });
+  if (filters.sort === "populer") query = query.order("view_count", { ascending: false });
+  else if (filters.sort === "harga-rendah") query = query.order("harga", { ascending: true });
   else if (filters.sort === "harga-tinggi") query = query.order("harga", { ascending: false });
   else query = query.order("created_at", { ascending: false });
 

@@ -11,6 +11,7 @@ import {
 
 export const SORTS = [
   { value: "terbaru", label: "Terbaru" },
+  { value: "populer", label: "Paling dilihat" },
   { value: "harga-rendah", label: "Harga Terendah" },
   { value: "harga-tinggi", label: "Harga Tertinggi" },
 ] as const;
