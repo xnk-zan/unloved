@@ -24,7 +24,7 @@ export default async function Header() {
   return (
     <HeaderShell>
       <div className="h-16 container-wide flex items-center gap-4 lg:gap-6">
-        <Link href="/" className="flex items-center gap-2 shrink-0">
+        <Link href="/" className="flex items-center gap-2 shrink-0 min-h-[44px]">
           <OtterMascot size={36} />
           <span className="flex flex-col">
             <span className="text-lg font-bold tracking-tight text-text-primary leading-tight">

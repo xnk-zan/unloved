@@ -5,6 +5,7 @@ import ItemCard from "@/components/item-card";
 import { createClient } from "@/lib/supabase/server";
 import { catalogQuery } from "@/lib/catalog-query";
 import { KATEGORI_LIST, type Item } from "@/lib/types";
+import CategoryIcon from "@/components/category-icon";
 
 const TITLE = "UnLoved — Barkas Online Khusus Mahasiswa Unsoed";
 const DESCRIPTION =
@@ -44,7 +45,8 @@ const primaryButton =
 export default async function LandingPage() {
   const supabase = await createClient();
   // A failed fetch just hides the strip; the page still sells itself without it.
-  const { data } = await catalogQuery(supabase, {}, 0, 5);
+  // Five: exactly one row of the five-column desktop grid.
+  const { data } = await catalogQuery(supabase, {}, 0, 4);
   const latest = (data as Item[] | null) ?? [];
 
   return (
@@ -120,8 +122,11 @@ export default async function LandingPage() {
             <Link
               key={kategori}
               href={`/?kategori=${encodeURIComponent(kategori)}`}
-              className="rounded-card border border-border bg-surface hover:border-primary-dark hover:-translate-y-0.5 hover:shadow-lift transition-[transform,box-shadow,border-color] duration-[260ms] px-4 py-8 text-center font-heading text-lg font-medium min-h-[44px] flex items-center justify-center motion-reduce:hover:translate-y-0"
+              className="group rounded-card border border-border bg-surface hover:border-primary-dark hover:-translate-y-0.5 hover:shadow-lift transition-[transform,box-shadow,border-color] duration-[260ms] px-4 py-7 text-center text-base font-semibold min-h-[44px] flex flex-col items-center justify-center gap-3 motion-reduce:hover:translate-y-0"
             >
+              <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-secondary text-text-primary group-hover:bg-accent group-hover:text-primary-dark transition-colors">
+                <CategoryIcon name={kategori} size={22} />
+              </span>
               {kategori}
             </Link>
           ))}

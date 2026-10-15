@@ -89,7 +89,9 @@ export default function SearchBar({
         // promises something the search then fails to find.
         supabase
           .rpc("search_items", { term })
-          .select("id, nama_barang, short_code")
+          // created_at must be selected to order by it: on an RPC result,
+          // PostgREST sorts the projected columns, not the underlying table.
+          .select("id, nama_barang, short_code, created_at")
           .eq("status", "tersedia")
           .eq("kind", "jual")
           .order("created_at", { ascending: false })
