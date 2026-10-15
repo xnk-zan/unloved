@@ -34,7 +34,7 @@ export default function CatalogRail({
   return (
     <aside
       aria-label="Navigasi katalog"
-      className="hidden lg:flex flex-col gap-6 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-3 -mr-3 pb-6 [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent]"
+      className="hidden lg:flex flex-col gap-6 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-3 -mr-3 pb-6 [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] [mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)]"
     >
       <nav aria-label="Marketplace" className="flex flex-col gap-0.5">
         <Link

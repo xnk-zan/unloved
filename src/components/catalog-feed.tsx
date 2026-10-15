@@ -157,7 +157,14 @@ export default function CatalogFeed({
 
       <div ref={sentinel} aria-hidden="true" className="h-px" />
 
-      <div className="mt-8 flex flex-col items-center gap-3" aria-live="polite">
+      {/* Margin only when there is something to show; an empty status row was
+          adding dead space between a finished grid and the footer. */}
+      <div
+        className={`flex flex-col items-center gap-3 ${
+          loading || error || !done || items.length > PAGE_SIZE ? "mt-8" : ""
+        }`}
+        aria-live="polite"
+      >
         {loading && (
           <div className={`${gridClass} w-full`}>
             {Array.from({ length: 4 }).map((_, i) => (

@@ -87,6 +87,11 @@ export default function ItemCard({ item }: { item: Item }) {
       <Link
         href={`/u/${item.short_code}`}
         onContextMenu={openMenu}
+        // Otherwise the link's name is every badge and line run together
+        // ("BaruRp 130.000Kaos…"); this reads in the order a buyer decides.
+        aria-label={`${item.nama_barang}, ${formatRupiah(item.harga)}, ${item.kondisi}${
+          sold ? ", terjual" : ""
+        }${place ? `, ${place}` : ""}`}
         className="group flex flex-col bg-surface rounded-card overflow-hidden border border-border shadow-soft transition-[box-shadow,transform] duration-[260ms] ease-[var(--ease-standard)] hover:shadow-lift hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 [-webkit-touch-callout:none]"
       >
         {/* Square frame on a neutral backdrop: seller photos arrive in every

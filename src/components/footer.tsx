@@ -30,7 +30,7 @@ const COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="hidden sm:block w-full bg-border/10 border-t border-border mt-20">
+    <footer className="hidden sm:block w-full bg-border/10 border-t border-border mt-12">
       <div className="container-wide py-12 grid gap-10 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
         <div className="max-w-sm">
           <div className="flex items-center gap-2">

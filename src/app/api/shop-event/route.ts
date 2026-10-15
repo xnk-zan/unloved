@@ -3,6 +3,10 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { jakartaToday } from "@/lib/shop-hours";
 
+// Server-only: the counting RPCs ignore any call without it, so the counters
+// can only move through this route, never straight from the public API.
+const BEACON_SECRET = process.env.EVENT_BEACON_SECRET ?? "";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KINDS = new Set(["view", "wa"]);
 
@@ -33,7 +37,12 @@ export async function POST(request: Request) {
 
   const supabase = await createClient();
   // A missed count is not worth surfacing; the caller is a fire-and-forget beacon.
-  await supabase.rpc("record_shop_event", { shop: shopId, visitor, event_kind: kind });
+  await supabase.rpc("record_shop_event", {
+    shop: shopId,
+    visitor,
+    event_kind: kind,
+    secret: BEACON_SECRET,
+  });
 
   return new NextResponse(null, { status: 204 });
 }
