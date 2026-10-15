@@ -15,6 +15,7 @@ import RequestCard from "@/components/request-card";
 import RetryButton from "@/components/retry-button";
 import OtterMascot from "@/components/otter-mascot";
 import ShopHitRow, { type ShopHit } from "@/components/shop-hit-row";
+import RecentlyViewedRow from "@/components/recently-viewed-row";
 import { Item, KATEGORI_LIST, type Kategori } from "@/lib/types";
 import {
   catalogQuery,
@@ -150,6 +151,8 @@ export default async function KatalogPage({ searchParams }: { searchParams: Sear
 
           {browsing && !error && (
             <div className="hidden lg:flex flex-col gap-12 mb-12">
+              <RecentlyViewedRow />
+
               {requests?.data && requests.data.length > 0 && (
                 <ItemRow
                   title="Ada yang lagi nyari"

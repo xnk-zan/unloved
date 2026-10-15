@@ -14,6 +14,7 @@ import ShareButton from "@/components/share-button";
 import { sellerScore } from "@/lib/seller-score";
 import VerifiedBadge from "@/components/verified-badge";
 import ItemCard from "@/components/item-card";
+import ItemViewPing from "@/components/item-view-ping";
 
 type Params = Promise<{ code: string }>;
 
@@ -149,6 +150,7 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd]) }}
       />
+      <ItemViewPing itemId={item.id} />
       <nav aria-label="Jejak halaman" className="hidden sm:block mb-6 text-sm text-text-secondary">
         <ol className="flex items-center gap-2 min-w-0">
           <li>
