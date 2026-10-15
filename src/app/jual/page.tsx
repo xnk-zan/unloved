@@ -163,7 +163,7 @@ export default function JualBarangPage() {
                   key={k}
                   className={`flex-1 flex items-center justify-center rounded-btn border text-sm font-medium min-h-[44px] px-3 cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-dark ${
                     form.kondisi === k
-                      ? "bg-secondary border-primary-dark text-text-primary"
+                      ? "bg-accent border-primary-dark text-primary-dark"
                       : "bg-surface border-border text-text-secondary hover:border-text-secondary/50"
                   }`}
                 >
@@ -254,10 +254,10 @@ export default function JualBarangPage() {
         </form>
       </div>
 
-      <div className="lg:sticky lg:top-28 self-start">
+      <div className="lg:sticky lg:top-24 self-start">
         <h2 className="text-sm font-semibold text-text-secondary mb-2">Preview Kartu Katalog</h2>
         <div className="bg-surface border border-border rounded-card overflow-hidden shadow-soft max-w-xs lg:max-w-none">
-          <div className="relative w-full aspect-[4/5] bg-border/20">
+          <div className="relative w-full aspect-square bg-secondary">
             {photos[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -270,18 +270,18 @@ export default function JualBarangPage() {
                 Belum ada foto
               </div>
             )}
-            {form.kategori && (
-              <span className="absolute top-2.5 left-2.5 bg-secondary/90 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold">
-                {form.kategori}
+            {form.kondisi && (
+              <span className="absolute bottom-2.5 left-2.5 bg-surface/90 text-text-primary px-2 py-0.5 rounded-md text-[11px] font-medium">
+                {form.kondisi}
               </span>
             )}
           </div>
           <div className="p-3">
-            <p className="font-heading text-base font-medium line-clamp-2">
-              {form.nama_barang || "Nama barang"}
-            </p>
-            <p className="text-base font-semibold text-primary-dark mt-1">
+            <p className="text-base font-bold text-primary-dark tabular-nums">
               {hargaNumber > 0 ? formatRupiah(hargaNumber) : "Rp 0"}
+            </p>
+            <p className="mt-0.5 text-sm text-text-primary leading-snug line-clamp-2">
+              {form.nama_barang || "Nama barang"}
             </p>
           </div>
         </div>

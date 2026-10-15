@@ -53,7 +53,7 @@ export default function TagPicker({
                     disabled={!picked && full}
                     className={`pressable min-h-[44px] px-3.5 rounded-btn text-sm font-medium border transition-colors disabled:opacity-40 ${
                       picked
-                        ? "bg-secondary border-primary-dark text-text-primary"
+                        ? "bg-accent border-primary-dark text-primary-dark"
                         : "bg-surface border-border text-text-secondary"
                     }`}
                   >

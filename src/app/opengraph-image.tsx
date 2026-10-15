@@ -20,8 +20,8 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#E8B4B8",
-          color: "#2D2A26",
+          background: "#B5485A",
+          color: "#FFFFFF",
           padding: 72,
           fontFamily: "sans-serif",
         }}

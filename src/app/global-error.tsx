@@ -7,22 +7,22 @@
  * that does not run on this page, and a whole blocking script is more machinery
  * than a page this rare deserves.
  *
- * `primary` and `on-primary` do not invert between themes (DESIGN.md), so the
- * button keeps one pair of colours in both.
+ * The button keeps the light-theme primary pair in both themes: white on deep
+ * rose passes AA against either background.
  */
 const THEME_CSS = `
   :root {
     color-scheme: light;
-    --bg: #FFFBF8;
-    --ink: #2D2A26;
-    --ink-muted: #6B6560;
+    --bg: #F7F7F8;
+    --ink: #18181B;
+    --ink-muted: #6B6B73;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
-      --bg: #14120F;
-      --ink: #F5F0EA;
-      --ink-muted: #A8A099;
+      --bg: #0F0F11;
+      --ink: #FAFAFA;
+      --ink-muted: #A1A1AA;
     }
   }
 `;
@@ -51,9 +51,9 @@ export default function GlobalError({
             onClick={reset}
             className="font-semibold px-5 py-2.5"
             style={{
-              background: "#E8B4B8",
-              color: "#2D2A26",
-              borderRadius: 12,
+              background: "#B5485A",
+              color: "#FFFFFF",
+              borderRadius: 10,
               minHeight: 44,
             }}
           >

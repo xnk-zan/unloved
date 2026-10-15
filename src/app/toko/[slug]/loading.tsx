@@ -13,7 +13,7 @@ export default function Loading() {
       <div className="h-7 w-44 skeleton rounded-btn mb-4" />
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="aspect-[4/5] skeleton rounded-card" />
+          <div key={i} className="aspect-square skeleton rounded-card" />
         ))}
       </div>
       <span className="sr-only">Memuat toko</span>

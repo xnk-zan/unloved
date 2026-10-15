@@ -1,8 +1,8 @@
 // Sellers pick any colour they like, so readability cannot come from a curated
 // list any more — it has to be computed.
 
-const WARM_DARK = "#2D2A26";
-const WARM_LIGHT = "#F5F0EA";
+const INK_DARK = "#18181B";
+const INK_LIGHT = "#FAFAFA";
 
 function channels(hex: string) {
   const h = hex.replace("#", "");
@@ -26,13 +26,13 @@ export const AA_NORMAL = 4.5;
 /**
  * Ink that stays readable on `bg` for any colour a seller can pick.
  *
- * The warm inks are tried first so most shops keep the house palette, but they
+ * The house inks are tried first so most shops keep the house palette, but they
  * both fail against mid-tones — pure grey 50% reaches only ~3.6:1 either way.
  * Black and white are the fallback because the worst case across the entire
  * colour space is 4.58:1, which clears AA; nothing softer can promise that.
  */
 export function readableInk(bg: string) {
-  const candidates = [WARM_DARK, WARM_LIGHT, "#000000", "#FFFFFF"];
+  const candidates = [INK_DARK, INK_LIGHT, "#000000", "#FFFFFF"];
   const passing = candidates.find((ink) => contrastRatio(ink, bg) >= AA_NORMAL);
   if (passing) return passing;
 

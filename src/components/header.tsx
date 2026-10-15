@@ -22,19 +22,14 @@ export default async function Header() {
 
   return (
     <HeaderShell>
-      <div className="hidden sm:block bg-border/20 py-1 text-center border-b border-border/40">
-        <p className="text-xs font-medium text-text-secondary">
-          Platform kurasi barang preloved &amp; karya mahasiswa Unsoed • Khusus civitas akademika
-        </p>
-      </div>
       <div className="h-16 container-wide flex items-center gap-4 lg:gap-6">
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <OtterMascot size={36} />
           <span className="flex flex-col">
-            <span className="font-heading text-xl font-semibold text-text-primary leading-tight">
+            <span className="text-lg font-bold tracking-tight text-text-primary leading-tight">
               UnLoved
             </span>
-            <span className="text-[11px] tracking-wider uppercase text-text-secondary">
+            <span className="text-[11px] font-medium tracking-wide uppercase text-text-secondary">
               Unsoed Preloved
             </span>
           </span>
@@ -65,7 +60,7 @@ export default async function Header() {
           {/* The tab bar owns these on mobile; repeating them just crowds the header. */}
           <Link
             href="/jual"
-            className="hidden sm:inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn shadow-soft transition-colors duration-200 min-h-[44px] mx-1"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-4 py-2.5 rounded-btn transition-colors duration-200 min-h-[44px] mx-1"
           >
             + Jual Barang
           </Link>

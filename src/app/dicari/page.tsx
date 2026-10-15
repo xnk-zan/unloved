@@ -103,7 +103,7 @@ function RequestRow({ request }: { request: Item }) {
           <span className="inline-block bg-secondary/70 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2">
             {request.kategori}
           </span>
-          <h2 className="font-heading text-lg font-medium text-text-primary">
+          <h2 className="font-heading text-lg font-semibold text-text-primary">
             {request.nama_barang}
           </h2>
           <p className="text-text-secondary text-sm mt-0.5">

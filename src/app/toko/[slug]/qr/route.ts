@@ -15,7 +15,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     type: "svg",
     errorCorrectionLevel: "M",
     margin: 2,
-    color: { dark: "#2D2A26", light: "#FFFBF8" },
+    color: { dark: "#18181B", light: "#FFFFFF" },
   });
 
   return new NextResponse(svg, {

@@ -243,7 +243,7 @@ function FilterChip({
         full ? "w-full text-left" : ""
       } ${
         active
-          ? "bg-secondary border-primary-dark text-text-primary"
+          ? "bg-accent border-primary-dark text-primary-dark"
           : "bg-surface border-border text-text-secondary hover:border-text-secondary/50"
       }`}
     >

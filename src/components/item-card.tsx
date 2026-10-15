@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Item } from "@/lib/types";
-import { formatRupiah, sellerLabel, toWhatsAppNumber, waItemMessage } from "@/lib/format";
+import { formatRupiah, sellerLabel, timeAgo, toWhatsAppNumber, waItemMessage } from "@/lib/format";
 import VerifiedBadge from "@/components/verified-badge";
 import BottomSheet from "@/components/bottom-sheet";
 import DropdownMenu, { type MenuEntry } from "@/components/dropdown-menu";
@@ -12,17 +12,14 @@ import ShopStatusBadge from "@/components/shop-status-badge";
 import { tapFeedback } from "@/lib/haptics";
 import { shopStatus } from "@/lib/shop-hours";
 
-// A warm 1px placeholder: photos are remote, so next/image cannot generate one
-// at build time, and an empty box popping into an image is what causes the jolt.
-const BLUR =
-  "data:image/gif;base64,R0lGODlhAQABAPAAAOXe2P///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
-
 export default function ItemCard({ item }: { item: Item }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const sellerName = sellerLabel(item.profiles);
   const status = shopStatus(item.profiles ?? {});
   const sold = item.status === "terjual";
+  // Faculty first: buyers meet sellers on campus, so "FEB" says more than a regency.
+  const place = item.profiles?.fakultas || item.profiles?.kabupaten;
 
   // contextmenu is what a long press already fires on Android and iOS, so the
   // platform does the timing; a hand-rolled timer would fight it.
@@ -86,42 +83,45 @@ export default function ItemCard({ item }: { item: Item }) {
         onContextMenu={openMenu}
         className="group flex flex-col bg-surface rounded-card overflow-hidden border border-border shadow-soft transition-[box-shadow,transform] duration-[260ms] ease-[var(--ease-standard)] hover:shadow-lift hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 [-webkit-touch-callout:none]"
       >
-        <div className="relative w-full aspect-[4/5] bg-border/20 overflow-hidden">
+        {/* Square frame on a neutral backdrop: seller photos arrive in every
+            ratio, and one fixed shape is what makes the grid read as orderly. */}
+        <div className="relative w-full aspect-square bg-secondary overflow-hidden">
           <Image
             src={item.foto_urls[0]}
             alt={item.nama_barang}
             fill
             sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 20vw"
-            placeholder="blur"
-            blurDataURL={BLUR}
             className={`object-cover transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100 ${
               sold ? "opacity-55" : ""
             }`}
           />
-          <span className="absolute top-2.5 left-2.5 bg-secondary/90 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur-sm">
-            {item.kategori}
-          </span>
-          <span className="absolute bottom-2.5 left-2.5 bg-surface/85 backdrop-blur-sm text-text-secondary px-2 py-0.5 rounded-md text-xs">
-            {item.kondisi}
-          </span>
-          <span className="absolute top-2.5 right-2.5">
+          <span className="absolute top-2.5 left-2.5">
             {/* A sold item's opening hours are beside the point. */}
             {sold ? (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-surface/90 backdrop-blur-sm text-text-secondary">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-surface/90 backdrop-blur-sm text-text-primary">
                 Terjual
               </span>
             ) : (
               <ShopStatusBadge status={status} onPhoto />
             )}
           </span>
+          <span className="absolute bottom-2.5 left-2.5 bg-surface/90 backdrop-blur-sm text-text-primary px-2 py-0.5 rounded-md text-[11px] font-medium">
+            {item.kondisi}
+          </span>
         </div>
-        <div className="p-3 flex flex-col gap-1">
-          <h3 className="font-heading text-base font-medium leading-snug line-clamp-2 group-hover:text-primary-dark transition-colors">
+        <div className="p-3 flex flex-col">
+          <p className="text-base font-bold text-primary-dark tabular-nums">
+            {formatRupiah(item.harga)}
+          </p>
+          <h3 className="mt-0.5 text-sm font-normal text-text-primary leading-snug line-clamp-2 min-h-[2.5em] group-hover:underline underline-offset-2 decoration-border">
             {item.nama_barang}
           </h3>
-          <p className="text-base font-semibold text-primary-dark">{formatRupiah(item.harga)}</p>
+          <p className="mt-2 text-xs text-text-secondary truncate" suppressHydrationWarning>
+            {place ? `${place} · ` : ""}
+            {timeAgo(item.created_at)}
+          </p>
           {item.profiles && (
-            <p className="text-xs text-text-secondary flex items-center gap-1 min-w-0">
+            <p className="mt-1 text-xs text-text-secondary flex items-center gap-1 min-w-0">
               <span className="truncate">{sellerName}</span>
               {item.profiles.email_verified_at && <VerifiedBadge />}
             </p>
@@ -133,7 +133,7 @@ export default function ItemCard({ item }: { item: Item }) {
           invalid and would navigate on every menu click. Pointer-only devices. */}
       <DropdownMenu
         label={`Aksi untuk ${item.nama_barang}`}
-        className="hidden [@media(hover:hover)]:block absolute top-12 right-2.5 z-10 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity"
+        className="hidden [@media(hover:hover)]:block absolute top-2.5 right-2.5 z-10 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity"
         triggerClassName="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface/90 backdrop-blur-sm text-text-primary shadow-soft hover:bg-surface"
         trigger={
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

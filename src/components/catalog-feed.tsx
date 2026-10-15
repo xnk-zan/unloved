@@ -156,7 +156,7 @@ export default function CatalogFeed({
         {loading && (
           <div className={`${gridClass} w-full`}>
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-[4/5] skeleton rounded-card" />
+              <div key={i} className="aspect-square skeleton rounded-card" />
             ))}
           </div>
         )}

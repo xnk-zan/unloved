@@ -58,7 +58,7 @@ function SidebarBody() {
   return (
     <aside
       aria-label="Filter katalog"
-      className="hidden lg:block sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto pr-3 -mr-3"
+      className="hidden lg:block sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-3 -mr-3"
     >
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-heading text-lg font-semibold">Filter</h2>

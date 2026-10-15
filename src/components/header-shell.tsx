@@ -42,7 +42,7 @@ export default function HeaderShell({ children }: { children: React.ReactNode })
 
   return (
     <header
-      className={`glass fixed top-0 left-0 right-0 z-50 border-b border-border/60 pt-safe
+      className={`bg-surface fixed top-0 left-0 right-0 z-50 border-b border-border pt-safe
         transition-transform duration-[260ms] ease-[var(--ease-standard)]
         ${hidden ? "-translate-y-full sm:translate-y-0" : "translate-y-0"}`}
     >

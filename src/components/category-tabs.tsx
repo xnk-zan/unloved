@@ -22,7 +22,7 @@ export default function CategoryTabs() {
         type="button"
         onClick={() => setCategory("")}
         className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
-          active === "" ? "bg-secondary text-text-primary" : "bg-surface border border-border text-text-secondary"
+          active === "" ? "bg-accent text-primary-dark" : "bg-surface border border-border text-text-secondary"
         }`}
       >
         Semua
@@ -33,7 +33,7 @@ export default function CategoryTabs() {
           type="button"
           onClick={() => setCategory(kat)}
           className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
-            active === kat ? "bg-secondary text-text-primary" : "bg-surface border border-border text-text-secondary"
+            active === kat ? "bg-accent text-primary-dark" : "bg-surface border border-border text-text-secondary"
           }`}
         >
           {kat}

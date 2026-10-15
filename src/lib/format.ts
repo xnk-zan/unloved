@@ -61,3 +61,25 @@ export function waShopMessage(sellerName: string) {
 export function waOfferMessage(requesterName: string, itemName: string) {
   return `Halo kak ${requesterName}, saya lihat kamu lagi cari "${itemName}" di UnLoved. Kebetulan saya punya, boleh dibahas?`;
 }
+
+const AGO_STEPS: [seconds: number, unit: string][] = [
+  [60 * 60 * 24 * 365, "tahun"],
+  [60 * 60 * 24 * 30, "bulan"],
+  [60 * 60 * 24 * 7, "minggu"],
+  [60 * 60 * 24, "hari"],
+  [60 * 60, "jam"],
+  [60, "menit"],
+];
+
+/**
+ * "2 jam lalu". Hand-rolled rather than Intl.RelativeTimeFormat: Node and the
+ * browser ship different ICU data, and "2 jam yang lalu" on the server against
+ * "2 jam lalu" in the browser is a hydration mismatch on every card.
+ */
+export function timeAgo(iso: string, now: number = Date.now()) {
+  const seconds = Math.max(0, (now - new Date(iso).getTime()) / 1000);
+  for (const [size, unit] of AGO_STEPS) {
+    if (seconds >= size) return `${Math.floor(seconds / size)} ${unit} lalu`;
+  }
+  return "baru saja";
+}

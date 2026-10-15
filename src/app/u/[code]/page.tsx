@@ -182,7 +182,7 @@ export default async function ItemDetailPage({ params }: { params: Params }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-4 lg:sticky lg:top-28 self-start">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-24 self-start">
         <div>
           <span className="inline-block bg-secondary/70 text-text-primary px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2">
             {item.kategori}

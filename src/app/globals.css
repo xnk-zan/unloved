@@ -28,12 +28,12 @@
   --color-accent-clay: var(--accent-clay);
   --color-accent-ink: var(--accent-ink);
 
-  --font-heading: var(--font-fraunces);
-  --font-body: var(--font-jakarta);
+  --font-heading: var(--font-geist);
+  --font-body: var(--font-geist);
 
-  --radius-btn: 12px;
-  --radius-card: 20px;
-  --radius-sheet: 28px;
+  --radius-btn: 10px;
+  --radius-card: 14px;
+  --radius-sheet: 20px;
 
   --shadow-soft: 0 1px 2px var(--shade-a), 0 4px 12px var(--shade-b);
   --shadow-lift: 0 2px 4px var(--shade-a), 0 12px 32px var(--shade-c);
@@ -43,22 +43,24 @@
 
 :root {
   color-scheme: light;
-  --bg: #fffbf8;
+  --bg: #f7f7f8;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --primary: #e8b4b8;
-  --primary-hover: #dda1a6;
-  /* The primary surface stays light rose in both themes, so its ink must NOT
-     follow --ink, or dark mode puts cream on light rose. */
-  --on-primary: #2d2a26;
-  --primary-ink: #9e5560;
-  --secondary: #b8d8c8;
-  --accent: #c9c4e8;
-  --success: #39724e;
+  --primary: #b5485a;
+  --primary-hover: #9e3b4c;
+  /* Light theme: white on the deep rose. Dark theme flips the primary to a
+     light rose, so its ink flips to near-black there. */
+  --on-primary: #ffffff;
+  /* One step deeper than --primary: the rose tint behind active chips would
+     drop #b5485a below 4.5:1. */
+  --primary-ink: #a33f51;
+  --secondary: #f4f4f5;
+  --accent: #f8e7ea;
+  --success: #2f6b46;
   --warning: #a34527;
-  --ink: #2d2a26;
-  --ink-muted: #6b6560;
-  --border: #e5ded8;
+  --ink: #18181b;
+  --ink-muted: #6b6b73;
+  --border: #e4e4e7;
   --whatsapp: #25d366;
   --whatsapp-ink: #0b1f14;
 
@@ -68,12 +70,12 @@
   --accent-amber: #efd3a3;
   --accent-sky: #afd0e8;
   --accent-clay: #e2bfa8;
-  --accent-ink: #2d2a26;
+  --accent-ink: #18181b;
 
-  --shade-a: rgba(45, 42, 38, 0.04);
-  --shade-b: rgba(45, 42, 38, 0.06);
-  --shade-c: rgba(45, 42, 38, 0.1);
-  --skeleton-sheen: #f0ebe6;
+  --shade-a: rgba(24, 24, 27, 0.04);
+  --shade-b: rgba(24, 24, 27, 0.06);
+  --shade-c: rgba(24, 24, 27, 0.1);
+  --skeleton-sheen: #f4f4f5;
 
   --dur-fast: 180ms;
   --dur-base: 260ms;
@@ -93,18 +95,20 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #14120f;
-    --surface: #1e1b17;
-    --surface-raised: #272320;
-    --primary-hover: #f0c4c8;
-    --primary-ink: #e8b4b8;
-    --secondary: #2e4438;
-    --accent: #3a3552;
+    --bg: #0f0f11;
+    --surface: #18181b;
+    --surface-raised: #1f1f23;
+    --primary: #f08a9b;
+    --primary-hover: #f4a3b0;
+    --on-primary: #18181b;
+    --primary-ink: #f08a9b;
+    --secondary: #27272a;
+    --accent: #3a1f25;
     --success: #8fcba0;
     --warning: #e8a490;
-    --ink: #f5f0ea;
-    --ink-muted: #a8a099;
-    --border: #332e29;
+    --ink: #fafafa;
+    --ink-muted: #a1a1aa;
+    --border: #27272a;
 
     --accent-rose: #4a2e31;
     --accent-sage: #2e4438;
@@ -112,12 +116,12 @@
     --accent-amber: #4a3a1e;
     --accent-sky: #22394a;
     --accent-clay: #46332a;
-    --accent-ink: #f5f0ea;
+    --accent-ink: #fafafa;
 
     --shade-a: rgba(0, 0, 0, 0.3);
     --shade-b: rgba(0, 0, 0, 0.4);
     --shade-c: rgba(0, 0, 0, 0.5);
-    --skeleton-sheen: #332e29;
+    --skeleton-sheen: #323238;
   }
 }
 
@@ -126,18 +130,20 @@
      scrollbars) are painted by the browser, not by these tokens. Without this
      they stay light on a dark page. */
   color-scheme: dark;
-  --bg: #14120f;
-  --surface: #1e1b17;
-  --surface-raised: #272320;
-  --primary-hover: #f0c4c8;
-  --primary-ink: #e8b4b8;
-  --secondary: #2e4438;
-  --accent: #3a3552;
+  --bg: #0f0f11;
+  --surface: #18181b;
+  --surface-raised: #1f1f23;
+  --primary: #f08a9b;
+  --primary-hover: #f4a3b0;
+  --on-primary: #18181b;
+  --primary-ink: #f08a9b;
+  --secondary: #27272a;
+  --accent: #3a1f25;
   --success: #8fcba0;
   --warning: #e8a490;
-  --ink: #f5f0ea;
-  --ink-muted: #a8a099;
-  --border: #332e29;
+  --ink: #fafafa;
+  --ink-muted: #a1a1aa;
+  --border: #27272a;
 
   --accent-rose: #4a2e31;
   --accent-sage: #2e4438;
@@ -145,12 +151,12 @@
   --accent-amber: #4a3a1e;
   --accent-sky: #22394a;
   --accent-clay: #46332a;
-  --accent-ink: #f5f0ea;
+  --accent-ink: #fafafa;
 
   --shade-a: rgba(0, 0, 0, 0.3);
   --shade-b: rgba(0, 0, 0, 0.4);
   --shade-c: rgba(0, 0, 0, 0.5);
-  --skeleton-sheen: #332e29;
+  --skeleton-sheen: #323238;
 }
 
 body {
@@ -166,10 +172,27 @@ h3,
   font-family: var(--font-heading);
 }
 
-/* Apple tightens tracking as type grows; below ~28px it hurts legibility. */
+/* Preflight resets headings to 400, which in Geist reads like body text. In the
+   base layer so an explicit weight utility still wins. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-heading {
+    font-weight: 600;
+  }
+}
+
+/* Geist is drawn for UI sizes; headings read tighter and more deliberate
+   with negative tracking, body text stays at the default. */
 h1,
 .text-display {
-  letter-spacing: -0.021em;
+  letter-spacing: -0.02em;
+}
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
 *:focus-visible {

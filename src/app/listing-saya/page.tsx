@@ -322,7 +322,7 @@ export default function ListingSayaPage() {
                         {STATUS_LABEL[item.status].text}
                       </span>
                       {item.featured_rank !== null && (
-                        <span className="inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1 bg-primary/40 text-on-primary font-semibold">
+                        <span className="inline-block text-xs px-2 py-0.5 rounded-full mt-1 ml-1 bg-accent text-primary-dark font-semibold">
                           Unggulan
                         </span>
                       )}
@@ -607,7 +607,7 @@ function ListingTable({
                   <div className="min-w-0">
                     <p className="font-medium truncate max-w-[18rem]">{item.nama_barang}</p>
                     {item.featured_rank !== null && (
-                      <span className="inline-block text-xs px-2 py-0.5 rounded-full mt-0.5 bg-primary/40 text-on-primary font-semibold">
+                      <span className="inline-block text-xs px-2 py-0.5 rounded-full mt-0.5 bg-accent text-primary-dark font-semibold">
                         Unggulan
                       </span>
                     )}

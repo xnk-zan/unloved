@@ -256,7 +256,7 @@ export default function AdminDashboard({
                     </Link>
                     {u.email_verified_at && <VerifiedBadge />}
                     {u.is_admin && (
-                      <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-primary/30 font-semibold">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-accent text-primary-dark font-semibold">
                         admin
                       </span>
                     )}

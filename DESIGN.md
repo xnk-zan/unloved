@@ -8,10 +8,10 @@ Implementasi teknisnya ada di satu tempat: blok `@theme inline` dan `:root` di `
 
 ## 1. Visual Theme & Atmosphere
 
-- **Mood**: hangat, ramah, dipercaya — transaksi antar mahasiswa yang komunitasnya saling kenal.
-- **Arah desain**: bahasa visual Apple — spasi lega, radius besar, bayangan berlapis halus, hierarki tipografi tegas, gerak singkat dengan easing khas. Yang diadopsi adalah *struktur dan kualitas rasa*-nya, bukan palet abu Apple.
-- **Identitas dipertahankan**: palet hangat pastel dan heading serif Fraunces tetap. UnLoved tidak boleh terasa seperti toko korporat.
-- **Bukan**: tidak neon, tidak padat seperti Shopee/Tokopedia, tidak ramai promo.
+- **Mood**: rapi, dipercaya, profesional — marketplace sungguhan, tapi tetap terasa milik komunitas mahasiswa.
+- **Arah desain**: netral lebih dulu. Latar dan permukaan abu dingin/putih, tinta hampir hitam, **satu** aksen deep rose untuk aksi, harga, dan status aktif. Hierarki dibangun lewat ukuran dan bobot, bukan warna. Referensi tata letak: Facebook Marketplace.
+- **Identitas**: rose UnLoved tetap jadi aksen, dan maskot berang-berang muncul di empty state, CTA, dan header seksi — bukan di setiap elemen.
+- **Bukan**: tidak neon, tidak padat seperti Shopee/Tokopedia, tidak ramai promo, tidak ada banner iklan.
 
 ## 2. Arsitektur Token
 
@@ -33,45 +33,50 @@ Setiap pasangan di bawah **sudah diukur**, bukan dikira. Minimum WCAG AA 4.5:1 u
 
 | Token | Hex | Peran | Kontras |
 |---|---|---|---|
-| `background` | `#FFFBF8` | Latar halaman | — |
-| `surface` | `#FFFFFF` | Latar card | — |
-| `text-primary` | `#2D2A26` | Teks utama | 14.28:1 di surface |
-| `text-secondary` | `#6B6560` | Teks sekunder | 5.74:1 di surface |
-| `primary` | `#E8B4B8` | Latar tombol utama | — |
-| `primary-hover` | `#DDA1A6` | Hover tombol | 6.61:1 dengan `on-primary` |
-| `on-primary` | `#2D2A26` | Tinta di atas `primary` | 7.92:1 |
-| `primary-dark` | `#9E5560` | **Warna teks** — harga, tautan | 5.35:1 di surface |
-| `secondary` | `#B8D8C8` | Badge kategori | 9.31:1 dengan text-primary |
-| `accent` | `#C9C4E8` | Dekorasi non-krusial | — |
-| `success` | `#39724E` | Status tersedia, badge verifikasi | 5.69:1 di surface, 4.61:1 di tint sage |
-| `warning` | `#A34527` | Error, status terjual, tombol hapus | 6.11:1 di surface; putih di atasnya 6.11:1 |
-| `border` | `#E5DED8` | Garis, outline input | — |
+| `background` | `#F7F7F8` | Latar halaman | — |
+| `surface` | `#FFFFFF` | Latar card, header | — |
+| `text-primary` | `#18181B` | Teks utama | 16.55:1 di background |
+| `text-secondary` | `#6B6B73` | Teks sekunder | 4.93:1 di background, 5.28:1 di surface, 4.81:1 di secondary |
+| `primary` | `#B5485A` | Latar tombol utama | — |
+| `primary-hover` | `#9E3B4C` | Hover tombol | 6.6:1 dengan `on-primary` |
+| `on-primary` | `#FFFFFF` | Tinta di atas `primary` | 5.2:1 |
+| `primary-dark` | `#A33F51` | **Warna teks** — harga, tautan, chip aktif | 6.2:1 di surface, 5.79:1 di background, 5.2:1 di `accent` |
+| `secondary` | `#F4F4F5` | Tint netral: latar foto, pill, chip | 16.12:1 dengan text-primary |
+| `accent` | `#F8E7EA` | Tint rose: latar chip/kategori aktif | — |
+| `success` | `#2F6B46` | Status tersedia, badge verifikasi | 6.34:1 di surface, 5.77:1 di secondary |
+| `warning` | `#A34527` | Error, tombol hapus | 6.11:1 di surface; putih di atasnya 6.11:1 |
+| `border` | `#E4E4E7` | Garis, outline input | — |
 | `whatsapp` | `#25D366` | Latar tombol WhatsApp | — |
 | `whatsapp-ink` | `#0B1F14` | **Tinta di tombol WhatsApp** | 8.68:1 |
+
+`primary-dark` sengaja satu langkah lebih gelap dari `primary`: di atas tint `accent`, `#B5485A` hanya 4.36:1.
 
 ### Mode gelap
 
 | Token | Hex | Kontras |
 |---|---|---|
-| `background` | `#14120F` | — |
-| `surface` | `#1E1B17` | — |
-| `surface-raised` | `#272320` | — |
-| `text-primary` | `#F5F0EA` | 15.14:1 |
-| `text-secondary` | `#A8A099` | 6.66:1 |
-| `primary-dark` | `#E8B4B8` | 9.52:1 |
-| `primary-hover` | `#F0C4C8` | — |
-| `secondary` | `#2E4438` | — |
-| `success` | `#8FCBA0` | 9.16:1 |
-| `warning` | `#E8A490` | 8.29:1 |
-| `border` | `#332E29` | — |
+| `background` | `#0F0F11` | — |
+| `surface` | `#18181B` | — |
+| `surface-raised` | `#1F1F23` | — |
+| `text-primary` | `#FAFAFA` | 18.34:1 di background |
+| `text-secondary` | `#A1A1AA` | 7.47:1 di background, 5.81:1 di secondary |
+| `primary` | `#F08A9B` | — |
+| `on-primary` | `#18181B` | 7.44:1 |
+| `primary-dark` | `#F08A9B` | 7.44:1 di surface, 6.28:1 di `accent` |
+| `secondary` | `#27272A` | — |
+| `accent` | `#3A1F25` | — |
+| `success` | `#8FCBA0` | 7.96:1 di secondary |
+| `warning` | `#E8A490` | 8.56:1 di surface |
+| `border` | `#27272A` | — |
 
-`primary`, `on-primary`, `whatsapp`, dan `whatsapp-ink` **tidak berubah** antar tema: latar rose dan hijau WhatsApp tetap terang di kedua mode, jadi tintanya harus tetap gelap.
+`primary` **ikut membalik**: deep rose dengan tinta putih di mode terang, rose terang dengan tinta hampir hitam di mode gelap. Karena itu tombol utama selalu `bg-primary text-on-primary`, tidak pernah `text-text-primary`. `whatsapp` dan `whatsapp-ink` tidak berubah antar tema.
 
 ### Aturan wajib
 
-1. Warna pastel (`primary`, `secondary`, `accent`) hanya untuk **latar**, tidak pernah jadi warna teks. Untuk teks beraksen pakai `primary-dark`.
-2. Elemen yang latarnya **tidak ikut membalik** antar tema wajib memakai tinta yang juga tidak membalik (`on-primary`, `whatsapp-ink`). Memakai `text-primary` di sana menghasilkan krem di atas rose terang — 1.59:1.
-3. Tombol WhatsApp memakai hijau brand asli `#25D366` supaya instan dikenali; kontras dicapai lewat tinta gelap, bukan dengan mengubah hijaunya.
+1. Tint (`secondary`, `accent`) hanya untuk **latar**. Teks beraksen pakai `primary-dark`.
+2. Elemen di atas `primary` wajib memakai `on-primary`.
+3. Tombol WhatsApp memakai hijau brand asli `#25D366`; kontras dicapai lewat tinta gelap, bukan dengan mengubah hijaunya.
+4. Satu aksen. Jangan menambah warna aksi kedua; status pakai `success`/`warning`.
 
 ### Warna aksen toko
 
@@ -86,30 +91,30 @@ Enam pilihan terkurasi untuk halaman toko. Semuanya sudah lolos di kedua mode (t
 | `sky` | `#AFD0E8` | `#22394A` |
 | `clay` | `#E2BFA8` | `#46332A` |
 
-Tinta di atas tint aksen memakai `accent-ink`, yang ikut membalik bersama tint-nya: `#2D2A26` di mode terang, `#F5F0EA` di mode gelap. **Setiap tint aksen wajib punya varian gelap** — kalau satu warna dibiarkan terang sementara tintanya membalik jadi krem, hasilnya 1.59:1.
+Tinta di atas tint aksen memakai `accent-ink`, yang ikut membalik bersama tint-nya: `#18181B` di mode terang, `#FAFAFA` di mode gelap. **Setiap tint aksen wajib punya varian gelap** — kalau satu warna dibiarkan terang sementara tintanya membalik jadi krem, hasilnya 1.59:1.
 
-Color picker bebas **tidak diizinkan** — kontras tidak bisa dijamin.
+Warna kustom penjual (hex bebas) mendapat tinta dari `readableInk()` di `src/lib/contrast.ts`, yang menjamin ≥4.5:1.
 
 ## 4. Tipografi
 
-- **Heading**: `Fraunces` (serif berkarakter), bobot 500/600/700.
-- **Body**: `Plus Jakarta Sans`, bobot 400/500/600/700.
+Satu keluarga: **Geist** (variable, via `next/font/google`). `--font-heading` dan `--font-body` sama-sama menunjuk ke Geist; token heading dipertahankan supaya heading bisa dibedakan lagi tanpa menyentuh puluhan file. Heading (h1–h4, `.font-heading`) berbobot 600 secara bawaan di base layer.
 
-| Level | Ukuran | Font | Weight | Tracking |
-|---|---|---|---|---|
-| Display / H1 | 32px | Fraunces | 600-700 | -0.021em |
-| H2 | 24px | Fraunces | 600 | normal |
-| H3 | 20px | Fraunces | 500 | normal |
-| Body | 16px | Plus Jakarta Sans | 400 | normal |
-| Small | 14px | Plus Jakarta Sans | 400 | normal |
-| Label | 12px | Plus Jakarta Sans | 500 | normal |
+| Level | Ukuran | Weight | Tracking |
+|---|---|---|---|
+| H1 halaman | 28px (`text-2xl md:text-[28px]`) | 600 | -0.02em |
+| Judul seksi | 20px | 600 | -0.01em |
+| H3 | 18px | 600 | -0.01em |
+| Body | 16px | 400 | normal |
+| Harga di kartu | 16px | 700, `tabular-nums` | normal |
+| Nama barang di kartu | 14px | 400 | normal |
+| Meta / label | 12px | 400–500 | normal |
 
-Tracking rapat hanya untuk ≥28px. Di ukuran kecil justru merusak keterbacaan.
+Hierarki kartu: **harga → nama → meta**. Harga paling tebal, nama netral, meta abu.
 
 ## 5. Spacing, Radius, Elevasi, Gerak
 
 - **Spacing** (kelipatan 4px): `4, 8, 12, 16, 24, 32, 48, 64`.
-- **Radius**: `12px` tombol dan input (`--radius-btn`), `20px` card (`--radius-card`), `28px` sheet/modal (`--radius-sheet`), `999px` badge dan avatar.
+- **Radius**: `10px` tombol dan input (`--radius-btn`), `14px` card (`--radius-card`), `20px` sheet/modal (`--radius-sheet`), `999px` badge dan avatar.
 - **Bayangan berlapis**, bukan satu blur datar:
   - `--shadow-soft`: `0 1px 2px` + `0 4px 12px` — keadaan diam
   - `--shadow-lift`: `0 2px 4px` + `0 12px 32px` — hover/terangkat
@@ -119,7 +124,7 @@ Tracking rapat hanya untuk ≥28px. Di ukuran kecil justru merusak keterbacaan.
 
 ## 6. Liquid Glass
 
-Material kaca translusen, kelas `.glass`. **Hanya untuk navigasi dan kontrol, tidak pernah untuk konten.**
+Material kaca translusen, kelas `.glass`. **Hanya untuk navigasi dan kontrol, tidak pernah untuk konten.** Header sekarang solid (`bg-surface` + border bawah) supaya terasa seperti aplikasi toko; kaca tersisa di tab bar bawah dan kontrol mengambang.
 
 ```css
 background: color-mix(in srgb, var(--surface) 72%, transparent);
@@ -132,10 +137,11 @@ Dua fallback wajib, keduanya menjadi `surface` solid:
 
 ## 7. Komponen Kunci
 
-- **Card barang**: foto 4:5, radius 20px, `--shadow-soft` → `--shadow-lift` saat hover, nama barang H3 Fraunces, harga `primary-dark` bobot 600, badge kategori pill `secondary`, nama penjual + badge verifikasi.
+- **Card barang**: foto **1:1** di atas latar `secondary` (foto penjual datang dengan rasio apa saja; satu bentuk membuat grid rapi), radius 14px, `--shadow-soft` → `--shadow-lift` saat hover. Isi berurutan: harga (16px/700 `primary-dark`), nama barang (14px, 2 baris), meta `fakultas · waktu` (fallback kabupaten), lalu nama penjual + badge verifikasi. Overlay foto: status toko / Terjual kiri atas, "⋯" kanan atas (pointer), kondisi kiri bawah. Tanpa pill kategori.
 - **Tombol utama**: `bg-primary`, tinta `on-primary`, hover `primary-hover`, radius `--radius-btn`, tinggi minimal 44px.
 - **Tombol WhatsApp**: `bg-whatsapp` + `text-whatsapp-ink`.
 - **Badge verifikasi**: tint `secondary/50` + teks `success` + ikon centang SVG.
+- **Chip filter aktif**: latar `accent`, border dan teks `primary-dark`.
 - **Badge status**: tersedia → `success`; terjual → `border` netral; disembunyikan → `warning`.
 - **Input**: border 1px `border`, radius `--radius-btn`, tinggi minimal 44px, `focus-visible` outline 2px `primary-dark`.
 - **Empty state**: wajib dirancang — ikon, kalimat singkat, satu CTA. Tidak boleh grid kosong.
@@ -148,7 +154,7 @@ Halaman publik penjual di `/toko/[slug]` — alamat yang bisa dibagikan, bukan U
 
 - Banner 3:1; bila kosong, gradien dari warna aksen pilihan
 - Avatar bulat menimpa tepi bawah banner
-- Nama toko (Fraunces besar, tracking rapat), badge verifikasi, bio, area COD, tautan Instagram
+- Nama toko (besar, tracking rapat), badge verifikasi, bio, area COD, tautan Instagram
 - Statistik ringan: barang aktif, terjual, bergabung sejak
 - Tombol bagikan: `navigator.share()`, fallback salin tautan
 - Open Graph lengkap supaya preview WhatsApp bagus
