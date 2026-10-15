@@ -88,11 +88,14 @@ export default function FilterFields({
   draft,
   onChange,
   includeSort = true,
+  includeKategori = true,
   idPrefix = "",
 }: {
   draft: Draft;
   onChange: (next: Draft) => void;
   includeSort?: boolean;
+  /** The desktop rail lists categories itself, with icons and counts. */
+  includeKategori?: boolean;
   /** Keeps input ids unique when the sheet and sidebar are both in the DOM. */
   idPrefix?: string;
 }) {
@@ -102,15 +105,32 @@ export default function FilterFields({
 
   return (
     <>
-      <Group legend="Kategori" value={draft.kategori} options={KATEGORI_LIST} onPick={(v) => pick("kategori", v)} />
+      {includeKategori && (
+        <Group legend="Kategori" value={draft.kategori} options={KATEGORI_LIST} onPick={(v) => pick("kategori", v)} />
+      )}
       <Group legend="Kondisi" value={draft.kondisi} options={KONDISI_LIST} onPick={(v) => pick("kondisi", v)} />
-      <Group legend="Lokasi penjual" value={draft.kabupaten} options={KABUPATEN_LIST} onPick={(v) => pick("kabupaten", v)} />
-      <Group legend="Fakultas penjual" value={draft.fakultas} options={FAKULTAS_LIST} onPick={(v) => pick("fakultas", v)} />
+      {/* Long lists fold away in the rail, where everything shares one column;
+          a group with a choice in it starts open so the choice stays visible. */}
+      <Group
+        legend="Fakultas penjual"
+        value={draft.fakultas}
+        options={FAKULTAS_LIST}
+        onPick={(v) => pick("fakultas", v)}
+        collapsible={!includeKategori}
+      />
+      <Group
+        legend="Lokasi penjual"
+        value={draft.kabupaten}
+        options={KABUPATEN_LIST}
+        onPick={(v) => pick("kabupaten", v)}
+        collapsible={!includeKategori}
+      />
       <Group
         legend="Tag"
         value={draft.tag}
         options={TAG_GROUPS.flatMap((group) => group.tags)}
         onPick={(v) => pick("tag", v)}
+        collapsible={!includeKategori}
       />
 
       <fieldset className="mb-5">
@@ -161,26 +181,61 @@ function Group({
   value,
   options,
   onPick,
+  collapsible = false,
 }: {
   legend: string;
   value: string;
   options: readonly string[];
   onPick: (value: string) => void;
+  collapsible?: boolean;
 }) {
+  const chips = (
+    <div className="flex flex-wrap gap-2">
+      <FilterChip label="Semua" active={value === ""} onClick={() => onPick("")} />
+      {options.map((option) => (
+        <FilterChip
+          key={option}
+          label={option}
+          active={value === option}
+          onClick={() => onPick(option)}
+        />
+      ))}
+    </div>
+  );
+
+  if (collapsible) {
+    return (
+      <details open={value !== ""} className="group/details mb-4 border-t border-border pt-3">
+        <summary className="flex items-center justify-between cursor-pointer list-none min-h-9 text-sm text-text-secondary hover:text-text-primary [&::-webkit-details-marker]:hidden">
+          <span>
+            {legend}
+            {value && <span className="ml-1.5 font-medium text-primary-dark">· {value}</span>}
+          </span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+            className="transition-transform group-open/details:rotate-180"
+          >
+            <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </summary>
+        <fieldset className="mt-2">
+          <legend className="sr-only">{legend}</legend>
+          {chips}
+        </fieldset>
+      </details>
+    );
+  }
+
   return (
     <fieldset className="mb-5">
       <legend className="text-sm text-text-secondary mb-2">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
-        <FilterChip label="Semua" active={value === ""} onClick={() => onPick("")} />
-        {options.map((option) => (
-          <FilterChip
-            key={option}
-            label={option}
-            active={value === option}
-            onClick={() => onPick(option)}
-          />
-        ))}
-      </div>
+      {chips}
     </fieldset>
   );
 }
@@ -239,7 +294,8 @@ function FilterChip({
         onClick();
       }}
       aria-pressed={active}
-      className={`pressable min-h-[44px] px-4 rounded-btn text-sm font-semibold border transition-colors ${
+      // Pointer-only desktop gets a denser chip; touch keeps the 44px target.
+      className={`pressable min-h-[44px] px-4 [@media(hover:hover)_and_(pointer:fine)]:min-h-9 [@media(hover:hover)_and_(pointer:fine)]:px-3 rounded-btn text-sm font-medium border transition-colors ${
         full ? "w-full text-left" : ""
       } ${
         active

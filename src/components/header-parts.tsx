@@ -14,6 +14,8 @@ const NAV = [
 
 export function HeaderNav() {
   const pathname = usePathname();
+  // The catalogue's left rail carries this navigation; repeating it above is noise.
+  if (pathname === "/") return null;
 
   return (
     <nav aria-label="Navigasi utama" className="hidden lg:flex items-center gap-1">

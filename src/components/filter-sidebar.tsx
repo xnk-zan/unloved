@@ -13,9 +13,9 @@ import FilterFields, {
 const PRICE_DEBOUNCE_MS = 600;
 
 /**
- * Desktop filter: always visible, and every choice applies at once. Chips route
- * immediately; the price boxes wait until typing pauses so a number entered
- * digit by digit costs one navigation, not five.
+ * Desktop filter, rendered inside the catalogue rail: always visible, and every
+ * choice applies at once. Chips route immediately; the price boxes wait until
+ * typing pauses so a number entered digit by digit costs one navigation, not five.
  */
 export default function FilterSidebar() {
   const searchParams = useSearchParams();
@@ -37,7 +37,8 @@ function SidebarBody() {
   }, []);
 
   const draft: Draft = { ...urlDraft, hargaMin: price.min, hargaMax: price.max };
-  const activeCount = countActive({ ...draft, sort: "terbaru" });
+  // Category is owned by the rail's own list, so it is not a "filter" to reset here.
+  const activeCount = countActive({ ...draft, kategori: "", sort: "terbaru" });
 
   function go(next: Draft) {
     router.push(buildCatalogHref(searchParams, next), { scroll: false });
@@ -56,18 +57,17 @@ function SidebarBody() {
   }
 
   return (
-    <aside
-      aria-label="Filter katalog"
-      className="hidden lg:block sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-3 -mr-3"
-    >
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-heading text-lg font-semibold">Filter</h2>
+    <section aria-labelledby="rail-filter-heading">
+      <div className="flex items-center justify-between mb-3">
+        <h2 id="rail-filter-heading" className="text-sm font-semibold text-text-primary">
+          Filter
+        </h2>
         {activeCount > 0 && (
           <button
             type="button"
             onClick={() => {
               if (timer.current) clearTimeout(timer.current);
-              go({ ...EMPTY_DRAFT, sort: urlDraft.sort });
+              go({ ...EMPTY_DRAFT, kategori: urlDraft.kategori, sort: urlDraft.sort });
             }}
             className="text-sm font-medium text-primary-dark hover:underline underline-offset-4 min-h-[44px]"
           >
@@ -75,7 +75,13 @@ function SidebarBody() {
           </button>
         )}
       </div>
-      <FilterFields draft={draft} onChange={handleChange} includeSort={false} idPrefix="side-" />
-    </aside>
+      <FilterFields
+        draft={draft}
+        onChange={handleChange}
+        includeSort={false}
+        includeKategori={false}
+        idPrefix="side-"
+      />
+    </section>
   );
 }

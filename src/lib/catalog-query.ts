@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { jakartaToday } from "@/lib/shop-hours";
 
 export const PAGE_SIZE = 20;
+
+/** Everything an ItemCard reads, embedded profile included. */
+export const ITEM_CARD_SELECT =
+  "*, profiles!inner(id, nama, shop_name, slug, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)";
 
 export type CatalogFilters = {
   kategori?: string;
@@ -62,10 +67,7 @@ export function catalogQuery(
   // !inner stays so the card can count on an embedded profile being there.
   let query = supabase
     .from("items")
-    .select(
-      "*, profiles!inner(id, nama, shop_name, email_verified_at, vacation_until, opening_hours, kabupaten, kecamatan, fakultas, jurusan)",
-      { count: "exact" }
-    )
+    .select(ITEM_CARD_SELECT, { count: "exact" })
     .eq("status", "tersedia")
     // Want-to-buy posts live in the same table pointing the other way; the
     // catalogue is the sell side of the marketplace.
@@ -87,6 +89,33 @@ export function catalogQuery(
 
   // A second, unique key keeps paging stable when many rows share a sort value.
   return query.order("id", { ascending: true }).range(from, to);
+}
+
+/** The latest sold listings: proof the marketplace actually moves things. */
+export function recentlySoldQuery(supabase: SupabaseClient, limit: number) {
+  return supabase
+    .from("items")
+    .select(ITEM_CARD_SELECT)
+    .eq("status", "terjual")
+    .eq("kind", "jual")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+}
+
+/** Open want-to-buy posts, newest first, shared by /dicari and the catalogue row. */
+export function openRequestsQuery(supabase: SupabaseClient, limit: number) {
+  return (
+    supabase
+      .from("items")
+      .select(ITEM_CARD_SELECT)
+      .eq("kind", "cari")
+      .eq("status", "tersedia")
+      // An expired request is noise: the deadline has passed and nobody is still
+      // waiting for an answer. Requests with no deadline never expire.
+      .or(`deadline.is.null,deadline.gte.${jakartaToday()}`)
+      .order("created_at", { ascending: false })
+      .limit(limit)
+  );
 }
 
 /** Reads the catalogue filters out of a URL's search params. */

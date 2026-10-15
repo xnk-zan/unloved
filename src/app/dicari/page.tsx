@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { formatRupiah, formatTanggal, sellerLabel, toWhatsAppNumber, waOfferMessage } from "@/lib/format";
-import { jakartaToday } from "@/lib/shop-hours";
+import { openRequestsQuery } from "@/lib/catalog-query";
 import VerifiedBadge from "@/components/verified-badge";
 import OtterMascot from "@/components/otter-mascot";
 import type { Item } from "@/lib/types";
@@ -22,16 +22,7 @@ export const metadata: Metadata = {
 
 export default async function DicariPage() {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("items")
-    .select("*, profiles!inner(id, nama, shop_name, slug, email_verified_at, kabupaten, kecamatan)")
-    .eq("kind", "cari")
-    .eq("status", "tersedia")
-    // An expired request is noise: the deadline has passed and nobody is still
-    // waiting for an answer. Requests with no deadline never expire.
-    .or(`deadline.is.null,deadline.gte.${jakartaToday()}`)
-    .order("created_at", { ascending: false })
-    .limit(50);
+  const { data, error } = await openRequestsQuery(supabase, 50);
 
   const requests = (data as Item[]) ?? [];
 

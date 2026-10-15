@@ -4,9 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { catalogQuery, PAGE_SIZE, type CatalogFilters } from "@/lib/catalog-query";
 import ItemCard from "@/components/item-card";
+import SellTile from "@/components/sell-tile";
 import type { Item } from "@/lib/types";
 
 type Cached = { items: Item[]; scrollY: number };
+
+const SELL_TILE_BELOW = 12;
 
 // Built from every field rather than a hand-listed few, so adding a filter
 // cannot silently share a cached page with a different result set.
@@ -148,6 +151,8 @@ export default function CatalogFeed({
         {items.map((item) => (
           <ItemCard key={item.id} item={item} />
         ))}
+        {/* A thin catalogue should end in an invitation, not a ragged half-row. */}
+        {done && items.length < SELL_TILE_BELOW && <SellTile />}
       </div>
 
       <div ref={sentinel} aria-hidden="true" className="h-px" />

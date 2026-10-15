@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { SORTS } from "@/components/filter-fields";
 
 export default function SortSelect() {
   const router = useRouter();
@@ -15,7 +16,7 @@ export default function SortSelect() {
   }
 
   return (
-    <div className="flex items-center bg-surface border border-border px-3 py-2 rounded-btn">
+    <div className="flex items-center bg-surface border border-border px-3 min-h-10 rounded-btn">
       <label htmlFor="sort" className="text-xs text-text-secondary mr-2">
         Urutkan:
       </label>
@@ -25,9 +26,11 @@ export default function SortSelect() {
         onChange={handleChange}
         className="bg-transparent text-sm text-text-primary focus:outline-none cursor-pointer"
       >
-        <option value="terbaru">Terbaru</option>
-        <option value="harga-rendah">Harga Terendah</option>
-        <option value="harga-tinggi">Harga Tertinggi</option>
+        {SORTS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
       </select>
     </div>
   );
